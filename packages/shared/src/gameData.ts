@@ -87,13 +87,18 @@ export const calculateXp = (xpRate: number, itemTier: number, rarityTier: number
 
 export const unitSellPrice = (vendorPrice: number, tier: number): number => vendorPrice ** tier;
 
+// ── Market ────────────────────────────────────────────────────────
+// Fee for placing a market order, charged up front as a share of the order's total value
+export const LISTING_TAX = 0.10;
+export const listingFee = (unitPrice: number, quantity: number): number => Math.ceil(unitPrice * quantity * LISTING_TAX);
+
 export const RARITIES = {
-  common:    { name: "Common",    tier: 1, color: "#bcb3a6", odds: 1_000_000 },
-  uncommon:  { name: "Uncommon",  tier: 2, color: "#93bf72", odds: 250_000 },
-  rare:      { name: "Rare",      tier: 3, color: "#6fa0e3", odds: 50_000 },
-  epic:      { name: "Epic",      tier: 4, color: "#b48cdb", odds: 1000 },
-  legendary: { name: "Legendary", tier: 5, color: "#f5c542", odds: 10 },
-  mythical:  { name: "Mythical",  tier: 6, color: "#e57aa8", odds: 1 },
+  common:    { name: "Common",    tier: 1, color: "#c2b29b", odds: 1_000_000 },
+  uncommon:  { name: "Uncommon",  tier: 2, color: "#88c456", odds: 250_000 },
+  rare:      { name: "Rare",      tier: 3, color: "#5b9ffb", odds: 50_000 },
+  epic:      { name: "Epic",      tier: 4, color: "#bb83ee", odds: 1000 },
+  legendary: { name: "Legendary", tier: 5, color: "#f7972d", odds: 10 },
+  mythical:  { name: "Mythical",  tier: 6, color: "#f17170", odds: 1 },
 } satisfies Record<string, RarityDef>;
 export type RarityId = keyof typeof RARITIES;
 

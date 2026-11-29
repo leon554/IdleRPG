@@ -1,4 +1,5 @@
 import { Pressable, PressableProps, Text, View, ViewProps } from "react-native";
+import { twMerge } from "tailwind-merge";
 
 // "none": no background, border, rounding, padding or pressed highlight; only your className applies
 type Variant = "default" | "raised" | "outline" | "none";
@@ -26,7 +27,10 @@ export function Card({
     ...rest
 }: CardProps) {
     const unstyled = variant === "none";
-    const base = unstyled ? className : ` ${className} rounded-md p-4 ${variantStyles[variant]}`;
+    // twMerge, not string concatenation: with both "p-4" and a caller's "p-3" in the list, Tailwind applies
+    // whichever comes later in its generated styles (p-4), not the later class. Merging drops the default
+    // the caller overrides, so className always wins (padding, rounding, background, border colour…).
+    const base = unstyled ? className : twMerge(`rounded-md p-4 ${variantStyles[variant]}`, className);
 
     const content = (
         <>
@@ -44,7 +48,7 @@ export function Card({
             <Pressable
                 accessibilityRole="button"
                 onPress={onPress}
-                className={unstyled ? base : `${base} active:bg-surfaceRaised`}
+                className={unstyled ? base : twMerge("active:bg-surfaceRaised", base)}
                 {...(rest as PressableProps)}
             >
                 {content}

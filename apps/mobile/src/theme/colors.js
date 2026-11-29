@@ -32,16 +32,16 @@ const colors = /** @type {const} */ ({
   info: "#22c3e6",           // cyan        8.8 / 8.1 / 7.2
 });
 
-// Rarities: each a different hue AND lightness, so they stay distinguishable
-// for most forms of colour blindness.
-// Keep in sync with RARITIES[*].color in packages/shared/src/gameData.ts.
+// Rarities: one soft palette, every colour equally colourful and in a narrow lightness
+// band, told apart by hue. All meet AA (4.5:1) as text on background, surface and surfaceRaised.
+// Must match RARITIES[*].color in packages/shared/src/gameData.ts (which the seed writes to the rarity table).
 const rarityColors = /** @type {const} */ ({
-  common: "#a3a3a3",         // grey        7.3 / 6.8 / 6.0
-  uncommon: "#22c55e",       // green       8.1 / 7.5 / 6.6
-  rare: "#4d8dff",           // blue        5.8 / 5.3 / 4.7
-  epic: "#bb6bff",           // purple      5.8 / 5.4 / 4.8
-  legendary: "#ffc61a",      // gold       11.7 / 10.8 / 9.6
-  mythical: "#f2559b",       // pink        5.7 / 5.3 / 4.7
+  common: "#c2b29b",         // warm grey   8.9 / 8.2 / 7.3
+  uncommon: "#88c456",       // green       8.8 / 8.2 / 7.3
+  rare: "#5b9ffb",           // blue        6.8 / 6.3 / 5.6
+  epic: "#bb83ee",           // purple      6.7 / 6.2 / 5.5
+  legendary: "#f7972d",      // orange      8.3 / 7.6 / 6.8
+  mythical: "#f17170",       // red         6.4 / 6.0 / 5.3
 });
 
 module.exports = { colors, rarityColors };

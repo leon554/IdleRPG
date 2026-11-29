@@ -4,7 +4,7 @@ import type { MarketOrder } from "@idlerpg/shared";
 import * as marketRepo from "./market.repository.js"
 import * as invetoryService from "../inventory/inventory.service.js"
 import { badRequest } from "../../shared/errors.js";
-import { LISTING_TAX } from "./market.constants.js";
+import { listingFee as calculateListingFee } from "./market.constants.js";
 import type{ ActiveListing } from "@idlerpg/shared";
 
 
@@ -13,7 +13,7 @@ export async function createMarketListing(userId: string, orderInfo: MarketOrder
     if(orderInfo.equipmentId && orderInfo.resourceId) throw badRequest("equipment_and_resource_both_not_null");
     
     await conn.transaction(async (tx) => {
-        const listingFee = Math.ceil(orderInfo.unitPrice * orderInfo.quantity * LISTING_TAX)
+        const listingFee = calculateListingFee(orderInfo.unitPrice, orderInfo.quantity)
 
         if(orderInfo.orderType == "sell"){
             orderInfo.equipmentId ? 

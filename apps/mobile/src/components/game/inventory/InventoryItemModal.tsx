@@ -13,6 +13,7 @@ import { inventoryStore, sellStack } from "@/stores/inventory";
 import { GameDataUtil } from "@/util/game-data-util";
 import { colors } from "@/theme";
 import { EquipmentRarityStats } from "./EquipmentRarityStats";
+import { ItemIcon, itemRefOf } from "../item/ItemIcon";
 
 export const stackName = (s: ItemStack) => (s.type === "resource" ? s.resource.itemName : s.equipment.name);
 
@@ -29,7 +30,8 @@ export function InventoryItemModal({ stacks, onClose }: { stacks: ItemStack[]; o
 
     return (
         <Modal visible onClose={onClose} className="gap-3">
-            <View className="flex-row items-baseline justify-between gap-3">
+            <View className="flex-row items-center justify-between gap-3">
+                <ItemIcon item={itemRefOf(stacks[0])} size={40} />
                 <Text className="text-textPrimary text-lg font-semibold flex-1" numberOfLines={1}>{stackName(stacks[0])}</Text>
                 <Text className="text-textSecondary text-sm">{exact(total)} total</Text>
             </View>
@@ -95,7 +97,7 @@ function SellPanel({ stacks }: { stacks: ItemStack[] }) {
                             className="flex-row items-center gap-2 px-3 py-2.5"
                             style={isSelected ? { borderColor: colors.primary } : undefined}
                         >
-                            <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: stack.rarity.color }} />
+                            <ItemIcon item={itemRefOf(stack)} rarity={stack.rarity} size={36} />
                             <Text className="text-textSecondary flex-1">{stack.rarity.name}</Text>
                             <Text className="text-textPrimary font-medium">{exact(stack.quantity)}</Text>
                             <Text className="text-textMuted text-xs w-16 text-right">

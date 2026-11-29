@@ -8,6 +8,7 @@ import { useStore } from '@/lib/store'
 import { progressStore } from '@/stores/progress'
 import { colors } from '@/theme'
 import { toast } from '@/components/primitives/Toast'
+import { ItemIcon } from '../item/ItemIcon'
 
 interface Props{
     recipe: Recipe
@@ -34,14 +35,15 @@ export default function RecipeCard({recipe, setSelectedRecipe}: Props) {
         >
             <View className='gap-2'>
                 <View className='flex-row items-center gap-2'>
-                    <Text className='bg-primary p-1 rounded-md font-bold font-mono text-xs'
-                        style={{
-                            backgroundColor: unlocked ? colors.primary : colors.surfaceRaised,
-                            color: unlocked ? colors.onPrimary : colors.textSecondary
-                        }}
-                    >
-                        {(recipe.outputResource?.itemName ?? recipe.outputEquipment?.name ?? "").slice(0, 2).toUpperCase()}
-                    </Text>
+                    {/* The recipe's output; dimmed while the recipe is locked */}
+                    <View style={{ opacity: unlocked ? 1 : 0.4 }}>
+                        <ItemIcon
+                            item={recipe.outputResource
+                                ? { type: "resource", id: recipe.outputResource.id }
+                                : { type: "equipment", id: recipe.outputEquipment?.id ?? "" }}
+                            size={32}
+                        />
+                    </View>
                     <Text className="text-textPrimary text-lg font-medium"
                         style={{
                             color: unlocked ? colors.textPrimary : colors.textSecondary

@@ -8,6 +8,7 @@ import { statsStore } from '@/stores/stats'
 import { progressStore } from '@/stores/progress'
 import { colors } from '@/theme'
 import { toast } from '@/components/primitives/Toast'
+import { ItemIcon } from '../item/ItemIcon'
 
 interface Props{
     gatheringGroup: GatheringGroup
@@ -34,14 +35,10 @@ export default function GatheringGroupCard({gatheringGroup, setSelectedGathering
         >
             <View className='gap-1'>
                 <View className='flex-row items-center gap-2'>
-                    <Text className='bg-primary p-1 rounded-md font-bold font-mono text-xs'
-                        style={{
-                            backgroundColor: unlocked ? colors.primary : colors.surfaceRaised,
-                            color: unlocked ? colors.onPrimary : colors.textSecondary
-                        }}
-                    >
-                        {gatheringGroup.mainResource.itemName.slice(0, 2).toUpperCase()}
-                    </Text>
+                    {/* Dimmed while the group is locked */}
+                    <View style={{ opacity: unlocked ? 1 : 0.4 }}>
+                        <ItemIcon item={{ type: "resource", id: gatheringGroup.mainResource.id }} size={32} />
+                    </View>
                     <Text className="text-textPrimary text-lg font-medium"
                         style={{
                             color: unlocked ? colors.textPrimary : colors.textSecondary

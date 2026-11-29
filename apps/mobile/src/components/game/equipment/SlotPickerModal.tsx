@@ -12,6 +12,7 @@ import { equipItem, equipmentStore, unequipItem } from "@/stores/equipment";
 import { inventoryStore } from "@/stores/inventory";
 import { progressStore } from "@/stores/progress";
 import { StatList } from "./StatList";
+import { ItemIcon } from "../item/ItemIcon";
 
 const NO_STATS: CategoryStats = { progress: 0, quality: 0, yield: 0, gatheringPoints: 0 };
 const statScore = (s: CategoryStats | null) => (s ? s.progress + s.quality + s.yield + s.gatheringPoints : -1);
@@ -58,7 +59,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                     <Text className="text-textMuted text-xs">Equipped</Text>
                     <View className="flex-row items-center justify-between">
                         <View className="flex-row items-center gap-1.5 flex-1">
-                            <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: equipped.rarity.color }} />
+                            <ItemIcon item={{ type: "equipment", id: equipped.equipment.id }} rarity={equipped.rarity} size={36} />
                             <Text className="text-textPrimary">{equipped.equipment.name}</Text>
                         </View>
                         <Button
@@ -88,7 +89,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                         >
                             <View className="flex-row items-center justify-between">
                                 <View className="flex-row items-center gap-1.5 flex-1">
-                                    <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: stack.rarity.color }} />
+                                    <ItemIcon item={{ type: "equipment", id: stack.equipment.id }} rarity={stack.rarity} size={36} />
                                     <Text className="text-textPrimary">{stack.equipment.name}</Text>
                                     <Text className="text-textMuted text-xs">×{stack.quantity}</Text>
                                 </View>

@@ -9,6 +9,7 @@ import { equipmentStore, loadEquipment } from "@/stores/equipment";
 import { statsStore } from "@/stores/stats";
 import { taskStore } from "@/stores/task";
 import { StatList } from "./StatList";
+import { ItemIcon } from "../item/ItemIcon";
 import { SlotPickerModal } from "./SlotPickerModal";
 
 export function EquipmentTab({ categoryId }: { categoryId: string }) {
@@ -58,21 +59,18 @@ export function EquipmentTab({ categoryId }: { categoryId: string }) {
 function SlotRow({ slot, disabled, onPress }: { slot: EquippedSlot; disabled: boolean; onPress: () => void }) {
     const { equipped } = slot;
     return (
-        <Card className={`gap-1.5 h-20 ${disabled ? "opacity-60" : ""}`} onPress={onPress}>
-            <View className="flex-row justify-between items-center">
-                <Text className="text-textMuted text-xs">{slot.slot.name}</Text>
-            </View>
+        <Card className={`gap-3 flex-row ${equipped ? "items-center" : "items-center"} ${disabled ? "opacity-60" : ""}`} style={{ padding: 10, height: 70 }} onPress={onPress}>
             {equipped ? (
-                <>
-                    <View className="flex-row items-center gap-1.5 p-0.5 w-fit px-1.5 rounded-md" 
-                        style={{backgroundColor: equipped.rarity.color}}
-                    >
-                        <Text className="font-medium text-onPrimary">{equipped.equipment.name}</Text>
-                    </View>
-                </>
+                <ItemIcon item={{ type: "equipment", id: equipped.equipment.id}} rarity={equipped.rarity} size={48} />
             ) : (
-                <Text className="text-textSecondary">Empty</Text>
+                <Text className="border h-full rounded-md w-12 text-center flex text-xs text-textMuted justify-center items-center border-border">
+                    Empty
+                </Text>
             )}
+            <View className="">
+                <Text className="text-textSecondary">{slot.slot.name}</Text>
+                {equipped && <Text className="text-textMuted text-xs">Lv {slot.equipped?.equipment.levelRequirement}</Text>}
+            </View>
         </Card>
     );
 }

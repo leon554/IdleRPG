@@ -127,6 +127,13 @@
       "when": 1795416214584,
       "tag": "0017_main_hand_slots",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795916260497,
+      "tag": "0018_new_ore_names",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1 @@
+export const LISTING_TAX = 0.10

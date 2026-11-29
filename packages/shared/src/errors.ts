@@ -26,6 +26,7 @@ export const ERROR_CODES = [
   "not_enough_gp_for_rotation",
   "not_enough_progress_for_task",
   "not_enough_items",
+  "not_enough_gold",
   "inventory_full",
 
   // equipment
@@ -33,6 +34,10 @@ export const ERROR_CODES = [
   "equipment_wrong_slot",
   "slot_locked_by_task",
   "slot_empty",
+
+  //market
+  "equipment_and_resource_both_null",
+  "equipment_and_resource_both_not_null"
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

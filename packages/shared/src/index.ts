@@ -229,7 +229,7 @@ export type EquipmentStack = {
     quantity: number;
     stats: CategoryStats | null; // what one item adds when equipped; null = this rarity has no stats and can't be equipped
 };
-export type InventoryStack = ResourceStack | EquipmentStack;
+export type ItemStack = ResourceStack | EquipmentStack;
 
 export type Inventory = {
     gold: number;
@@ -239,17 +239,47 @@ export type Inventory = {
     equipment: EquipmentStack[];
 };
 
-// ── Selling ───────────────────────────────────────────────────────
+export type MarketOrder = {
+    orderType: "buy" | "sell"
+    equipmentId: string | null,
+    resourceId: string | null,
+    rarityId: string
+    quantity: number
+    unitPrice: number
+}
+
+export type MarketListing = {
+    itemStack: ItemStack
+    orderType: "buy" | "sell"
+    unitPrice: number
+    username: string,
+    remainingQuantity: number
+    status: "active" | "filled" | "cancelled" | "expired"
+    listedAt: Date
+    expiresAt: Date
+}
+
+export type Trade = {
+    listingId: string,
+    sellerId: string,
+    buyerId: string,
+    equipmentId: string | null
+    resourceId: string | null,
+    rarityId: string,
+    unitPrice: number,
+    tradedAt?: Date,
+    quantity: number,
+}
 
 
-export type SellRequest = {
+export type VendorSellRequest = {
     itemType: "resource" | "equipment";
     itemId: string;
     rarityId: string;
     quantity: number;
 };
 
-export type SellResult = {
+export type VendorSellResult = {
     goldEarned: number;
     gold: number;              // the player's gold after the sale
     remainingQuantity: number; // left in the stack (0 = the stack is gone)
@@ -265,3 +295,27 @@ export type EquippedSlot = { slot: Slot; equipped: EquippedItem | null };
 
 export type EquipRequest = { slotId: string; equipmentId: string; rarityId: string };
 export type UnequipRequest = { slotId: string };
+
+// ── Market ────────────────────────────────────────────────────────
+
+export type OrderType = "buy" | "sell";
+export type ListingStatus = "active" | "filled" | "cancelled" | "expired";
+
+type ActiveListingBase = {
+    id: string;
+    userId: string;
+    userName: string;            // the lister's display name
+    orderType: OrderType;
+    rarity: Rarity;
+    originalQuantity: number;    // quantity when listed
+    quantity: number;            // still open (0..originalQuantity)
+    unitPrice: number;           // gold per item
+    listedAt: Date;
+    expiresAt: Date;
+};
+
+
+export type ActiveListing = ActiveListingBase & (
+    | { type: "resource"; resource: Resource; equipment: null }
+    | { type: "equipment"; equipment: Equipment; resource: null }
+);

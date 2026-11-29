@@ -103,8 +103,6 @@ async function claimLockedTask(userId: string, task: LockedTask, tx: Connection)
         ? await claimGatherTask(userId, task, task.gatheringGroupId, tx)
         : await claimCraftTask(userId, task, tx);
 
-    // A claim always pays out in full, even past capacity. But an inventory over capacity stops the task,
-    // and no new task can start until space is freed (see createTask).
     const { used, max } = await inventoryService.getSpace(userId, tx);
     if (used > max) {
         if (!payout.taskEnded) await taskRepo.deleteTaskByUser(userId, tx);
@@ -148,7 +146,6 @@ async function claimGatherTask(userId: string, task: LockedTask, gatheringGroupI
     const amountPerCycle = mainAmountPerCycle(rotation.yield, mainResource.yieldRequirement);
 
     const loot = new LootTally();
-    // XP is per successful cycle, from the main resource's tier and rolled rarity (yield and secondary drops don't add XP)
     let xpEarned = 0;
     for (let i = 0; i < successfulCycles; i++) {
         const mainRarity = getItemRarity(boostedRarities);

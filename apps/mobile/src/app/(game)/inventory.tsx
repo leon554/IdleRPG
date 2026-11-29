@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native'
-import type { InventoryStack } from '@idlerpg/shared'
+import type { ItemStack } from '@idlerpg/shared'
 import { Screen } from '@/components/primitives/Screen'
 import PageHeader from '@/components/primitives/PageHeader'
 import { Card } from '@/components/primitives/Card'
@@ -13,7 +13,7 @@ import { colors } from '@/theme'
 import { InventoryRow } from '@/components/game/inventory/InvetoryRow'
 import { GameDataUtil } from '@/util/game-data-util'
 
-const stackKey = (s: InventoryStack[]) =>
+const stackKey = (s: ItemStack[]) =>
     `${s[0].type}:${s[0].type === 'resource' ? s[0].resource.id : s[0].equipment.id}`
 
 export default function InventoryScreen() {

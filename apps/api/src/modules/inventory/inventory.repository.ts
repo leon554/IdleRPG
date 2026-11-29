@@ -189,3 +189,15 @@ export async function addGold(inventoryId: string, amount: number, conn: Connect
         .returning({ gold: inventory.gold });
     return row.gold;
 }
+
+export async function takeGold(inventoryId: string, amount: number, conn: Connection = db){
+    const row = await conn.update(inventory)
+        .set({ gold: sql`${inventory.gold} - ${amount}` })
+        .where(and(
+            eq(inventory.id, inventoryId),
+            gte(inventory.gold, amount)
+        ))
+        .returning({remainingGold: inventory.gold})
+
+     return firstOrNull(row)?.remainingGold ?? null;
+}

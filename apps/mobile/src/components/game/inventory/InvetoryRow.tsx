@@ -1,12 +1,12 @@
 import { Card } from "@/components/primitives/Card";
 import { GameDataUtil } from "@/util/game-data-util";
-import { InventoryStack } from "@idlerpg/shared";
+import { ItemStack } from "@idlerpg/shared";
 import { useState } from "react";
 import { View, Text } from "react-native";
 import { InventoryItemModal, stackName } from "./InventoryItemModal";
 
 
-function RarityDots({ stacks }: { stacks: InventoryStack[] }) {
+function RarityDots({ stacks }: { stacks: ItemStack[] }) {
     const sorted = [...stacks].sort((a, b) => a.rarity.tier - b.rarity.tier)
 
     return (
@@ -17,7 +17,7 @@ function RarityDots({ stacks }: { stacks: InventoryStack[] }) {
         </View>
     )
 }
-export function InventoryRow({ stacks, isLast }: { stacks: InventoryStack[]; isLast: boolean }) {
+export function InventoryRow({ stacks, isLast }: { stacks: ItemStack[]; isLast: boolean }) {
     const [open, setOpen] = useState(false)
     const total = stacks.reduce((sum, s) => sum + s.quantity, 0)
 

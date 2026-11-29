@@ -29,11 +29,14 @@ const MESSAGES = {
     not_enough_gp_for_rotation: "This rotation costs more gathering points than you have.",
     not_enough_progress_for_task: "This rotation doesn't reach the progress requirement.",
     not_enough_items: "You don't have enough of that item.",
+    not_enough_gold: "You don't have enough gold.",
     inventory_full: "Your inventory is full. Sell items to free up space.",
     slot_not_found: "That gear slot doesn't exist.",
     equipment_wrong_slot: "That item doesn't fit this slot.",
     slot_locked_by_task: "You can't change gear in this category while a task is running.",
-    slot_empty: "Nothing is equipped in that slot."
+    slot_empty: "Nothing is equipped in that slot.",
+    equipment_and_resource_both_null: "Choose an item to list.",
+    equipment_and_resource_both_not_null: "A listing can only be for one item."
 } as const satisfies Record<ApiErrorCode, string>;
 
 export type ErrorCode = ApiErrorCode | "network_error" | "timeout";

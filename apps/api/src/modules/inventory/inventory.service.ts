@@ -2,7 +2,7 @@ import { db } from "../../db/index.js";
 import { badRequest, conflict, notFound } from "../../shared/errors.js";
 import type { Connection } from "../../types/db.js";
 import * as inventoryRepo from "./inventory.repository.js";
-import { unitSellPrice, type Inventory, type SellRequest, type SellResult } from "@idlerpg/shared";
+import { unitSellPrice, type Inventory, type VendorSellRequest, type VendorSellResult } from "@idlerpg/shared";
 import type { OwnedResource } from "./inventory.types.js";
 import { DEFAULT_INVENTORY_MAX_SPACE } from "./inventory.constants.js";
 import { Util } from "../../util/generalUtil/util.js";
@@ -68,6 +68,15 @@ export async function takeResources(
     }
 }
 
+export async function takeGold(userId: string, amount: number,  conn: Connection = db,) {
+    const inventoryId = await getUserInventoryId(userId, conn);
+
+    const remaining = await inventoryRepo.takeGold(inventoryId, amount, conn)
+    if (remaining === null) throw badRequest("not_enough_gold", { needed: amount });
+
+    return {remainingGold: remaining}
+}
+
 export async function getSpace(userId: string, conn: Connection = db): Promise<{ used: number; max: number }> {
     const inv = await inventoryRepo.findInventoryByUser(userId, conn);
     if (!inv) return { used: 0, max: DEFAULT_INVENTORY_MAX_SPACE };
@@ -107,7 +116,7 @@ export async function getInventory(userId: string): Promise<Inventory> {
 }
 
 
-export async function sellStack(userId: string, { itemType, itemId, rarityId, quantity }: SellRequest): Promise<SellResult> {
+export async function sellStack(userId: string, { itemType, itemId, rarityId, quantity }: VendorSellRequest): Promise<VendorSellResult> {
     return db.transaction(async (tx) => {
         const inventoryId = await inventoryRepo.findUserInventoryId(userId, tx);
         if (!inventoryId) throw badRequest("not_enough_items"); 

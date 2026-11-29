@@ -1,4 +1,4 @@
-import type { CategoryStats, GatheringGroup, InventoryStack, ResourceStack } from "@idlerpg/shared"
+import type { CategoryStats, GatheringGroup, ItemStack, ResourceStack } from "@idlerpg/shared"
 import { unitSellPrice } from "@idlerpg/shared/src/gameData"
 
 export namespace GameDataUtil{
@@ -45,7 +45,7 @@ export namespace GameDataUtil{
         return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
     };
 
-    export function getVendorSellPrice(stack: InventoryStack){
+    export function getVendorSellPrice(stack: ItemStack){
         const vendorPrice = stack.type == "equipment" ? stack.equipment.vendorPrice : stack.resource.vendorPrice
         return unitSellPrice(vendorPrice, stack.rarity.tier)
     }
@@ -79,8 +79,8 @@ export namespace GameDataUtil{
         return `${sign}${Number(truncated.toFixed(decimals))}${unit?.suffix ?? ""}`;
     }
 
-    export function groupItemStacksByItemId(stacks: InventoryStack[]){
-        const map = new Map<string, InventoryStack[]>()
+    export function groupItemStacksByItemId(stacks: ItemStack[]){
+        const map = new Map<string, ItemStack[]>()
 
         stacks.forEach(s => {
             if(s.type == "resource"){

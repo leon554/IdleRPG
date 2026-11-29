@@ -1,7 +1,7 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
 import { isApiError } from "@/lib/api-service-layer/errors";
-import type { Inventory, InventoryStack, SellRequest, SellResult } from "@idlerpg/shared";
+import type { Inventory, ItemStack, VendorSellRequest, VendorSellResult } from "@idlerpg/shared";
 
 type InventoryState = {
     inventory: Inventory | null;
@@ -22,16 +22,16 @@ export const loadInventory = async () => {
     }
 };
 
-export const sellStack = async (stack: InventoryStack, quantity: number): Promise<SellResult> => {
+export const sellStack = async (stack: ItemStack, quantity: number): Promise<VendorSellResult> => {
     inventoryStore.setState({ selling: true });
     try {
-        const body: SellRequest = {
+        const body: VendorSellRequest = {
             itemType: stack.type,
             itemId: stack.type === "resource" ? stack.resource.id : stack.equipment.id,
             rarityId: stack.rarity.id,
             quantity,
         };
-        const result = await request<SellResult>("/gamedata/inventory/sell", { method: "POST", body: JSON.stringify(body) });
+        const result = await request<VendorSellResult>("/gamedata/inventory/sell", { method: "POST", body: JSON.stringify(body) });
         await loadInventory();
         return result;
     } catch (error) {

@@ -1,0 +1,75 @@
+import type { MarketOrder, Trade } from "@idlerpg/shared";
+import type { Connection } from "../../types/db.js";
+import { db } from "../../db/index.js";
+import { equipment, marketListing, rarity, resources, trades, users } from "../../db/schema.js";
+import { and, eq, gte, lte, sql } from "drizzle-orm";
+
+
+
+// Drizzle queries only run when awaited: every write below is awaited (they silently did nothing before)
+export async function createMarketListing(userId: string, orderInfo: MarketOrder, conn: Connection = db){
+    await conn.insert(marketListing)
+        .values({
+            userId: userId,
+            orderType: orderInfo.orderType,
+            resourceId: orderInfo.resourceId,
+            equipmentId: orderInfo.equipmentId,
+            rarityId: orderInfo.rarityId,
+            originalQuantity: orderInfo.quantity,
+            quantity: orderInfo.quantity,
+            unitPrice: orderInfo.unitPrice,
+            status: "active",
+            listedAt: new Date(),
+            expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 48)
+        })
+}
+
+export async function findListing(listingId: string, conn: Connection = db){
+    return conn.select().from(marketListing).where(eq(marketListing.id, listingId)).for("update")
+}
+
+export async function getAllListings(conn: Connection = db){
+    return conn
+        .select({
+            id: marketListing.id,
+            userId: marketListing.userId,
+            userName: users.userName,
+            orderType: marketListing.orderType,
+            equipment: equipment,
+            resource: resources,
+            rarity: rarity,
+            originalQuantity: marketListing.originalQuantity,
+            quantity: marketListing.quantity,
+            unitPrice: marketListing.unitPrice,
+            listedAt: marketListing.listedAt,
+            expiresAt: marketListing.expiresAt
+        })
+        .from(marketListing)
+        .innerJoin(users, eq(users.id, marketListing.userId))
+        .innerJoin(rarity, eq(rarity.id, marketListing.rarityId))
+        .leftJoin(resources, eq(marketListing.resourceId, resources.id))
+        .leftJoin(equipment, eq(marketListing.equipmentId, equipment.id))
+        .where(and(
+            gte(marketListing.expiresAt, new Date()),
+            eq(marketListing.status, "active")
+        ))   
+}
+
+export async function fillListing(listingId: string, quantity: number, conn: Connection = db){
+    await conn.update(marketListing)
+       .set({ quantity: sql`${marketListing.quantity} - ${quantity}` })
+       .where(eq(marketListing.id, listingId))
+}
+
+export async function deleteListing(listingId: string, conn: Connection = db){
+    await conn.delete(marketListing)
+       .where(eq(marketListing.id, listingId))
+}
+
+export async function createTrade(tradeInfo: Trade, conn: Connection = db) {
+    await conn.insert(trades)
+        .values({
+            ...tradeInfo,
+            tradedAt: new Date()
+        })
+}

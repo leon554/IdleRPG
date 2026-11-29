@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
-import type { EquipmentStack, InventoryStack } from "@idlerpg/shared";
+import type { EquipmentStack, ItemStack } from "@idlerpg/shared";
 import { Modal } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
@@ -14,14 +14,14 @@ import { GameDataUtil } from "@/util/game-data-util";
 import { colors } from "@/theme";
 import { EquipmentRarityStats } from "./EquipmentRarityStats";
 
-export const stackName = (s: InventoryStack) => (s.type === "resource" ? s.resource.itemName : s.equipment.name);
+export const stackName = (s: ItemStack) => (s.type === "resource" ? s.resource.itemName : s.equipment.name);
 
 // Exact counts are shown here (the list row only shows a compact total)
 const exact = (n: number) => n.toLocaleString();
 
 type Tab = "owned" | "stats";
 
-export function InventoryItemModal({ stacks, onClose }: { stacks: InventoryStack[]; onClose: () => void }) {
+export function InventoryItemModal({ stacks, onClose }: { stacks: ItemStack[]; onClose: () => void }) {
     const [tab, setTab] = useState<Tab>("owned");
     const equipmentStacks = stacks.filter((s): s is EquipmentStack => s.type === "equipment");
     const isEquipment = equipmentStacks.length > 0;
@@ -50,7 +50,7 @@ export function InventoryItemModal({ stacks, onClose }: { stacks: InventoryStack
     );
 }
 
-function SellPanel({ stacks }: { stacks: InventoryStack[] }) {
+function SellPanel({ stacks }: { stacks: ItemStack[] }) {
     const selling = useStore(inventoryStore, (s) => s.selling);
     const [selectedRarityId, setSelectedRarityId] = useState<string | null>(stacks.length === 1 ? stacks[0].rarity.id : null);
     const [amountText, setAmountText] = useState("");
@@ -66,7 +66,7 @@ function SellPanel({ stacks }: { stacks: InventoryStack[] }) {
         setAmountText(value === null ? "" : String(value));
     };
 
-    const select = (stack: InventoryStack) => {
+    const select = (stack: ItemStack) => {
         setSelectedRarityId(stack.rarity.id);
         setAmountValue(null);
     };

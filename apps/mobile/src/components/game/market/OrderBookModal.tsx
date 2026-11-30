@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 import { TextBox } from "@/components/primitives/TextBox";
 import { Button } from "@/components/primitives/Button";
 import ListingCard from "./ListingCard";
+import { CoinIcon, Gold } from "@/components/game/Gold";
 import { fillListing, marketStore } from "@/stores/market";
 import { toast } from "@/components/primitives/Toast";
 import { errorMessage } from "@/lib/api-service-layer/errors";
@@ -77,9 +78,7 @@ export function OrderBookModal({ listings, onClose }: { listings: ActiveListing[
                                 </Text>
                             </View>
                         </View>
-                        <Text className="text-textMuted">
-                            Unit Price: ${selectedListing.unitPrice}
-                        </Text>
+                        <Gold prefix="Unit Price: " amount={selectedListing.unitPrice} exact className="text-textMuted" />
                     </View>
                     <TextBox
                         label={selectedListing.orderType == "buy" ? "Sell Amount" : "Buy Amount"}
@@ -92,8 +91,9 @@ export function OrderBookModal({ listings, onClose }: { listings: ActiveListing[
                     />
                     <Button
                         title={selectedListing.orderType == "buy" ? 
-                            `Sell ${GameDataUtil.formatCompactNumber(amount ?? 0)} for $${GameDataUtil.formatCompactNumber((amount ?? 0) * selectedListing.unitPrice)}` : 
-                            `Buy ${GameDataUtil.formatCompactNumber(amount ?? 0)} for $${GameDataUtil.formatCompactNumber((amount ?? 0) * selectedListing.unitPrice)}`}
+                            `Sell ${GameDataUtil.formatCompactNumber(amount ?? 0)} for ${GameDataUtil.formatCompactNumber((amount ?? 0) * selectedListing.unitPrice)}` :
+                            `Buy ${GameDataUtil.formatCompactNumber(amount ?? 0)} for ${GameDataUtil.formatCompactNumber((amount ?? 0) * selectedListing.unitPrice)}`}
+                        rightIcon={<CoinIcon />}
                         size="sm"
                         fullWidth
                         disabled={!amount}

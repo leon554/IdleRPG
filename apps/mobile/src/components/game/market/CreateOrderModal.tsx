@@ -15,8 +15,8 @@ import { inventoryStore } from "@/stores/inventory";
 import { GameDataUtil } from "@/util/game-data-util";
 import { ItemIcon } from "../item/ItemIcon";
 import { BUY_CHOICES, sellChoices, type OrderChoice } from "./orderChoices";
-
-const gold = (n: number) => `${GameDataUtil.formatCompactNumber(n)}g`;
+import { Gold } from "@/components/game/Gold";
+import { TOAST_TEXT } from "@/components/primitives/Toast";
 
 export function CreateOrderModal({ onClose }: { onClose: () => void }) {
     const [side, setSide] = useState<OrderType>("sell");
@@ -108,7 +108,7 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
     const problem =
         !quantity || !price ? "Enter a quantity and price"
         : side === "sell" && quantity > (choice.owned ?? 0) ? `You have ${(choice.owned ?? 0).toLocaleString()}`
-        : payNow > playerGold ? `Not enough gold (you have ${gold(playerGold)})`
+        : payNow > playerGold ? <Gold prefix="Not enough gold (you have " amount={playerGold} suffix=")" className="text-danger text-xs" />
         : null;
 
     const place = async () => {
@@ -123,7 +123,7 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
         };
         try {
             await createListing(order);
-            toast.success(`${side === "buy" ? "Buy" : "Sell"} order placed: ${quantity.toLocaleString()} ${rarity.name} ${choice.name} at ${gold(price)}`);
+            toast.success(<Gold prefix={`${side === "buy" ? "Buy" : "Sell"} order placed: ${quantity.toLocaleString()} ${rarity.name} ${choice.name} at `} amount={price} suffix=" each" className={TOAST_TEXT} />);
             onPlaced();
         } catch (error) {
             toast.error(errorMessage(error));
@@ -185,14 +185,12 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
             </View>
 
             <View className="flex-row justify-between">
-                <Text className="text-textMuted text-xs">Listing fee {gold(fee)}</Text>
-                <Text className="text-textMuted text-xs">
-                    {side === "buy"
-                        ? `You pay ${gold(payNow)} now`
-                        : `You receive ${gold((quantity ?? 0) * (price ?? 0))} when it sells`}
-                </Text>
+                <Gold prefix="Listing fee " amount={fee} />
+                {side === "buy"
+                    ? <Gold prefix="You pay " amount={payNow} suffix=" now" />
+                    : <Gold prefix="You receive " amount={(quantity ?? 0) * (price ?? 0)} suffix=" when it sells" />}
             </View>
-            {problem && <Text className="text-danger text-xs">{problem}</Text>}
+            {typeof problem === "string" ? <Text className="text-danger text-xs">{problem}</Text> : problem}
 
             <View className="flex-row gap-2">
                 <Button title="Back" variant="secondary" size="sm" className="flex-1" onPress={onBack} />

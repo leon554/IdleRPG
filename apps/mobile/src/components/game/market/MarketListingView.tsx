@@ -8,6 +8,7 @@ import { ItemIcon } from '../item/ItemIcon'
 import { ItemRef } from '../item/itemImages'
 import { GameDataUtil } from '@/util/game-data-util'
 import { OrderBookModal } from './OrderBookModal'
+import { Gold } from '@/components/game/Gold'
 import { TextBox } from '@/components/primitives/TextBox'
 
 export default function MarketListingView() {
@@ -27,10 +28,10 @@ export default function MarketListingView() {
     }
 
     // Average unit price of one side of the book, or "—" when that side has no orders
-    function getAvgPrice(input: ActiveListing[], side: ActiveListing["orderType"]){
+    function avgPrice(input: ActiveListing[], side: ActiveListing["orderType"], label: string){
         const orders = input.filter(i => i.orderType === side)
-        if (orders.length === 0) return "—"
-        return GameDataUtil.formatCompactNumber(orders.reduce((a, b) => a + b.unitPrice, 0) / orders.length)
+        if (orders.length === 0) return <Text className="text-textMuted text-xs">{label}—</Text>
+        return <Gold prefix={label} amount={orders.reduce((a, b) => a + b.unitPrice, 0) / orders.length} />
     }
 
     const rows = useMemo(() => {
@@ -61,9 +62,11 @@ export default function MarketListingView() {
                         <ItemIcon item={getItemIcon(item)} rarity={item[0].rarity} size={36}/>
                         <View>
                             <Text className="text-textPrimary">{extractName(item)}</Text>
-                            <Text className="text-textMuted text-xs">
-                                Avg Sell: {getAvgPrice(item, "sell")} | Avg Buy: {getAvgPrice(item, "buy")}
-                            </Text>
+                            <View className="flex-row flex-wrap items-center">
+                                {avgPrice(item, "sell", "Avg Sell: ")}
+                                <Text className="text-textMuted text-xs"> | </Text>
+                                {avgPrice(item, "buy", "Avg Buy: ")}
+                            </View>
                         </View>
                     </Card>
                 )}

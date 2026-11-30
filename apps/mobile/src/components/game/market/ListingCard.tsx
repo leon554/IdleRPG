@@ -5,6 +5,7 @@ import { ItemIcon } from '../item/ItemIcon'
 import { GameDataUtil } from '@/util/game-data-util'
 import { useAuth } from '@/providers/AuthProvider'
 import { toast } from '@/components/primitives/Toast'
+import { Gold } from "@/components/game/Gold";
 
 interface Props{
     listings: ActiveListing[]
@@ -48,9 +49,7 @@ export default function ListingCard({listings, selectListing}: Props) {
                             </Text>
                         </View>
                     </View>
-                    <Text className="text-textMuted">
-                        Unit Price: ${item.unitPrice}
-                    </Text>
+                    <Gold prefix="Unit Price: " amount={item.unitPrice} exact className="text-textMuted" />
                 </Card>
             )}
             ListEmptyComponent={

@@ -16,6 +16,7 @@ export const RESOURCE_IMAGES = {
     diamond: require("../../../../assets/items/resources/diamond.png"),
     mossium: require("../../../../assets/items/resources/mossium.png"),
     magmite: require("../../../../assets/items/resources/magmite.png"),
+    coal: require("../../../../assets/items/resources/coal.png"),
     iron_bar: require("../../../../assets/items/resources/iron_bar.png"),
     gold_bar: require("../../../../assets/items/resources/gold_bar.png"),
     diamond_bar: require("../../../../assets/items/resources/diamond_bar.png"),

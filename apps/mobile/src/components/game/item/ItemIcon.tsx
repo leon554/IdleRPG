@@ -1,6 +1,7 @@
-import { Image, PixelRatio, Platform, View, type ImageStyle } from "react-native";
+import { Image, View } from "react-native";
 import type { ClaimedItem, ItemStack } from "@idlerpg/shared";
 import { itemImage, type ItemRef } from "./itemImages";
+import { pixelatedOnWeb, snapToPixelGrid } from "./pixelArt";
 
 // The ItemRef for anything that holds a resource or a piece of equipment (stacks, claimed items, equipped gear)
 export const itemRefOf = (item: ItemStack | ClaimedItem): ItemRef =>
@@ -9,22 +10,6 @@ export const itemRefOf = (item: ItemStack | ClaimedItem): ItemRef =>
 const FRAME_BORDER = 1;
 const FRAME_PADDING = 4;     // minimum gap between the border and the image (snapping can make it a little bigger)
 const TINT_OPACITY = 0.10;   // soft enough that a sprite stays readable on its own rarity colour
-const SPRITE_PIXELS = 24;    // the art is drawn on a 24x24 grid (the files are that, upscaled 8x)
-
-// Pixel art only stays sharp when every art pixel covers a whole number of screen pixels.
-// Returns the size (in points) closest to `target` where that's true on this screen, never more than `max`.
-// e.g. on a 3x screen: 22pt → 66px would be 2.75 px per art pixel (blurry), so it snaps to 16pt = 48px = 2 each.
-function snapToPixelGrid(target: number, max: number): number {
-    const ratio = PixelRatio.get();
-    const toPoints = (perArtPixel: number) => (perArtPixel * SPRITE_PIXELS) / ratio;
-    let perArtPixel = Math.max(1, Math.round((target * ratio) / SPRITE_PIXELS));
-    while (perArtPixel > 1 && toPoints(perArtPixel) > max) perArtPixel--;
-    return toPoints(perArtPixel);
-}
-
-// Browsers smooth scaled images by default; this keeps hard pixel edges (native ignores it)
-const pixelatedOnWeb = Platform.OS === "web" ? ({ imageRendering: "pixelated" } as unknown as ImageStyle) : null;
-
 type Props = {
     item: ItemRef;
     size?: number;                    // the whole tile, frame included

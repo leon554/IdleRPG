@@ -6,6 +6,9 @@ type ToastType = "success" | "error" | "warning" | "info";
 type ToastOptions = { duration?: number };
 type ToastMessage = React.ReactNode;
 
+// The style of a plain-string message; use it for text inside a component message so both look the same
+export const TOAST_TEXT = "text-[15px] font-medium text-textPrimary";
+
 export const toast = {
     show: (message: ToastMessage, opts?: ToastOptions) => emit("info", message, opts),
     info: (message: ToastMessage, opts?: ToastOptions) => emit("info", message, opts),
@@ -111,7 +114,7 @@ export function ToastHost({ active = true }: { active?: boolean } = {}) {
                     <Text className="text-sm font-bold text-background">{v.icon}</Text>
                 </View>
                 {typeof item.message === "string" || typeof item.message === "number" ? (
-                    <Text className="flex-1 text-[15px] font-medium text-textPrimary" numberOfLines={3}>
+                    <Text className={`flex-1 ${TOAST_TEXT}`} numberOfLines={3}>
                         {item.message}
                     </Text>
                 ) : (

@@ -11,6 +11,7 @@ type ButtonProps = Omit<PressableProps, "children"> & {
     loading?: boolean;
     fullWidth?: boolean;
     leftIcon?: React.ReactNode;
+    rightIcon?: React.ReactNode;     // after the title, e.g. a coin after a price
     className?: string;
 };
 
@@ -44,7 +45,7 @@ const sizeStyles: Record<Size, { container: string; text: string }> = {
     lg: { container: "px-6 py-4 rounded-md", text: "text-lg" },
 };
 
-export function Button({ title, variant = "primary", size = "md", loading = false,fullWidth = false, leftIcon, disabled,className = "", ...rest}: ButtonProps) {
+export function Button({ title, variant = "primary", size = "md", loading = false,fullWidth = false, leftIcon, rightIcon, disabled,className = "", ...rest}: ButtonProps) {
     const isDisabled = disabled || loading;
 
     return (
@@ -70,6 +71,7 @@ export function Button({ title, variant = "primary", size = "md", loading = fals
             <Text className={`font-semibold ${textStyles[variant]} ${sizeStyles[size].text}`}>
                 {title}
             </Text>
+            {rightIcon && <View>{rightIcon}</View>}
         </Pressable>
     );
 }

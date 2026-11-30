@@ -7,6 +7,7 @@ import { ActiveListing } from '@idlerpg/shared'
 import { ItemIcon } from '../item/ItemIcon'
 import { GameDataUtil } from '@/util/game-data-util'
 import { OrderBookModal } from './OrderBookModal'
+import { Gold } from '@/components/game/Gold'
 import { useAuth } from '@/providers/AuthProvider'
 import { Modal } from '@/components/primitives/Modal'
 import { Button } from '@/components/primitives/Button'
@@ -50,11 +51,12 @@ export default function UserListingView() {
                                 <Text className="text-textPrimary">{item.resource ? item.resource.itemName : item.equipment.name}</Text>
                                 <Text className="text-textMuted text-xs bg-surfaceRaised px-1 rounded-md">{item.orderType.toLocaleUpperCase()}</Text>
                             </View>
-                            <Text className="text-textMuted text-xs">
-                                Unit Price: ${GameDataUtil.formatCompactNumber(item.unitPrice)} |
-                                Amt: {GameDataUtil.formatCompactNumber(item.quantity)} | 
-                                 Expires In: {GameDataUtil.formatDuration((new Date(item.expiresAt)).getTime() - Date.now())}
-                            </Text>
+                            <View className='flex-row flex-wrap items-center'>
+                                <Gold prefix="Unit Price: " amount={item.unitPrice} suffix=" | " />
+                                <Text className="text-textMuted text-xs">
+                                    Amt: {GameDataUtil.formatCompactNumber(item.quantity)} | Expires In: {GameDataUtil.formatDuration((new Date(item.expiresAt)).getTime() - Date.now())}
+                                </Text>
+                            </View>
                         </View>
                     </Card>
                 )}
@@ -69,11 +71,12 @@ export default function UserListingView() {
                                 <Text className="text-textPrimary">{selectedListing.resource ? selectedListing.resource.itemName : selectedListing.equipment.name}</Text>
                                 <Text className="text-textMuted text-xs bg-surfaceRaised px-1 rounded-md">{selectedListing.orderType.toLocaleUpperCase()}</Text>
                             </View>
-                            <Text className="text-textMuted text-xs">
-                                Unit Price: ${selectedListing.unitPrice} |
-                                Amt: {selectedListing.quantity} | 
-                                    Expires In: {GameDataUtil.formatDuration((new Date(selectedListing.expiresAt)).getTime() - Date.now())}
-                            </Text>
+                            <View className='flex-row flex-wrap items-center'>
+                                <Gold prefix="Unit Price: " amount={selectedListing.unitPrice} exact suffix=" | " />
+                                <Text className="text-textMuted text-xs">
+                                    Amt: {selectedListing.quantity} | Expires In: {GameDataUtil.formatDuration((new Date(selectedListing.expiresAt)).getTime() - Date.now())}
+                                </Text>
+                            </View>
                         </View>
                     </View>
                     <Button

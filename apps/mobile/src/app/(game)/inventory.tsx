@@ -12,6 +12,7 @@ import { inventoryStore, loadInventory, selectInventoryFull } from '@/stores/inv
 import { colors } from '@/theme'
 import { InventoryRow } from '@/components/game/inventory/InvetoryRow'
 import { GameDataUtil } from '@/util/game-data-util'
+import { Gold } from "@/components/game/Gold";
 
 const stackKey = (s: ItemStack[]) =>
     `${s[0].type}:${s[0].type === 'resource' ? s[0].resource.id : s[0].equipment.id}`
@@ -57,7 +58,7 @@ export default function InventoryScreen() {
 
             <Card className="flex-row justify-between items-center">
                 <View>
-                    <Text className="text-textMuted text-xs font-medium">Gold {GameDataUtil.formatCompactNumber(inventory.gold)}</Text>
+                    <Gold amount={inventory.gold} className="text-textMuted text-xs font-medium" />
                 </View>
                 <View className="items-end">
                     <Text className={`text-xs font-medium ${full ? "text-danger" : "text-textMuted"}`}>

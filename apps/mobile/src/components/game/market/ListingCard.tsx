@@ -4,12 +4,24 @@ import { Card } from '@/components/primitives/Card'
 import { ItemRef } from '../item/itemImages'
 import { ItemIcon } from '../item/ItemIcon'
 import { GameDataUtil } from '@/util/game-data-util'
+import { useAuth } from '@/providers/AuthProvider'
+import { toast } from '@/components/primitives/Toast'
 
 interface Props{
     listings: ActiveListing[]
     selectListing: (ActiveListing: ActiveListing) => void
 }
 export default function ListingCard({listings, selectListing}: Props) {
+    const auth = useAuth()
+
+    function chooseListing(listing: ActiveListing){
+        if(listing.userId == auth.user?.id){
+            toast.warning("Can't buy or sell your own listings")
+            return
+        }
+        selectListing(listing)
+    }
+    
     return (
         <FlatList
             data={listings}
@@ -19,14 +31,19 @@ export default function ListingCard({listings, selectListing}: Props) {
             renderItem={({ item }) => (
                 <Card 
                     className="p-3 flex-row gap-3 justify-between items-center"
-                    onPress={() => selectListing(item)}
+                    onPress={() => chooseListing(item)}
                 >
                     <View className="flex-row gap-3">
                         <ItemIcon item={item.resource ? { type: "resource", id: item.resource.id} : { type: "equipment", id: item.equipment.id}} rarity={item.rarity} size={36}/>
                         <View className="gap-0.5">
-                            <Text className="text-textPrimary font-medium">
-                                {item.resource ? item.resource.itemName : item.equipment.name}
-                            </Text>
+                            <View className='flex-row gap-2'>
+                                <Text className="text-textPrimary font-medium">
+                                    {item.resource ? item.resource.itemName : item.equipment.name}
+                                </Text>
+                                <Text className="text-textMuted text-xs font-medium">
+                                    {item.userName}
+                                </Text>
+                            </View>
                             <Text className="text-textMuted text-xs">
                                 x{GameDataUtil.formatCompactNumber(item.quantity)}
                             </Text>

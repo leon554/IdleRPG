@@ -47,3 +47,13 @@ export const cancelListing = async (listingId: string) => {
         marketStore.setState({ status: "ready" });
     }
 };
+
+export const fillListing = async (listingId: string, amount: number) => {
+    marketStore.setState({ status: "loading" });
+    try {
+        await request("/gamedata/market/listings/fill", { method: "POST", body: JSON.stringify({listingId: listingId, amount}) });
+        await refresh("inventory", "market");
+    } finally {
+        marketStore.setState({ status: "ready" });
+    }
+};

@@ -12,10 +12,15 @@ import { Card } from "@/components/primitives/Card";
 import { TextBox } from "@/components/primitives/TextBox";
 import { Button } from "@/components/primitives/Button";
 import ListingCard from "./ListingCard";
+import { fillListing, marketStore } from "@/stores/market";
+import { toast } from "@/components/primitives/Toast";
+import { errorMessage } from "@/lib/api-service-layer/errors";
+import { useStore } from "@/lib/store";
 
 
 export function OrderBookModal({ listings, onClose }: { listings: ActiveListing[]; onClose: () => void }) {
-    const { user } = useAuth();
+    const listingStatus = useStore(marketStore, m => m.status)
+    const auth = useAuth()
 
     const [tab, setTab] = useState<"buy" | "sell" | "stats">("buy")
     const [selectedListing, setSelectedListing] = useState<ActiveListing | null>(null)
@@ -28,9 +33,18 @@ export function OrderBookModal({ listings, onClose }: { listings: ActiveListing[
         setSelectedListing(listing)
     }
 
+    async function actionOrder(listingId: string, amount: number){
+        try {
+            await fillListing(listingId, amount)
+            toast.success("Success")
+        } catch (error) {
+            toast.error(errorMessage(error))
+        }
+        setSelectedListing(null)
+    }
+
     const sellOrders = useMemo(() => listings.filter(l => l.orderType == "buy").sort((a, b) => b.unitPrice - a.unitPrice), [listings])
     const buyOrders = useMemo(() => listings.filter(l => l.orderType == "sell").sort((a, b) => a.unitPrice - b.unitPrice), [listings])
-
 
     return (
         <Modal visible onClose={onClose} className="gap-3 max-h-[65%] h-[65%]">
@@ -53,9 +67,14 @@ export function OrderBookModal({ listings, onClose }: { listings: ActiveListing[
                         <View className="flex-row gap-3">
                             <ItemIcon item={selectedListing.resource ? { type: "resource", id: selectedListing.resource.id} : { type: "equipment", id: selectedListing.equipment.id}} rarity={selectedListing.rarity} size={36}/>
                             <View className="gap-0.5">
-                                <Text className="text-textPrimary font-medium">
-                                    {selectedListing.resource ? selectedListing.resource.itemName : selectedListing.equipment.name}
-                                </Text>
+                                <View className="flex-row gap-2">
+                                    <Text className="text-textPrimary font-medium">
+                                        {selectedListing.resource ? selectedListing.resource.itemName : selectedListing.equipment.name}
+                                    </Text>
+                                    <Text className="text-textMuted text-xs">
+                                        {selectedListing.userName}
+                                    </Text>
+                                </View>
                                 <Text className="text-textMuted text-xs">
                                     x{GameDataUtil.formatCompactNumber(selectedListing.quantity)}
                                 </Text>
@@ -81,6 +100,8 @@ export function OrderBookModal({ listings, onClose }: { listings: ActiveListing[
                         size="sm"
                         fullWidth
                         disabled={!amount}
+                        loading={listingStatus == "loading"}
+                        onPress={() => actionOrder(selectedListing.id, amount ?? 0)}
                     />
                 </Modal>
             )}

@@ -37,7 +37,10 @@ const MESSAGES = {
     slot_empty: "Nothing is equipped in that slot.",
     equipment_and_resource_both_null: "Choose an item to list.",
     equipment_and_resource_both_not_null: "A listing can only be for one item.",
-    listing_not_found: "Listing Id not found"
+    listing_not_found: "That listing no longer exists.",
+    listing_does_not_have_enough_items: "That listing doesn't have that many left.",
+    cannot_fill_own_listing: "You can't buy from or sell to your own listing.",
+    listing_not_active: "That listing has already been filled, cancelled or has expired.",
 } as const satisfies Record<ApiErrorCode, string>;
 
 export type ErrorCode = ApiErrorCode | "network_error" | "timeout";

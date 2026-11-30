@@ -28,6 +28,8 @@ export async function createMarketListing(userId: string, orderInfo: MarketOrder
 
         await marketRepo.createMarketListing(userId, orderInfo, tx)
     });
+
+    //addfunctionality for auto matching
 }
 
 export async function getActiveListings(): Promise<ActiveListing[]> {
@@ -44,11 +46,14 @@ export async function cancelMarketListing(userId: string, listingId: string, con
         const listing = await marketRepo.findListing(listingId, tx)
         if (!listing || listing.userId !== userId) throw notFound("listing_not_found");
 
-        const inventoryId = await invetoryService.getUserInventoryId(userId, tx)
+        if(listing.quantity <= 0){
+            await marketRepo.deleteListing(listingId, tx)
+            return
+        }
 
         if(listing.orderType == "buy"){
             const goldToReturn = listing.unitPrice * listing.quantity
-            await invetoryService.addGold(inventoryId, goldToReturn, tx)
+            await invetoryService.addGold(userId, goldToReturn, tx)
         }else{
             const itemId = listing.resourceId ? listing.resourceId : listing.equipmentId
             if(!itemId) throw notFound("equipment_and_resource_both_null")
@@ -63,5 +68,62 @@ export async function cancelMarketListing(userId: string, listingId: string, con
         }
 
         await marketRepo.deleteListing(listingId, tx)
+    });
+}
+
+type ListingItem = { kind: "resource" | "equipment"; id: string };
+async function giveItems(userId: string, item: ListingItem, rarityId: string, amount: number, tx: Connection) {
+    if (item.kind === "equipment") await invetoryService.addEquipment(userId, [{ equipmentId: item.id, rarityId, amount }], tx);
+    else await invetoryService.addResources(userId, [{ resourceId: item.id, rarityId, amount }], tx);
+}
+
+async function takeItems(userId: string, item: ListingItem, rarityId: string, amount: number, tx: Connection) {
+    if (item.kind === "equipment") await invetoryService.takeEquipment(userId, item.id, rarityId, amount, tx);
+    else await invetoryService.takeResources(userId, [{ resourceId: item.id, rarityId, amount }], tx);
+}
+
+export type FillResult = { listingId: string; filled: number; total: number; remainingQuantity: number };
+
+export async function fillListing(userId: string, listingId: string, amount: number, conn: Connection = db): Promise<FillResult> {
+    return conn.transaction(async (tx) => {
+        const listing = await marketRepo.findListing(listingId, tx);  
+
+        if (!listing) throw notFound("listing_not_found");
+        if (listing.status !== "active" || listing.expiresAt <= new Date()) throw badRequest("listing_not_active");
+        if (listing.userId === userId) throw badRequest("cannot_fill_own_listing");
+        if (amount > listing.quantity) throw badRequest("listing_does_not_have_enough_items", { available: listing.quantity });
+
+        const item: ListingItem = listing.equipmentId
+            ? { kind: "equipment", id: listing.equipmentId }
+            : { kind: "resource", id: listing.resourceId! };
+        const total = amount * listing.unitPrice;
+
+        if (listing.orderType === "sell") {
+            await invetoryService.assertRoomFor(userId, item.kind, item.id, tx);
+            await invetoryService.takeGold(userId, total, tx);
+            await invetoryService.addGold(listing.userId, total, tx);
+            await giveItems(userId, item, listing.rarityId, amount, tx);
+        } else {
+            await takeItems(userId, item, listing.rarityId, amount, tx);
+            await giveItems(listing.userId, item, listing.rarityId, amount, tx);
+            await invetoryService.addGold(userId, total, tx);
+        }
+
+
+        const remaining = await marketRepo.fillListing(listingId, amount, tx);
+        if (remaining === null) throw badRequest("listing_does_not_have_enough_items");
+
+        await marketRepo.createTrade({
+            listingId: listing.id,
+            sellerId: listing.orderType === "buy" ? userId : listing.userId,
+            buyerId: listing.orderType === "buy" ? listing.userId : userId,
+            equipmentId: listing.equipmentId,
+            resourceId: listing.resourceId,
+            rarityId: listing.rarityId,
+            unitPrice: listing.unitPrice,
+            quantity: amount,
+        }, tx);
+
+        return { listingId, filled: amount, total, remainingQuantity: remaining };
     });
 }

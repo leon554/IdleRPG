@@ -55,10 +55,15 @@ export async function getAllListings(conn: Connection = db){
         ))   
 }
 
-export async function fillListing(listingId: string, quantity: number, conn: Connection = db){
-    await conn.update(marketListing)
-       .set({ quantity: sql`${marketListing.quantity} - ${quantity}` })
-       .where(eq(marketListing.id, listingId))
+export async function fillListing(listingId: string, quantity: number, conn: Connection = db): Promise<number | null> {
+    const rows = await conn.update(marketListing)
+        .set({
+            quantity: sql`${marketListing.quantity} - ${quantity}`,
+            status: sql`case when ${marketListing.quantity} - ${quantity} = 0 then 'filled' else ${marketListing.status} end`,
+        })
+        .where(and(eq(marketListing.id, listingId), gte(marketListing.quantity, quantity)))
+        .returning({ remaining: marketListing.quantity });
+    return firstOrNull(rows)?.remaining ?? null;
 }
 
 export async function deleteListing(listingId: string, conn: Connection = db){

@@ -14,3 +14,8 @@ export const createListingSchema = {
 export const cancelListingSchema = {
     listingId: str(),
 } satisfies Schema;
+
+export const fillListingSchema = {
+    listingId: str(),
+    amount: int(1, Number.MAX_SAFE_INTEGER),
+} satisfies Schema;

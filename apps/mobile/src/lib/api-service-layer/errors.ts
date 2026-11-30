@@ -41,6 +41,7 @@ const MESSAGES = {
     listing_does_not_have_enough_items: "That listing doesn't have that many left.",
     cannot_fill_own_listing: "You can't buy from or sell to your own listing.",
     listing_not_active: "That listing has already been filled, cancelled or has expired.",
+    item_not_found: "That item doesn't exist.",
 } as const satisfies Record<ApiErrorCode, string>;
 
 export type ErrorCode = ApiErrorCode | "network_error" | "timeout";

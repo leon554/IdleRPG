@@ -458,11 +458,12 @@ export const trades = pgTable(
     index("trades_listingId_index").on(t.listingId),
     index("trades_sellerId_index").on(t.sellerId),
     index("trades_buyerId_index").on(t.buyerId),
+    // unitPrice and quantity are trailing columns so price history reads only the index (index-only scan)
     index("trades_resource_history_index")
-      .on(t.resourceId, t.rarityId, t.tradedAt)
+      .on(t.resourceId, t.rarityId, t.tradedAt, t.unitPrice, t.quantity)
       .where(sql`${t.resourceId} IS NOT NULL`),
     index("trades_equipment_history_index")
-      .on(t.equipmentId, t.rarityId, t.tradedAt)
+      .on(t.equipmentId, t.rarityId, t.tradedAt, t.unitPrice, t.quantity)
       .where(sql`${t.equipmentId} IS NOT NULL`),
   ],
 );

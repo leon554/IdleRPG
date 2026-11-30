@@ -1,5 +1,6 @@
 import type { Schema } from "../../validation/validate.js";
 import { int, nullable, oneOf, optional, str } from "../../validation/typeValidation.js";
+import { PRICE_RANGES } from "@idlerpg/shared";
 
 export const createListingSchema = {
     orderType: oneOf("buy", "sell"),
@@ -13,6 +14,13 @@ export const createListingSchema = {
 
 export const cancelListingSchema = {
     listingId: str(),
+} satisfies Schema;
+
+export const priceHistorySchema = {
+    equipmentId: optional(str({ maxLength: 64 })),
+    resourceId: optional(str({ maxLength: 64 })),
+    rarityId: str({ maxLength: 64 }),
+    range: oneOf(...PRICE_RANGES),
 } satisfies Schema;
 
 export const fillListingSchema = {

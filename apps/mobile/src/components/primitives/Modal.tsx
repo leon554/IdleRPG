@@ -1,4 +1,4 @@
-import { Modal as RNModal, ModalProps as RNModalProps, Pressable, View } from "react-native";
+import { Modal as RNModal, ModalProps as RNModalProps, Pressable, View, type DimensionValue } from "react-native";
 import { ToastHost } from "./Toast";
 
 type Variant = "center" | "sheet";
@@ -8,6 +8,7 @@ type ModalProps = Omit<RNModalProps, "visible" | "onRequestClose"> & {
     onClose: () => void;
     variant?: Variant;
     dismissOnBackdrop?: boolean;
+    topOffset?: DimensionValue;
     className?: string;
 };
 
@@ -15,6 +16,8 @@ const containerStyles: Record<Variant, string> = {
     center: "flex-1 items-center justify-center px-6",
     sheet: "flex-1 justify-end",
 };
+
+const TOP_ANCHORED_CONTAINER = "flex-1 items-center justify-start px-6";
 
 const contentStyles: Record<Variant, string> = {
     center: "w-full max-w-md rounded-md",
@@ -31,10 +34,14 @@ export function Modal({
     onClose,
     variant = "center",
     dismissOnBackdrop = true,
+    topOffset,
     className = "",
     children,
     ...rest
 }: ModalProps) {
+    const isTopAnchored = variant === "center" && topOffset !== undefined;
+    const containerStyle = isTopAnchored ? TOP_ANCHORED_CONTAINER : containerStyles[variant];
+
     return (
         <RNModal
             visible={visible}
@@ -44,13 +51,14 @@ export function Modal({
             animationType={animationTypes[variant]}
             {...rest}
         >
-            <View className={containerStyles[variant]}>
+            <View className={containerStyle}>
                 <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Close modal"
                     onPress={dismissOnBackdrop ? onClose : undefined}
                     className="absolute inset-0 bg-black/60"
                 />
+                {isTopAnchored && <View pointerEvents="none" style={{ height: topOffset }} />}
                 <View
                     className={`bg-surface border border-border p-4 ${contentStyles[variant]} ${className}`}
                 >

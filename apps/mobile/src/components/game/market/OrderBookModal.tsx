@@ -9,12 +9,14 @@ import { useMemo, useState } from "react";
 import { TextBox } from "@/components/primitives/TextBox";
 import { Button } from "@/components/primitives/Button";
 import ListingCard from "./ListingCard";
+import { PriceHistoryPanel } from "./price-history/PriceHistoryPanel";
 import { CoinIcon, Gold } from "@/components/game/Gold";
 import { fillListing, marketStore } from "@/stores/market";
 import { toast } from "@/components/primitives/Toast";
 import { errorMessage } from "@/lib/api-service-layer/errors";
 import { useStore } from "@/lib/store";
 
+const ORDER_BOOK_TOP_OFFSET = "17.5%";
 
 export function OrderBookModal({ listings, onClose }: { listings: ActiveListing[]; onClose: () => void }) {
     const listingStatus = useStore(marketStore, m => m.status)
@@ -45,7 +47,7 @@ export function OrderBookModal({ listings, onClose }: { listings: ActiveListing[
     const buyOrders = useMemo(() => listings.filter(l => l.orderType == "sell").sort((a, b) => a.unitPrice - b.unitPrice), [listings])
 
     return (
-        <Modal visible onClose={onClose} className="gap-3 max-h-[65%] h-[65%]">
+        <Modal visible onClose={onClose} topOffset={ORDER_BOOK_TOP_OFFSET} className="gap-3 max-h-[65%] ">
             <SegmentedControl
                 options={[{ value: "buy", label: "Buy" }, { value: "sell", label: "Sell" }, { value: "stats", label: "Info" }]}
                 value={tab}
@@ -57,6 +59,12 @@ export function OrderBookModal({ listings, onClose }: { listings: ActiveListing[
                 }
                 {tab == "sell" && 
                     <ListingCard listings={sellOrders} selectListing={selectListing}/>
+                }
+                {tab == "stats" &&
+                    <PriceHistoryPanel
+                        item={listings[0].resource ? { type: "resource", id: listings[0].resource.id } : { type: "equipment", id: listings[0].equipment.id }}
+                        rarityId={listings[0].rarity.id}
+                    />
                 }
             </View>
             {selectedListing && (

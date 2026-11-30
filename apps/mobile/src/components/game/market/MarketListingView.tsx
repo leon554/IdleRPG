@@ -39,7 +39,8 @@ export default function MarketListingView() {
         return Object.values(groupedListings)
             .filter((v): v is ActiveListing[] => v !== undefined)
             .filter(v => extractName(v).toLowerCase().includes(term))
-            .sort((a, b) => extractName(a).localeCompare(extractName(b)))
+            // By name, then rarest first like the inventory, so same-name rows keep a fixed order
+            .sort((a, b) => extractName(a).localeCompare(extractName(b)) || b[0].rarity.tier - a[0].rarity.tier)
     }, [groupedListings, search])
 
     return (

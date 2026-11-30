@@ -72,7 +72,7 @@ function SkillColumn({ title, ids, progress }: { title: string; ids: CategoryId[
 
 function SkillLevel({ id, level }: { id: CategoryId; level: number }) {
     const category = CATEGORIES[id]
-    const maxed = level >= MAX_LEVEL || id === 'mining' // TEMP preview
+    const maxed = level >= MAX_LEVEL
 
     const route = category.type === 'gathering'
         ? `/home/category-gathering-groups/${id}` as const

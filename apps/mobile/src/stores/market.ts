@@ -1,6 +1,7 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
-import type { ActiveListing, MarketOrder } from "@idlerpg/shared";
+import type { ActiveListing, MarketOrder, PriceHistory, PriceRange } from "@idlerpg/shared";
+import type { ItemRef } from "@/components/game/item/itemImages";
 import { refresh } from "./refresh";
 
 type MarketState = {
@@ -48,7 +49,17 @@ export const cancelListing = async (listingId: string) => {
     }
 };
 
-export const fillListing = async (listingId: string, amount: number) => {
+// Not kept in the store: only the open order book needs it, and the server caches it for 60s
+export const fetchPriceHistory = (item: ItemRef, rarityId: string, range: PriceRange) => {
+    const params = new URLSearchParams({
+        [item.type === "resource" ? "resourceId" : "equipmentId"]: item.id,
+        rarityId,
+        range,
+    });
+    return request<PriceHistory>(`/gamedata/market/history?${params}`);
+};
+
+export const fillListing =async (listingId: string, amount: number) => {
     marketStore.setState({ status: "loading" });
     try {
         await request("/gamedata/market/listings/fill", { method: "POST", body: JSON.stringify({listingId: listingId, amount}) });

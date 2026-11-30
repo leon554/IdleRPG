@@ -45,3 +45,14 @@ export function withBody<S extends Schema>(schema: S, handler: (body: Infer<S>, 
         await handler(body, req, res);
     };
 }
+
+// For GET requests. Query values always arrive as strings (or arrays of them for repeated keys),
+// so the schema should use string validators and convert numbers itself.
+export function withQuery<S extends Schema>(schema: S, handler: (query: Infer<S>, req: Request, res: Response) => unknown): RequestHandler {
+    return async (req, res) => {
+        const query = validate(schema, req.query);
+        if (!query) throw badRequest("invalid_input");
+
+        await handler(query, req, res);
+    };
+}

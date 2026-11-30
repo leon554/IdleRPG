@@ -42,6 +42,7 @@ export const ERROR_CODES = [
   "listing_does_not_have_enough_items",
   "cannot_fill_own_listing",
   "listing_not_active",
+  "item_not_found",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

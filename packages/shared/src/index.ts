@@ -1,4 +1,4 @@
-import type { EquipmentDef, ResourceDef } from "./gameData.js";
+import type { EquipmentDef, PriceRange, ResourceDef } from "./gameData.js";
 
 export * from "./gameData.js"
 export * from "./errors.js"
@@ -258,6 +258,24 @@ export type MarketListing = {
     listedAt: Date
     expiresAt: Date
 }
+
+// ── Price history ─────────────────────────────────────────────────
+
+// One time bucket of trades. Buckets with no trades are left out.
+export type PricePoint = {
+    bucket: string;   // ISO start of the bucket
+    avg: number;      // volume-weighted average unit price
+    low: number;
+    high: number;
+    volume: number;   // items traded
+    trades: number;
+};
+
+export type PriceHistory = {
+    range: PriceRange;
+    bucketMs: number; // bucket size, so a chart can place gaps
+    points: PricePoint[];
+};
 
 export type Trade = {
     listingId: string,

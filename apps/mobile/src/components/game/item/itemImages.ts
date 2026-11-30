@@ -16,6 +16,21 @@ export const RESOURCE_IMAGES = {
     diamond: require("../../../../assets/items/resources/diamond.png"),
     mossium: require("../../../../assets/items/resources/mossium.png"),
     magmite: require("../../../../assets/items/resources/magmite.png"),
+    iron_bar: require("../../../../assets/items/resources/iron_bar.png"),
+    gold_bar: require("../../../../assets/items/resources/gold_bar.png"),
+    diamond_bar: require("../../../../assets/items/resources/diamond_bar.png"),
+    mossium_bar: require("../../../../assets/items/resources/mossium_bar.png"),
+    magmite_bar: require("../../../../assets/items/resources/magmite_bar.png"),
+    pine_log: require("../../../../assets/items/resources/pine_log.png"),
+    oak_log: require("../../../../assets/items/resources/oak_log.png"),
+    maple_log: require("../../../../assets/items/resources/maple_log.png"),
+    mahogany_log: require("../../../../assets/items/resources/mahogany_log.png"),
+    redwood_log: require("../../../../assets/items/resources/redwood_log.png"),
+    jute: require("../../../../assets/items/resources/jute.png"),
+    hemp: require("../../../../assets/items/resources/hemp.png"),
+    flax: require("../../../../assets/items/resources/flax.png"),
+    silk: require("../../../../assets/items/resources/silk.png"),
+    spider_silk: require("../../../../assets/items/resources/spider_silk.png"),
 } satisfies Partial<Record<ResourceId, ImageSourcePropType>>;
 
 export const EQUIPMENT_IMAGES = {

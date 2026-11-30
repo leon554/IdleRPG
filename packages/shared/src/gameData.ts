@@ -232,6 +232,7 @@ export const RESOURCES = {
   bear_claw:        resource("hunting",     "Bear Claw",       5),
 
   // Smithing (crafted)
+  iron_bar:         resource("smithing",    "Iron Bar",        1),
   gold_bar:         resource("smithing",    "Gold Bar",        2),
   diamond_bar:      resource("smithing",    "Diamond Bar",     3),
   mossium_bar:      resource("smithing",    "Mossium Bar",     4),
@@ -407,6 +408,7 @@ const recipe = (
 
 export const RECIPES = {
   // Smithing: bars
+  iron_bar:         recipe("Iron Bar",         "smithing", { resource: "iron_bar" },   1, 1,  1, { iron: 2, coal: 1 }),
   gold_bar:         recipe("Gold Bar",         "smithing", { resource: "gold_bar" },   1, 10, 2, { gold: 2, coal: 1 }),
   diamond_bar:      recipe("Diamond Bar",      "smithing", { resource: "diamond_bar" },     1, 25, 3, { diamond: 2, coal: 1 }),
   mossium_bar:      recipe("Mossium Bar",      "smithing", { resource: "mossium_bar" },   1, 45, 4, { mossium: 2, coal: 1 }),

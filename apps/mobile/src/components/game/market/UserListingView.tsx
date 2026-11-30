@@ -1,7 +1,7 @@
 import { View, Text, FlatList } from 'react-native'
 import React, { useMemo, useState } from 'react'
 import { useStore } from '@/lib/store'
-import { marketStore } from '@/stores/market'
+import { cancelListing, marketStore } from '@/stores/market'
 import { Card } from '@/components/primitives/Card'
 import { ActiveListing } from '@idlerpg/shared'
 import { ItemIcon } from '../item/ItemIcon'
@@ -9,25 +9,28 @@ import { ItemRef } from '../item/itemImages'
 import { GameDataUtil } from '@/util/game-data-util'
 import { OrderBookModal } from './OrderBookModal'
 import { useAuth } from '@/providers/AuthProvider'
+import { Modal } from '@/components/primitives/Modal'
+import { Button } from '@/components/primitives/Button'
+import { toast } from '@/components/primitives/Toast'
+import { errorMessage } from '@/lib/api-service-layer/errors'
 
 export default function UserListingView() {
     const auth = useAuth()
 
-    const listings = useStore(marketStore, s => s.listings)
-    const userListings = useMemo(() => listings.filter(l => l.userId == auth.user?.id), [listings]) 
+    const listings = useStore(marketStore, s => s)
+    const userListings = useMemo(() => listings.listings.filter(l => l.userId == auth.user?.id), [listings]) 
 
-    const [selectedItem, setSelectedItem] = useState<string | null>(null)
+    const [selectedListing, setSelectedListing] = useState<ActiveListing | null>(null)
 
-    function extractName(input: ActiveListing){
-        if(input.resource){
-            return input.resource.itemName
-        }else{
-            return input.equipment.name
+    async function deletListing(listingId: string) {
+        try {
+            await cancelListing(listingId)
+            toast.success("Success")
+        } catch (error) {
+            toast.error(errorMessage(error))
+        }finally{
+            setSelectedListing(null)
         }
-    }
-
-    function getAvgSell(input: ActiveListing[]){ 
-        return GameDataUtil.formatCompactNumber(input.filter(i => i.orderType == "sell").reduce((a, b) => a + b.unitPrice, 0))
     }
 
     return (
@@ -40,11 +43,14 @@ export default function UserListingView() {
                 renderItem={({ item }) => (
                     <Card 
                         className="p-3 flex-row gap-3 items-center"
-                        onPress={() => {}}
+                        onPress={() => setSelectedListing(item)}
                     >
                         <ItemIcon item={item.resource ? { type: "resource", id: item.resource.id} : { type: "equipment", id: item.equipment.id}} rarity={item.rarity} size={36}/>
-                        <View>
-                            <Text className="text-textPrimary">{extractName(item)}</Text>
+                        <View className='gap-1'>
+                            <View className='flex-row gap-2'>
+                                <Text className="text-textPrimary">{item.resource ? item.resource.itemName : item.equipment.name}</Text>
+                                <Text className="text-textMuted text-xs bg-surfaceRaised px-1 rounded-md">{item.orderType.toLocaleUpperCase()}</Text>
+                            </View>
                             <Text className="text-textMuted text-xs">
                                 Unit Price: ${item.unitPrice} |
                                 Amt: {item.quantity} | 
@@ -54,7 +60,32 @@ export default function UserListingView() {
                     </Card>
                 )}
             />
-           
+           {selectedListing && 
+            <Modal visible={selectedListing != null} onClose={() => setSelectedListing(null)}>
+                <View className='gap-3'>
+                    <View className='flex-row gap-3'>
+                        <ItemIcon item={selectedListing.resource ? { type: "resource", id: selectedListing.resource.id} : { type: "equipment", id: selectedListing.equipment.id}} rarity={selectedListing.rarity} size={36}/>
+                        <View className='gap-1'>
+                            <View className='flex-row gap-2'>
+                                <Text className="text-textPrimary">{selectedListing.resource ? selectedListing.resource.itemName : selectedListing.equipment.name}</Text>
+                                <Text className="text-textMuted text-xs bg-surfaceRaised px-1 rounded-md">{selectedListing.orderType.toLocaleUpperCase()}</Text>
+                            </View>
+                            <Text className="text-textMuted text-xs">
+                                Unit Price: ${selectedListing.unitPrice} |
+                                Amt: {selectedListing.quantity} | 
+                                    Expires In: {GameDataUtil.formatDuration((new Date(selectedListing.expiresAt)).getTime() - Date.now())}
+                            </Text>
+                        </View>
+                    </View>
+                    <Button
+                        title='Cancel Listing'
+                        size='sm'
+                        fullWidth
+                        loading={listings.status == "loading"}
+                        onPress={() => deletListing(selectedListing.id)}
+                    />
+                </View>
+            </Modal>}
         </View>
     )
 }

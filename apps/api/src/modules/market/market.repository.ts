@@ -3,10 +3,9 @@ import type { Connection } from "../../types/db.js";
 import { db } from "../../db/index.js";
 import { equipment, marketListing, rarity, resources, trades, users } from "../../db/schema.js";
 import { and, eq, gte, lte, sql } from "drizzle-orm";
+import { firstOrNull } from "../../db/helpers.js";
 
 
-
-// Drizzle queries only run when awaited: every write below is awaited (they silently did nothing before)
 export async function createMarketListing(userId: string, orderInfo: MarketOrder, conn: Connection = db){
     await conn.insert(marketListing)
         .values({
@@ -25,7 +24,8 @@ export async function createMarketListing(userId: string, orderInfo: MarketOrder
 }
 
 export async function findListing(listingId: string, conn: Connection = db){
-    return conn.select().from(marketListing).where(eq(marketListing.id, listingId)).for("update")
+    const listing = await conn.select().from(marketListing).where(eq(marketListing.id, listingId)).for("update")
+    return firstOrNull(listing)
 }
 
 export async function getAllListings(conn: Connection = db){

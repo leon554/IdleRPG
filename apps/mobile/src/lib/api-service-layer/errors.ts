@@ -36,7 +36,8 @@ const MESSAGES = {
     slot_locked_by_task: "You can't change gear in this category while a task is running.",
     slot_empty: "Nothing is equipped in that slot.",
     equipment_and_resource_both_null: "Choose an item to list.",
-    equipment_and_resource_both_not_null: "A listing can only be for one item."
+    equipment_and_resource_both_not_null: "A listing can only be for one item.",
+    listing_not_found: "Listing Id not found"
 } as const satisfies Record<ApiErrorCode, string>;
 
 export type ErrorCode = ApiErrorCode | "network_error" | "timeout";

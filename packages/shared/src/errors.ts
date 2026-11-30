@@ -37,7 +37,8 @@ export const ERROR_CODES = [
 
   //market
   "equipment_and_resource_both_null",
-  "equipment_and_resource_both_not_null"
+  "equipment_and_resource_both_not_null",
+  "listing_not_found"
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

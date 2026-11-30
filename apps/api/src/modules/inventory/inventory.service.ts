@@ -134,3 +134,7 @@ export async function sellStack(userId: string, { itemType, itemId, rarityId, qu
         return { goldEarned, gold, remainingQuantity };
     });
 }
+
+export async function addGold(inventoryId: string, amount: number, conn: Connection = db){
+    await inventoryRepo.addGold(inventoryId, amount, conn);
+}

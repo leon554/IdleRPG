@@ -37,3 +37,13 @@ export const createListing = async (order: MarketOrder) => {
         marketStore.setState({ creating: false });
     }
 };
+
+export const cancelListing = async (listingId: string) => {
+    marketStore.setState({ status: "loading" });
+    try {
+        await request("/gamedata/market/listings", { method: "DELETE", body: JSON.stringify({listingId: listingId}) });
+        await refresh("inventory", "market");
+    } finally {
+        marketStore.setState({ status: "ready" });
+    }
+};

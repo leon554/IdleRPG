@@ -6,3 +6,4 @@ export const marketRouter = Router();
 
 marketRouter.get("/market/listings", requireAuth, marketController.getListings);
 marketRouter.post("/market/listings", requireAuth, marketController.createListing);
+marketRouter.delete("/market/listings", requireAuth, marketController.cancelMarketListing);

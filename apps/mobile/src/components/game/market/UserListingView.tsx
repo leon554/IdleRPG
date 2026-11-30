@@ -1,11 +1,10 @@
 import { View, Text, FlatList } from 'react-native'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore } from '@/lib/store'
 import { cancelListing, marketStore } from '@/stores/market'
 import { Card } from '@/components/primitives/Card'
 import { ActiveListing } from '@idlerpg/shared'
 import { ItemIcon } from '../item/ItemIcon'
-import { ItemRef } from '../item/itemImages'
 import { GameDataUtil } from '@/util/game-data-util'
 import { OrderBookModal } from './OrderBookModal'
 import { useAuth } from '@/providers/AuthProvider'
@@ -52,8 +51,8 @@ export default function UserListingView() {
                                 <Text className="text-textMuted text-xs bg-surfaceRaised px-1 rounded-md">{item.orderType.toLocaleUpperCase()}</Text>
                             </View>
                             <Text className="text-textMuted text-xs">
-                                Unit Price: ${item.unitPrice} |
-                                Amt: {item.quantity} | 
+                                Unit Price: ${GameDataUtil.formatCompactNumber(item.unitPrice)} |
+                                Amt: {GameDataUtil.formatCompactNumber(item.quantity)} | 
                                  Expires In: {GameDataUtil.formatDuration((new Date(item.expiresAt)).getTime() - Date.now())}
                             </Text>
                         </View>

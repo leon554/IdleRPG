@@ -1,5 +1,4 @@
-import { View, Text } from 'react-native'
-import React from 'react'
+import {Text } from 'react-native'
 import { Card } from './Card'
 import Entypo from '@expo/vector-icons/Entypo';
 import { RelativePathString, router } from 'expo-router';
@@ -10,7 +9,7 @@ interface GoToCardProps{
 }
 export default function GoToCard({name, route}: GoToCardProps) {
     return (
-        <Card className='flex-row justify-between items-center'
+        <Card className='flex-row justify-between items-center p-3'
             onPress={() => router.push(route as RelativePathString)}
         >
             <Text className='text-textSecondary font-medium'>

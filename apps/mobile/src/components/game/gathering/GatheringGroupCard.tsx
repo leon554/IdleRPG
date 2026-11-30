@@ -1,10 +1,8 @@
 import { View, Text, FlatList} from 'react-native'
 import { Card } from '@/components/primitives/Card'
-import { Button } from '@/components/primitives/Button'
 import { GatheringGroup } from '@idlerpg/shared'
 import { Dispatch, SetStateAction } from 'react'
 import { useStore } from '@/lib/store'
-import { statsStore } from '@/stores/stats'
 import { progressStore } from '@/stores/progress'
 import { colors } from '@/theme'
 import { toast } from '@/components/primitives/Toast'
@@ -30,12 +28,11 @@ export default function GatheringGroupCard({gatheringGroup, setSelectedGathering
     }
 
     return (
-        <Card className="gap-2"
+        <Card className="gap-2 p-3"
             onPress={() => handlePress()}
         >
-            <View className='gap-1'>
+            <View className='gap-0'>
                 <View className='flex-row items-center gap-2'>
-                    {/* Dimmed while the group is locked */}
                     <View style={{ opacity: unlocked ? 1 : 0.4 }}>
                         <ItemIcon item={{ type: "resource", id: gatheringGroup.mainResource.id }} size={32} />
                     </View>
@@ -44,26 +41,32 @@ export default function GatheringGroupCard({gatheringGroup, setSelectedGathering
                             color: unlocked ? colors.textPrimary : colors.textSecondary
                         }}
                     >
-                        {gatheringGroup.mainResource.itemName}
+                        {gatheringGroup.name}
                     </Text>
                     <Text className="text-textMuted text-xs font-medium">
                         Lv {gatheringGroup.levelRequirement}
                     </Text>
                 </View>
-                {gatheringGroup.secondaryResources.length > 0 &&
-                    <FlatList
-                        horizontal
-                        data={gatheringGroup.secondaryResources}
-                        keyExtractor={(gg) => String(gg.resource.itemName)}
-                        contentContainerStyle={{ gap: 12 }}
-                        renderItem={({ item }) => (
-                            <View className='flex-row gap-0.5'>
-                                <Text className="text-textMuted text-xs">{item.resource.itemName}: </Text>
-                                <Text className="text-textMuted text-xs ">{item.dropChance * 100}%</Text>
-                            </View>
-                        )}
-                    />
-                }
+                <View className='flex-row gap-2.5'>
+                    <View className='flex-row gap-0.5'>
+                        <Text className="text-textMuted text-xs">{gatheringGroup.mainResource.itemName}: </Text>
+                        <Text className="text-textMuted text-xs ">{100}%</Text>
+                    </View>
+                    {gatheringGroup.secondaryResources.length > 0 &&
+                        <FlatList
+                            horizontal
+                            data={gatheringGroup.secondaryResources}
+                            keyExtractor={(gg) => String(gg.resource.itemName)}
+                            contentContainerStyle={{ gap: 12 }}
+                            renderItem={({ item }) => (
+                                <View className='flex-row gap-0.5'>
+                                    <Text className="text-textMuted text-xs">{item.resource.itemName}: </Text>
+                                    <Text className="text-textMuted text-xs ">{item.dropChance * 100}%</Text>
+                                </View>
+                            )}
+                        />
+                    }
+                </View>
             </View>
         </Card>
     )

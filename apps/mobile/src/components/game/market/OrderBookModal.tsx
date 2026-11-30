@@ -1,14 +1,11 @@
-import { Text, View, FlatList } from "react-native";
+import { Text, View } from "react-native";
 import type { ActiveListing } from "@idlerpg/shared";
-import { unitSellPrice } from "@idlerpg/shared/src/gameData";
 import { Modal } from "@/components/primitives/Modal";
 import { useAuth } from "@/providers/AuthProvider";
 import { GameDataUtil } from "@/util/game-data-util";
 import { ItemIcon } from "../item/ItemIcon";
-import type { ItemRef } from "../item/itemImages";
 import { SegmentedControl } from "@/components/primitives/SegmentedControl";
 import { useMemo, useState } from "react";
-import { Card } from "@/components/primitives/Card";
 import { TextBox } from "@/components/primitives/TextBox";
 import { Button } from "@/components/primitives/Button";
 import ListingCard from "./ListingCard";

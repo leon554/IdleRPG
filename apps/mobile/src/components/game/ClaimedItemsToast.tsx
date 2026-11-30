@@ -11,7 +11,7 @@ export function ClaimedItemsToast({ items, xp, overCapacity = false }: { items: 
 
     return (
         <View className="gap-1.5">
-            <View className="flex-row flex-wrap gap-1.5 items-center">
+            <View className="flex-row flex-wrap items-center">
                 <View
                     className="w-fit rounded-md px-2 py-0.5"
                 >
@@ -25,7 +25,6 @@ export function ClaimedItemsToast({ items, xp, overCapacity = false }: { items: 
                         className="flex-row items-center gap-1.5 rounded-md px-2 py-0.5"
                     >
                         <ItemIcon item={itemRefOf(item)} rarity={item.rarity} size={24} />
-                        <Text className="text-xs text-textSecondary">{itemName(item)}</Text>
                         <Text className="text-xs font-semibold text-textSecondary">
                             x{GameDataUtil.formatCompactNumber(item.amount)}
                         </Text>

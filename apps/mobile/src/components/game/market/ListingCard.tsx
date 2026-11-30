@@ -1,7 +1,6 @@
 import { ActiveListing } from '@idlerpg/shared'
 import { View, Text, FlatList} from 'react-native'
 import { Card } from '@/components/primitives/Card'
-import { ItemRef } from '../item/itemImages'
 import { ItemIcon } from '../item/ItemIcon'
 import { GameDataUtil } from '@/util/game-data-util'
 import { useAuth } from '@/providers/AuthProvider'
@@ -54,6 +53,13 @@ export default function ListingCard({listings, selectListing}: Props) {
                     </Text>
                 </Card>
             )}
+            ListEmptyComponent={
+                <Card >
+                    <Text className='text-text'>
+                        No active listings
+                    </Text>
+                </Card>
+            }
         />
     )
 }

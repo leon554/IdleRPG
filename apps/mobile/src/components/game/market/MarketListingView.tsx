@@ -1,5 +1,5 @@
 import { View, Text, FlatList } from 'react-native'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore } from '@/lib/store'
 import { marketStore } from '@/stores/market'
 import { Card } from '@/components/primitives/Card'
@@ -8,6 +8,7 @@ import { ItemIcon } from '../item/ItemIcon'
 import { ItemRef } from '../item/itemImages'
 import { GameDataUtil } from '@/util/game-data-util'
 import { OrderBookModal } from './OrderBookModal'
+import { TextBox } from '@/components/primitives/TextBox'
 
 export default function MarketListingView() {
     const listings = useStore(marketStore, s => s.listings)
@@ -15,31 +16,40 @@ export default function MarketListingView() {
 
     const [selectedItem, setSelectedItem] = useState<string | null>(null)
     const selectedListings = selectedItem ? groupedListings[selectedItem] : undefined
+    const [search, setSearch] = useState("")
 
     function extractName(input: ActiveListing[]){
-        if(input[0].resource){
-            return input[0].resource.itemName
-        }else{
-            return input[0].equipment.name
-        }
+        return input[0].resource ? input[0].resource.itemName : input[0].equipment.name
     }
 
     function getItemIcon(input: ActiveListing[]): ItemRef{
-        if(input[0].resource){
-            return { type: "resource", id: input[0].resource.id}
-        }else{
-            return { type: "equipment", id: input[0].equipment.id}
-        }
+        return input[0].resource ? { type: "resource", id: input[0].resource.id} :{ type: "equipment", id: input[0].equipment.id}
     }
 
-    function getAvgSell(input: ActiveListing[]){ 
-        return GameDataUtil.formatCompactNumber(input.filter(i => i.orderType == "sell").reduce((a, b) => a + b.unitPrice, 0))
+    // Average unit price of one side of the book, or "—" when that side has no orders
+    function getAvgPrice(input: ActiveListing[], side: ActiveListing["orderType"]){
+        const orders = input.filter(i => i.orderType === side)
+        if (orders.length === 0) return "—"
+        return GameDataUtil.formatCompactNumber(orders.reduce((a, b) => a + b.unitPrice, 0) / orders.length)
     }
+
+    const rows = useMemo(() => {
+        const term = search.trim().toLowerCase()
+        return Object.values(groupedListings)
+            .filter((v): v is ActiveListing[] => v !== undefined)
+            .filter(v => extractName(v).toLowerCase().includes(term))
+            .sort((a, b) => extractName(a).localeCompare(extractName(b)))
+    }, [groupedListings, search])
 
     return (
-        <View className="flex-1">
+        <View className="flex-1 gap-2">
+            <TextBox
+                placeholder='Search...'
+                value={search}
+                onChangeText={v => setSearch(v)}
+            />
             <FlatList
-                data={Object.values(groupedListings).filter(v => v !== undefined)}
+                data={rows}
                 showsVerticalScrollIndicator={false}
                 keyExtractor={(listing) => listing[0].id}
                 ItemSeparatorComponent={() => <View className="h-2" />}
@@ -52,11 +62,18 @@ export default function MarketListingView() {
                         <View>
                             <Text className="text-textPrimary">{extractName(item)}</Text>
                             <Text className="text-textMuted text-xs">
-                                Avg Price: {getAvgSell(item)} 
+                                Avg Sell: {getAvgPrice(item, "sell")} | Avg Buy: {getAvgPrice(item, "buy")}
                             </Text>
                         </View>
                     </Card>
                 )}
+                ListEmptyComponent={
+                    <Card >
+                        <Text className='text-textMuted'>
+                            No matching listings found
+                        </Text>
+                    </Card>
+                }
             />
             {selectedListings && <OrderBookModal listings={selectedListings} onClose={() => setSelectedItem(null)} />}
         </View>

@@ -2,7 +2,7 @@ import type { MarketOrder, Trade } from "@idlerpg/shared";
 import type { Connection } from "../../types/db.js";
 import { db } from "../../db/index.js";
 import { equipment, marketListing, rarity, resources, trades, users } from "../../db/schema.js";
-import { and, eq, gte, lte, sql } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 import { firstOrNull } from "../../db/helpers.js";
 
 

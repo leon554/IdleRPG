@@ -5,7 +5,6 @@ import * as inventoryRepo from "./inventory.repository.js";
 import { unitSellPrice, type Inventory, type VendorSellRequest, type VendorSellResult } from "@idlerpg/shared";
 import type { OwnedResource } from "./inventory.types.js";
 import { DEFAULT_INVENTORY_MAX_SPACE } from "./inventory.constants.js";
-import { Util } from "../../util/generalUtil/util.js";
 
 
 export async function getUserInventoryId(userId: string, conn: Connection = db): Promise<string> {

@@ -10,7 +10,7 @@ export default function market() {
     const [tab, setTab] = useState<"listings" | "mylistings">("listings")
 
     return (
-        <Screen className='gap-3'>
+        <Screen className='gap-2'>
             <PageHeader name='Market'/>
             <SegmentedControl
                 options={[{ value: "listings", label: "Listings" }, { value: "mylistings", label: "My Listings" }]}

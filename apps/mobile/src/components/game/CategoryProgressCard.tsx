@@ -1,4 +1,3 @@
-import { Text, View } from 'react-native';
 import { Card } from '@/components/primitives/Card';
 import { ProgressBar } from '@/components/primitives/ProgressBar';
 import { useStore } from '@/lib/store';
@@ -14,7 +13,7 @@ export function CategoryProgressCard({ categoryId }: { categoryId: string }) {
     const maxed = progress.level >= MAX_LEVEL;
 
     return (
-        <Card className="gap-2">
+        <Card className="gap-2 p-3">
             <ProgressBar
                 value={maxed ? 1 : progress.xp - levelStartXp}
                 max={maxed ? 1 : nextLevelXp - levelStartXp}

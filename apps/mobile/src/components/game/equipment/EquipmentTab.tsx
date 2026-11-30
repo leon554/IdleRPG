@@ -29,7 +29,7 @@ export function EquipmentTab({ categoryId }: { categoryId: string }) {
     return (
         <ScrollView className="flex-1" contentContainerClassName="gap-3 pb-4" showsVerticalScrollIndicator={false}>
             {stats && (
-                <Card className="gap-1.5">
+                <Card className="gap-1.5 flex-row items-center justify-between p-3">
                     <Text className="text-textPrimary font-medium text-sm">Total stats</Text>
                     <StatList stats={stats} />
                 </Card>
@@ -68,7 +68,7 @@ function SlotRow({ slot, disabled, onPress }: { slot: EquippedSlot; disabled: bo
                 </Text>
             )}
             <View className="">
-                <Text className="text-textSecondary">{slot.slot.name}</Text>
+                <Text className="text-textSecondary">{equipped ? equipped.equipment.name : slot.slot.name}</Text>
                 {equipped && <Text className="text-textMuted text-xs">Lv {slot.equipped?.equipment.levelRequirement}</Text>}
             </View>
         </Card>

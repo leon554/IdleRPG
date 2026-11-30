@@ -1,15 +1,11 @@
-import { FlatList, Text } from 'react-native';
+import { FlatList} from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import type { GatheringGroup, Recipe } from '@idlerpg/shared';
+import type { Recipe } from '@idlerpg/shared';
 import { Screen } from '@/components/primitives/Screen';
 import PageHeader from '@/components/primitives/PageHeader';
-import { Card } from '@/components/primitives/Card';
 import { useStore } from '@/lib/store';
 import { staticDataStore } from '@/stores/staticData';
-import { View } from 'react-native';
 import { capitliseFirst } from '@/auth/util';
-import { rarityColors } from '@/theme';
-import { Button } from '@/components/primitives/Button';
 import { useState } from 'react';
 import CraftModal from '@/components/game/craft/CraftModal';
 import { CategoryProgressCard } from '@/components/game/CategoryProgressCard';
@@ -26,7 +22,7 @@ export default function ReipeScreen() {
 
 
     return (
-        <Screen className="gap-4">
+        <Screen className="gap-3">
             <PageHeader name={capitliseFirst(category)} onPrev={() => {router.replace("/(game)/home/crafting")}}/>
             <CategoryProgressCard categoryId={category} />
             <SegmentedControl

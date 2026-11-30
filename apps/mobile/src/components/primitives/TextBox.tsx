@@ -49,10 +49,6 @@ const clamp = (value: number, min?: number, max?: number) =>
 // "007" -> "7", "-05" -> "-5" (but "0", "0.5" and "-0." stay as typed)
 const stripLeadingZeros = (text: string) => text.replace(/^(-?)0+(?=\d)/, "$1");
 
-// Applies min/max while the player types. Typing more digits only moves a number further from 0,
-// so a value past max (or below a negative min) can never come back into range: snap it now.
-// A value between 0 and a positive min (e.g. "5" on the way to "50" with min 10) may still be
-// heading somewhere valid: keep the text, report null until it's in range, and clamp on blur.
 function constrainWhileTyping(text: string, min?: number, max?: number): { text: string; value: number | null } {
     const value = parseNumber(text);
     if (value === null) return { text, value: null };

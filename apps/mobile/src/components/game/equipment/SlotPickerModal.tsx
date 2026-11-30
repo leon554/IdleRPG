@@ -44,7 +44,6 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
         try {
             await action();
             toast.success(message);
-            onClose();
         } catch (error) {
             toast.error(errorMessage(error));
         }
@@ -56,11 +55,13 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
 
             {equipped && (
                 <Card className="bg-surfaceRaised">
-                    <Text className="text-textMuted text-xs">Equipped</Text>
                     <View className="flex-row items-center justify-between">
                         <View className="flex-row items-center gap-1.5 flex-1">
                             <ItemIcon item={{ type: "equipment", id: equipped.equipment.id }} rarity={equipped.rarity} size={36} />
-                            <Text className="text-textPrimary">{equipped.equipment.name}</Text>
+                            <View>
+                                <Text className="text-textPrimary">{equipped.equipment.name}</Text>
+                                <StatList stats={equipped.stats} />
+                            </View>
                         </View>
                         <Button
                             title="Unequip"
@@ -71,7 +72,6 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                             onPress={() => run(() => unequipItem(slot.id), `Unequipped ${equipped.equipment.name}`)}
                         />
                     </View>
-                    <StatList stats={equipped.stats} />
                 </Card>
             )}
 
@@ -90,16 +90,22 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                             <View className="flex-row items-center justify-between">
                                 <View className="flex-row items-center gap-1.5 flex-1">
                                     <ItemIcon item={{ type: "equipment", id: stack.equipment.id }} rarity={stack.rarity} size={36} />
-                                    <Text className="text-textPrimary">{stack.equipment.name}</Text>
-                                    <Text className="text-textMuted text-xs">×{stack.quantity}</Text>
+                                    <View>
+                                        <View className="flex-row gap-1 items-center">
+                                            <Text className="text-textPrimary">{stack.equipment.name}</Text>
+                                            <Text className="text-textMuted text-xs">×{stack.quantity}</Text>
+                                        </View>
+                                        <View>
+                                            {blockedReason ? (
+                                                <Text className="text-xs text-danger">{blockedReason}</Text>
+                                            ) : (
+                                                <StatList stats={stack.stats!} compareTo={equipped?.stats ?? NO_STATS} />
+                                            )}
+                                        </View>
+                                    </View>
                                 </View>
                                 {!blockedReason && <Text className="text-primary text-xs">{equipped ? "Swap" : "Equip"}</Text>}
                             </View>
-                            {blockedReason ? (
-                                <Text className="text-xs text-danger">{blockedReason}</Text>
-                            ) : (
-                                <StatList stats={stack.stats!} compareTo={equipped?.stats ?? NO_STATS} />
-                            )}
                         </Card>
                     ))}
                 </ScrollView>

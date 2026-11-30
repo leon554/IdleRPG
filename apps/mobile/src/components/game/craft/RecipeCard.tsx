@@ -1,9 +1,7 @@
 import { View, Text, FlatList } from 'react-native'
 import { Card } from '@/components/primitives/Card'
-import { Button } from '@/components/primitives/Button'
 import { Recipe } from '@idlerpg/shared'
 import { Dispatch, SetStateAction } from 'react'
-import { rarityColors } from '@/theme'
 import { useStore } from '@/lib/store'
 import { progressStore } from '@/stores/progress'
 import { colors } from '@/theme'
@@ -30,12 +28,11 @@ export default function RecipeCard({recipe, setSelectedRecipe}: Props) {
     }
 
     return (
-        <Card className='gap-2'
+        <Card className='gap-2 p-3'
             onPress={() => handlePress()}
         >
-            <View className='gap-2'>
+            <View className='gap-0'>
                 <View className='flex-row items-center gap-2'>
-                    {/* The recipe's output; dimmed while the recipe is locked */}
                     <View style={{ opacity: unlocked ? 1 : 0.4 }}>
                         <ItemIcon
                             item={recipe.outputResource
@@ -55,22 +52,6 @@ export default function RecipeCard({recipe, setSelectedRecipe}: Props) {
                         Lv {recipe.recipe.levelRequirement}
                     </Text>
                 </View>
-                {recipe.outputEquipment &&
-                    <View className='flex-col'>
-                        <FlatList
-                            horizontal
-                            data={recipe.stats}
-                            keyExtractor={(item) => String(item.rarityId)}
-                            contentContainerStyle={{ gap: 4 }}
-                            renderItem={({ item }) => (
-                                <View 
-                                    className={`flex-row gap-0.5 w-2 h-2 rounded-full`} 
-                                    style={{backgroundColor: rarityColors[item.rarityId as keyof typeof rarityColors]}}>
-                                </View>
-                            )}
-                        />
-                    </View>
-                }
                 <View>
                     <FlatList
                         horizontal

@@ -1,0 +1,210 @@
+import { useMemo, useState } from "react";
+import { ScrollView, Text, View } from "react-native";
+import type { MarketOrder, OrderType, Rarity } from "@idlerpg/shared";
+import { listingFee, unitSellPrice } from "@idlerpg/shared/src/gameData";
+import { Modal } from "@/components/primitives/Modal";
+import { Card } from "@/components/primitives/Card";
+import { Button } from "@/components/primitives/Button";
+import { TextBox } from "@/components/primitives/TextBox";
+import { SegmentedControl } from "@/components/primitives/SegmentedControl";
+import { toast } from "@/components/primitives/Toast";
+import { useStore } from "@/lib/store";
+import { errorMessage } from "@/lib/api-service-layer/errors";
+import { createListing, marketStore } from "@/stores/market";
+import { inventoryStore } from "@/stores/inventory";
+import { GameDataUtil } from "@/util/game-data-util";
+import { ItemIcon } from "../item/ItemIcon";
+import { BUY_CHOICES, sellChoices, type OrderChoice } from "./orderChoices";
+
+const gold = (n: number) => `${GameDataUtil.formatCompactNumber(n)}g`;
+
+export function CreateOrderModal({ onClose }: { onClose: () => void }) {
+    const [side, setSide] = useState<OrderType>("sell");
+    const [choice, setChoice] = useState<OrderChoice | null>(null);
+
+    return (
+        <Modal visible onClose={onClose} className="gap-3 max-h-[85%]">
+            {choice ? (
+                <OrderDetailsStep side={side} choice={choice} onBack={() => setChoice(null)} onPlaced={onClose} />
+            ) : (
+                <PickItemStep side={side} onSideChange={setSide} onPick={setChoice} />
+            )}
+        </Modal>
+    );
+}
+
+
+function PickItemStep({ side, onSideChange, onPick }: {side: OrderType; onSideChange: (side: OrderType) => void; onPick: (choice: OrderChoice) => void;}) {
+    const inventory = useStore(inventoryStore, (s) => s.inventory);
+    const [search, setSearch] = useState("");
+
+    const choices = useMemo(() => {
+        const all = side === "sell" ? sellChoices(inventory) : BUY_CHOICES;
+        const term = search.trim().toLowerCase();
+        return term ? all.filter((c) => c.name.toLowerCase().includes(term)) : all;
+    }, [side, inventory, search]);
+
+    return (
+        <>
+            <Text className="text-textPrimary text-lg font-semibold">Create order</Text>
+            <SegmentedControl<OrderType>
+                options={[{ value: "sell", label: "Sell" }, { value: "buy", label: "Buy" }]}
+                value={side}
+                onChange={onSideChange}
+            />
+            <TextBox placeholder="Search items" value={search} onChangeText={setSearch} />
+
+            {choices.length === 0 ? (
+                <Text className="text-textMuted text-xs text-center py-4">
+                    {side === "sell" && !search ? "You have nothing to sell." : "No items match."}
+                </Text>
+            ) : (
+                <ScrollView className="shrink" contentContainerClassName="flex-row flex-wrap gap-2" showsVerticalScrollIndicator={false}>
+                    {choices.map((c) => (
+                        <Card key={c.key} className="w-[31%] items-center gap-0.5 p-2" onPress={() => onPick(c)}>
+                            <ItemIcon item={c.item} rarity={c.owned !== undefined ? c.rarities[0] : undefined} size={40} />
+                            <Text className="text-textSecondary text-xs text-center" numberOfLines={1}>{c.name}</Text>
+                            {c.owned !== undefined && (
+                                <Text className="text-textMuted text-xs">×{GameDataUtil.formatCompactNumber(c.owned)}</Text>
+                            )}
+                        </Card>
+                    ))}
+                </ScrollView>
+            )}
+        </>
+    );
+}
+
+
+function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType; choice: OrderChoice; onBack: () => void; onPlaced: () => void;}) {
+    const listings = useStore(marketStore, (s) => s.listings);
+    const creating = useStore(marketStore, (s) => s.creating);
+    const playerGold = useStore(inventoryStore, (s) => s.inventory?.gold ?? 0);
+
+    const [rarity, setRarity] = useState<Rarity>(choice.rarities[0]);
+
+    const suggestedPrice = (r: Rarity) => {
+        const book = listings.filter((l) =>
+            (l.type === "resource" ? l.resource.id : l.equipment.id) === choice.item.id && l.type === choice.item.type && l.rarity.id === r.id);
+        const opposite = book.filter((l) => l.orderType !== side).map((l) => l.unitPrice);
+        if (opposite.length > 0) return side === "buy" ? Math.min(...opposite) : Math.max(...opposite);
+        return unitSellPrice(choice.vendorPrice, r.tier);
+    };
+
+    const [quantityText, setQuantityText] = useState("1");
+    const [quantity, setQuantity] = useState<number | null>(1);
+    const [priceText, setPriceText] = useState(String(suggestedPrice(rarity)));
+    const [price, setPrice] = useState<number | null>(suggestedPrice(rarity));
+
+    const pickRarity = (r: Rarity) => {
+        setRarity(r);
+        const p = suggestedPrice(r);
+        setPrice(p);
+        setPriceText(String(p));
+    };
+
+    const fee = quantity && price ? listingFee(price, quantity) : 0;
+    const payNow = side === "buy" && quantity && price ? quantity * price + fee : fee;   // gold taken when placing
+    const problem =
+        !quantity || !price ? "Enter a quantity and price"
+        : side === "sell" && quantity > (choice.owned ?? 0) ? `You have ${(choice.owned ?? 0).toLocaleString()}`
+        : payNow > playerGold ? `Not enough gold (you have ${gold(playerGold)})`
+        : null;
+
+    const place = async () => {
+        if (problem || !quantity || !price) return;
+        const order: MarketOrder = {
+            orderType: side,
+            resourceId: choice.item.type === "resource" ? choice.item.id : null,
+            equipmentId: choice.item.type === "equipment" ? choice.item.id : null,
+            rarityId: rarity.id,
+            quantity,
+            unitPrice: price,
+        };
+        try {
+            await createListing(order);
+            toast.success(`${side === "buy" ? "Buy" : "Sell"} order placed: ${quantity.toLocaleString()} ${rarity.name} ${choice.name} at ${gold(price)}`);
+            onPlaced();
+        } catch (error) {
+            toast.error(errorMessage(error));
+        }
+    };
+
+    return (
+        <>
+            <View className="flex-row items-center gap-3">
+                <ItemIcon item={choice.item} rarity={rarity} size={44} />
+                <View className="flex-1">
+                    <Text className="text-textPrimary text-lg font-semibold" numberOfLines={1}>{choice.name}</Text>
+                    <Text className="text-xs" style={{ color: rarity.color }}>
+                        {side === "buy" ? "Buy order" : "Sell order"} · {rarity.name}
+                    </Text>
+                </View>
+            </View>
+
+            {choice.rarities.length > 1 && (
+                <View className="flex-row flex-wrap gap-2">
+                    {choice.rarities.map((r) => (
+                        <Card
+                            key={r.id}
+                            className="flex-row items-center gap-1.5 px-2.5 py-1.5"
+                            style={r.id === rarity.id ? { borderColor: r.color } : undefined}
+                            onPress={() => pickRarity(r)}
+                        >
+                            <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: r.color }} />
+                            <Text className="text-textSecondary text-xs">{r.name}</Text>
+                        </Card>
+                    ))}
+                </View>
+            )}
+
+            <View className="flex-row gap-2">
+                <View className="flex-1">
+                    <TextBox
+                        label="Quantity"
+                        helperText={side === "sell" ? `You have ${(choice.owned ?? 0).toLocaleString()}` : undefined}
+                        numeric
+                        min={1}
+                        max={side === "sell" ? Math.max(1, choice.owned ?? 0) : Number.MAX_SAFE_INTEGER}
+                        value={quantityText}
+                        onChangeText={setQuantityText}
+                        onChangeNumber={setQuantity}
+                    />
+                </View>
+                <View className="flex-1">
+                    <TextBox
+                        label="Price each"
+                        numeric
+                        min={1}
+                        max={Number.MAX_SAFE_INTEGER}
+                        value={priceText}
+                        onChangeText={setPriceText}
+                        onChangeNumber={setPrice}
+                    />
+                </View>
+            </View>
+
+            <View className="flex-row justify-between">
+                <Text className="text-textMuted text-xs">Listing fee {gold(fee)}</Text>
+                <Text className="text-textMuted text-xs">
+                    {side === "buy"
+                        ? `You pay ${gold(payNow)} now`
+                        : `You receive ${gold((quantity ?? 0) * (price ?? 0))} when it sells`}
+                </Text>
+            </View>
+            {problem && <Text className="text-danger text-xs">{problem}</Text>}
+
+            <View className="flex-row gap-2">
+                <Button title="Back" variant="secondary" size="sm" className="flex-1" onPress={onBack} />
+                <Button
+                    title={side === "buy" ? "Place buy order" : "Place sell order"}
+                    size="sm"
+                    className="flex-[2]"
+                    loading={creating}
+                    disabled={!!problem || creating}
+                    onPress={place}
+                />
+            </View>
+        </>
+    );
+}

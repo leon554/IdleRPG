@@ -3,6 +3,8 @@ import PageHeader from '@/components/primitives/PageHeader'
 import { useState } from 'react'
 import { SegmentedControl } from '@/components/primitives/SegmentedControl'
 import MarketListingView from '@/components/game/market/MarketListingView'
+import { CreateOrderButton } from '@/components/game/market/CreateOrderButton'
+import UserListingView from '@/components/game/market/UserListingView'
 
 export default function market() {
     const [tab, setTab] = useState<"listings" | "mylistings">("listings")
@@ -16,6 +18,8 @@ export default function market() {
                 onChange={setTab}
             />
             {tab == "listings" && <MarketListingView/>}
+            {tab == "mylistings" && <UserListingView/>}
+            <CreateOrderButton />
         </Screen>
     )
 }

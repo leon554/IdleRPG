@@ -1,74 +1,90 @@
-import { Text, View } from "react-native";
+import { Text, View, FlatList } from "react-native";
 import type { ActiveListing } from "@idlerpg/shared";
 import { unitSellPrice } from "@idlerpg/shared/src/gameData";
 import { Modal } from "@/components/primitives/Modal";
 import { useAuth } from "@/providers/AuthProvider";
 import { GameDataUtil } from "@/util/game-data-util";
-import { colors } from "@/theme";
 import { ItemIcon } from "../item/ItemIcon";
 import type { ItemRef } from "../item/itemImages";
-import { OrderBookLadder, splitBook } from "./OrderBookLadder";
-import { MarketOrderForm } from "./MarketOrderForm";
-
-const gold = (n: number) => `${GameDataUtil.formatCompactNumber(n)}g`;
+import { SegmentedControl } from "@/components/primitives/SegmentedControl";
+import { useMemo, useState } from "react";
+import { Card } from "@/components/primitives/Card";
+import { TextBox } from "@/components/primitives/TextBox";
+import { Button } from "@/components/primitives/Button";
+import ListingCard from "./ListingCard";
 
 
 export function OrderBookModal({ listings, onClose }: { listings: ActiveListing[]; onClose: () => void }) {
     const { user } = useAuth();
-    const first = listings[0];
-    const item: ItemRef = first.type === "resource"
-        ? { type: "resource", id: first.resource.id }
-        : { type: "equipment", id: first.equipment.id };
-    const itemName = first.type === "resource" ? first.resource.itemName : first.equipment.name;
-    const vendorPrice = unitSellPrice(first.type === "resource" ? first.resource.vendorPrice : first.equipment.vendorPrice, first.rarity.tier);
 
-    const { sells, buys } = splitBook(listings);
-    const bestSell = sells[0]?.listing.unitPrice;
-    const bestBuy = buys[0]?.listing.unitPrice;
-    const totalSell = sells.at(-1)?.cumulative ?? 0;
-    const totalBuy = buys.at(-1)?.cumulative ?? 0;
+    const [tab, setTab] = useState<"buy" | "sell" | "stats">("buy")
+    const [selectedListing, setSelectedListing] = useState<ActiveListing | null>(null)
+    const [amountText, setAmountText] = useState("")
+    const [amount, setAmount] = useState<number | null>(0)
+
+    function selectListing(listing: ActiveListing) {
+        setAmountText("")
+        setAmount(0)
+        setSelectedListing(listing)
+    }
+
+    const sellOrders = useMemo(() => listings.filter(l => l.orderType == "buy").sort((a, b) => b.unitPrice - a.unitPrice), [listings])
+    const buyOrders = useMemo(() => listings.filter(l => l.orderType == "sell").sort((a, b) => a.unitPrice - b.unitPrice), [listings])
+
 
     return (
-        <Modal visible onClose={onClose} className="gap-3">
-            <View className="flex-row items-center gap-3">
-                <ItemIcon item={item} rarity={first.rarity} size={44} />
-                <View className="flex-1">
-                    <Text className="text-textPrimary text-lg font-semibold" numberOfLines={1}>{itemName}</Text>
-                    <Text className="text-xs" style={{ color: first.rarity.color }}>{first.rarity.name}</Text>
-                </View>
-            </View>
-
-            <View className="flex-row flex-wrap gap-y-2 rounded-md border border-border p-3">
-                <Stat label="Best sell" value={bestSell !== undefined ? gold(bestSell) : "None"} color={colors.danger} />
-                <Stat label="Best buy" value={bestBuy !== undefined ? gold(bestBuy) : "None"} color={colors.success} />
-                <Stat
-                    label="Spread"
-                    value={bestSell !== undefined && bestBuy !== undefined ? gold(bestSell - bestBuy) : "None"}
-                />
-                <Stat label="Vendor price" value={gold(vendorPrice)} />
-                <Stat label="For sale" value={totalSell.toLocaleString()} />
-                <Stat label="Wanted" value={totalBuy.toLocaleString()} />
-            </View>
-
-            <OrderBookLadder listings={listings} currentUserId={user?.id} />
-
-            <MarketOrderForm
-                listings={listings}
-                currentUserId={user?.id}
-                item={item}
-                itemName={itemName}
-                rarity={first.rarity}
+        <Modal visible onClose={onClose} className="gap-3 max-h-[65%] h-[65%]">
+            <SegmentedControl
+                options={[{ value: "buy", label: "Buy" }, { value: "sell", label: "Sell" }, { value: "stats", label: "Info" }]}
+                value={tab}
+                onChange={setTab}
             />
+            <View className="shrink">
+                {tab == "buy" && 
+                    <ListingCard listings={buyOrders} selectListing={selectListing}/>
+                }
+                {tab == "sell" && 
+                    <ListingCard listings={sellOrders} selectListing={selectListing}/>
+                }
+            </View>
+            {selectedListing && (
+                <Modal visible onClose={() => setSelectedListing(null)} className="gap-3">
+                    <View className="flex-row gap-3 justify-between items-center">
+                        <View className="flex-row gap-3">
+                            <ItemIcon item={selectedListing.resource ? { type: "resource", id: selectedListing.resource.id} : { type: "equipment", id: selectedListing.equipment.id}} rarity={selectedListing.rarity} size={36}/>
+                            <View className="gap-0.5">
+                                <Text className="text-textPrimary font-medium">
+                                    {selectedListing.resource ? selectedListing.resource.itemName : selectedListing.equipment.name}
+                                </Text>
+                                <Text className="text-textMuted text-xs">
+                                    x{GameDataUtil.formatCompactNumber(selectedListing.quantity)}
+                                </Text>
+                            </View>
+                        </View>
+                        <Text className="text-textMuted">
+                            Unit Price: ${selectedListing.unitPrice}
+                        </Text>
+                    </View>
+                    <TextBox
+                        label={selectedListing.orderType == "buy" ? "Sell Amount" : "Buy Amount"}
+                        numeric
+                        min={0}
+                        max={selectedListing.quantity}
+                        value={amountText}
+                        onChangeText={setAmountText}
+                        onChangeNumber={setAmount}
+                    />
+                    <Button
+                        title={selectedListing.orderType == "buy" ? 
+                            `Sell ${GameDataUtil.formatCompactNumber(amount ?? 0)} for $${GameDataUtil.formatCompactNumber((amount ?? 0) * selectedListing.unitPrice)}` : 
+                            `Buy ${GameDataUtil.formatCompactNumber(amount ?? 0)} for $${GameDataUtil.formatCompactNumber((amount ?? 0) * selectedListing.unitPrice)}`}
+                        size="sm"
+                        fullWidth
+                        disabled={!amount}
+                    />
+                </Modal>
+            )}
         </Modal>
     );
 }
 
-// One summary figure; three per row
-function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
-    return (
-        <View className="w-1/3">
-            <Text className="text-textMuted text-xs">{label}</Text>
-            <Text className="text-textPrimary text-sm font-semibold" style={color ? { color } : undefined}>{value}</Text>
-        </View>
-    );
-}

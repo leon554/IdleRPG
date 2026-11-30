@@ -21,7 +21,6 @@ function RarityDots({ stacks }: { stacks: ItemStack[] }) {
 export function InventoryRow({ stacks, isLast }: { stacks: ItemStack[]; isLast: boolean }) {
     const [open, setOpen] = useState(false)
     const total = stacks.reduce((sum, s) => sum + s.quantity, 0)
-    // The row's frame shows the best rarity owned; the dots underneath list them all
     const rarest = stacks.reduce((best, s) => (s.rarity.tier > best.rarity.tier ? s : best))
 
     return (
@@ -30,7 +29,7 @@ export function InventoryRow({ stacks, isLast }: { stacks: ItemStack[]; isLast: 
                 onPress={() => setOpen(true)}
             >
                 <View className="flex-row items-center gap-3">
-                    <ItemIcon item={itemRefOf(stacks[0])} rarity={rarest.rarity} size={48} />
+                    <ItemIcon item={itemRefOf(stacks[0])} rarity={rarest.rarity} size={36} />
                     <View className="flex-1 gap-2">
                         <View className="flex-row items-center justify-between gap-3">
                             <Text className="text-textPrimary text-md font-medium flex-1" numberOfLines={1}>

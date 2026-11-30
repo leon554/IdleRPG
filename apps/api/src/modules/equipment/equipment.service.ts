@@ -36,7 +36,6 @@ export async function equip(userId: string, { slotId, equipmentId, rarityId }: E
 
         await inventoryService.takeEquipment(userId, equipmentId, rarityId, 1, tx);
 
-        // The swapped-out item goes back to the inventory: checked after taking the new one, which may have freed a space
         const previous = await equipmentRepo.findEquippedForUpdate(userId, slotId, tx);
         if (previous) {
             await inventoryService.assertRoomFor(userId, "equipment", previous.equipmentId, tx);

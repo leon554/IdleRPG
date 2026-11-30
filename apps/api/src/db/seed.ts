@@ -69,8 +69,6 @@ async function seed() {
             })))
             .onConflictDoUpdate({ target: recipes.id, set: updateAllExcept(recipes, ["id"]) });
 
-        // Upsert instead of delete + insert: equipped items reference these rows (equippedItem_equipmentStats_fk),
-        // so only rarities removed from game data are deleted (that fails loudly if someone has one equipped)
         for (const [equipmentId, def] of Object.entries(EQUIPMENT)) {
             const statRows = (Object.entries(def.stats) as [RarityId, EquipmentStatsDef][]).map(([rarityId, stats]) => ({
                 equipmentId, rarityId, ...stats,
@@ -102,9 +100,6 @@ async function seed() {
         );
         if (dropRows.length > 0) await tx.insert(gatheringGroupSecondaryResources).values(dropRows);
 
-        // Remove whatever was taken out of game data, so it doesn't linger in the app.
-        // Children first. Anything players still hold, equip or run a task on is referenced with `restrict`,
-        // so the seed fails loudly instead of deleting player data (write a data migration for that).
         await tx.delete(recipes).where(notInArray(recipes.id, Object.keys(RECIPES)));
         await tx.delete(resourceGatheringGroup).where(notInArray(resourceGatheringGroup.id, Object.keys(GATHERING_GROUPS)));
         await tx.delete(slots).where(notInArray(slots.id, Object.keys(SLOTS)));

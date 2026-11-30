@@ -33,9 +33,6 @@ export namespace Util{
         };
     };
 
-    // In-memory cache of values by key that expire after ttlMs. Concurrent misses for one key share a
-    // single load, a failed load isn't cached, and the oldest entry is dropped beyond maxEntries.
-    // Per process: with several API instances each has its own copy, so staleness is bounded by ttlMs.
     export const createTtlCache = <T>(ttlMs: number, maxEntries = 1000) => {
         const entries = new Map<string, { expiresAt: number; value: Promise<T> }>();
 
@@ -48,7 +45,7 @@ export namespace Util{
                     if (entries.get(key)?.value === value) entries.delete(key);
                     throw err;
                 });
-                entries.delete(key); // re-insert so Map order stays oldest-first
+                entries.delete(key);
                 entries.set(key, { expiresAt: Date.now() + ttlMs, value });
                 if (entries.size > maxEntries) entries.delete(entries.keys().next().value!);
                 return value;

@@ -7,27 +7,18 @@ type Variant = "primary" | "success" | "warning" | "danger" | "info";
 type Size = "sm" | "md" | "lg";
 
 type ProgressBarProps = Omit<ViewProps, "children"> & {
-    /** Current value. Clamped to [0, max]. */
     value: number;
-    /** Value that counts as full. Defaults to 1, so `value` can be a 0–1 fraction. */
     max?: number;
     variant?: Variant;
     size?: Size;
-    /** Overrides the variant fill colour, e.g. a rarity colour. */
     color?: string;
-    /** Text shown on the left above the bar. */
     label?: string;
-    /** Shows a value readout on the right above the bar. */
     showValue?: boolean;
-    /** Formats the readout. Defaults to a rounded percentage. */
     formatValue?: (value: number, max: number) => string;
-    /** Animation length in ms when `value` changes. 0 disables animation. */
     animationDuration?: number;
     className?: string;
 };
 
-// Reanimated's Animated.View isn't registered with NativeWind, so className is ignored on it.
-// The fill is styled with plain style props instead.
 const fillColors: Record<Variant, string> = {
     primary: colors.primary,
     success: colors.success,

@@ -54,7 +54,6 @@ export const emailVerification = pgTable(
 );
 
 
-//Static Game Data
 export const categories = pgTable(
   "categories",
   {
@@ -119,7 +118,6 @@ export const equipment = pgTable(
   {
     id: text().primaryKey(),
     name: text().notNull(),
-    // NULL = universal, fits any category's slots
     categoryId: text().references(() => categories.id, { onDelete: "restrict" }),
     typeId: text().notNull().references(() => equipmentType.id, { onDelete: "restrict" }),
     tier: integer().notNull().default(1),
@@ -136,7 +134,6 @@ export const equipment = pgTable(
   ],
 );
 
-// e.g. pickaxe, axe, hammer. A slot only accepts equipment of its type.
 export const equipmentType = pgTable(
   "equipmentType",
   {
@@ -166,7 +163,7 @@ export const slots = pgTable(
     categoryId: text().notNull().references(() => categories.id, { onDelete: "restrict" }),
     equipmentTypeId: text().notNull().references(() => equipmentType.id, { onDelete: "restrict" }),
     name: text().notNull(),
-    sortOrder: integer().notNull().default(0),   // display order within the category
+    sortOrder: integer().notNull().default(0),
   },
   (t) => [
     unique("slots_category_name_unique").on(t.categoryId, t.name),
@@ -198,7 +195,6 @@ export const recipes = pgTable(
     id: text().primaryKey(),
     name: text().notNull(),
     categoryId: text().notNull().references(() => categories.id, { onDelete: "restrict" }),
-    // A recipe makes either equipment or a resource, outputQuantity per craft
     outputEquipmentId: text().references(() => equipment.id, { onDelete: "restrict" }),
     outputResourceId: text().references(() => resources.id, { onDelete: "restrict" }),
     outputQuantity: integer().notNull().default(1),
@@ -229,8 +225,6 @@ export const requiredResources = pgTable(
   ],
 );
 
-// A gatherable node: one main resource plus optional secondary drops.
-// levelRequirement and xpRequirement are both needed to unlock it.
 export const resourceGatheringGroup = pgTable(
   "resourceGatheringGroup",
   {
@@ -247,7 +241,6 @@ export const resourceGatheringGroup = pgTable(
   ],
 );
 
-// Extra resources a group can drop. dropChance is 0-1 (0.05 = 5%); rarity is rolled by rarity odds.
 export const gatheringGroupSecondaryResources = pgTable(
   "gatheringGroupSecondaryResources",
   {
@@ -262,7 +255,6 @@ export const gatheringGroupSecondaryResources = pgTable(
   ],
 );
 
-//Player Data
 export const inventory = pgTable(
   "inventory",
   {
@@ -458,7 +450,6 @@ export const trades = pgTable(
     index("trades_listingId_index").on(t.listingId),
     index("trades_sellerId_index").on(t.sellerId),
     index("trades_buyerId_index").on(t.buyerId),
-    // unitPrice and quantity are trailing columns so price history reads only the index (index-only scan)
     index("trades_resource_history_index")
       .on(t.resourceId, t.rarityId, t.tradedAt, t.unitPrice, t.quantity)
       .where(sql`${t.resourceId} IS NOT NULL`),

@@ -35,7 +35,6 @@ services:
     volumes:
       - ./apps/api:/app/apps/api
       - ./packages/shared:/app/packages/shared
-      # Keep the container's node_modules instead of the host's
       - /app/node_modules
       - /app/apps/api/node_modules
 

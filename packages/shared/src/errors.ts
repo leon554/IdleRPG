@@ -1,11 +1,9 @@
 export const ERROR_CODES = [
-  // general
   "internal_error",
   "unauthorized",
   "invalid_input",
   "too_many_attempts",
 
-  // auth
   "email_taken",
   "resend_cooldown",
   "wrong_code",
@@ -13,7 +11,6 @@ export const ERROR_CODES = [
   "invalid_credentials",
   "already_verified",
 
-  // tasks
   "task_already_active",
   "no_active_task",
   "action_not_found",
@@ -29,13 +26,11 @@ export const ERROR_CODES = [
   "not_enough_gold",
   "inventory_full",
 
-  // equipment
   "slot_not_found",
   "equipment_wrong_slot",
   "slot_locked_by_task",
   "slot_empty",
 
-  //market
   "equipment_and_resource_both_null",
   "equipment_and_resource_both_not_null",
   "listing_not_found",

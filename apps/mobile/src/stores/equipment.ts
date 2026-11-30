@@ -7,7 +7,7 @@ import { refresh } from "./refresh";
 type EquipmentState = {
     slots: EquippedSlot[];
     status: "idle" | "loading" | "ready" | "error";
-    pendingSlotId: string | null;   // the slot an equip/unequip request is in flight for
+    pendingSlotId: string | null;
 };
 
 export const equipmentStore = createStore<EquipmentState>({ slots: [], status: "idle", pendingSlotId: null });
@@ -28,9 +28,8 @@ const changeSlot = async (slotId: string, path: string, body: EquipRequest | Une
     try {
         const slots = await request<EquippedSlot[]>(path, { method: "POST", body: JSON.stringify(body) });
         equipmentStore.setState({ slots, status: "ready" });
-        await refresh("inventory", "stats"); // the item moved in/out of the inventory and the category's stats changed
+        await refresh("inventory", "stats");
     } catch (error) {
-        // Our view was stale (item already gone, or a task started): resync before the caller shows the error
         if (isApiError(error, "not_enough_items") || isApiError(error, "slot_locked_by_task")) {
             await refresh("inventory", "task", "equipment").catch(() => {});
         }

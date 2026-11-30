@@ -9,20 +9,14 @@ type TextBoxProps = TextInputProps & {
     error?: string;
     className?: string;
 
-    // ── Numeric mode ──────────────────────────────────────────────
-    // Shows a number keyboard and only lets numbers be typed.
     numeric?: boolean;
-    // Allow a decimal point (default: whole numbers only)
     allowDecimals?: boolean;
-    // Clamped to these when the field loses focus. A min below 0 also allows typing "-".
     min?: number;
     max?: number;
-    // Called with the parsed number on every change, or null while the field is empty / just "-" or "."
     onChangeNumber?: (value: number | null) => void;
 };
 export type TextBoxRef = ComponentRef<typeof TextInput>;
 
-// Keeps only what a number can contain: digits, one "." (if allowed), and a leading "-" (if allowed)
 function sanitizeNumber(text: string, allowDecimals: boolean, allowNegative: boolean) {
     const negative = allowNegative && text.trimStart().startsWith("-");
     let digits = text.replace(allowDecimals ? /[^0-9.]/g : /[^0-9]/g, "");
@@ -36,7 +30,6 @@ function sanitizeNumber(text: string, allowDecimals: boolean, allowNegative: boo
     return (negative ? "-" : "") + digits;
 }
 
-// "" / "-" / "." / "-." are in-progress input, not numbers yet
 function parseNumber(text: string): number | null {
     if (text === "" || text === "-" || text === "." || text === "-.") return null;
     const value = Number(text);
@@ -46,7 +39,6 @@ function parseNumber(text: string): number | null {
 const clamp = (value: number, min?: number, max?: number) =>
     Math.min(max ?? Infinity, Math.max(min ?? -Infinity, value));
 
-// "007" -> "7", "-05" -> "-5" (but "0", "0.5" and "-0." stay as typed)
 const stripLeadingZeros = (text: string) => text.replace(/^(-?)0+(?=\d)/, "$1");
 
 function constrainWhileTyping(text: string, min?: number, max?: number): { text: string; value: number | null } {

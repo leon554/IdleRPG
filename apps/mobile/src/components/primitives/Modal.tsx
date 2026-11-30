@@ -65,7 +65,6 @@ export function Modal({
                     {children}
                 </View>
             </View>
-            {/* The native modal window covers the root ToastHost, so toasts render here while it's open. */}
             <ToastHost active={visible} />
         </RNModal>
     );

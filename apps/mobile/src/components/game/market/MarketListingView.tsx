@@ -27,7 +27,6 @@ export default function MarketListingView() {
         return input[0].resource ? { type: "resource", id: input[0].resource.id} :{ type: "equipment", id: input[0].equipment.id}
     }
 
-    // Average unit price of one side of the book, or "—" when that side has no orders
     function avgPrice(input: ActiveListing[], side: ActiveListing["orderType"], label: string){
         const orders = input.filter(i => i.orderType === side)
         if (orders.length === 0) return <Text className="text-textMuted text-xs">{label}—</Text>
@@ -39,7 +38,6 @@ export default function MarketListingView() {
         return Object.values(groupedListings)
             .filter((v): v is ActiveListing[] => v !== undefined)
             .filter(v => extractName(v).toLowerCase().includes(term))
-            // By name, then rarest first like the inventory, so same-name rows keep a fixed order
             .sort((a, b) => extractName(a).localeCompare(extractName(b)) || b[0].rarity.tier - a[0].rarity.tier)
     }, [groupedListings, search])
 

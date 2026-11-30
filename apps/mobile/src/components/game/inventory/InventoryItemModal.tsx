@@ -19,7 +19,6 @@ import { TOAST_TEXT } from "@/components/primitives/Toast";
 
 export const stackName = (s: ItemStack) => (s.type === "resource" ? s.resource.itemName : s.equipment.name);
 
-// Exact counts are shown here (the list row only shows a compact total)
 const exact = (n: number) => n.toLocaleString();
 
 type Tab = "owned" | "stats";

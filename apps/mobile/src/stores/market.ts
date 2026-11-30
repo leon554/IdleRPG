@@ -49,7 +49,6 @@ export const cancelListing = async (listingId: string) => {
     }
 };
 
-// Not kept in the store: only the open order book needs it, and the server caches it for 60s
 export const fetchPriceHistory = (item: ItemRef, rarityId: string, range: PriceRange) => {
     const params = new URLSearchParams({
         [item.type === "resource" ? "resourceId" : "equipmentId"]: item.id,

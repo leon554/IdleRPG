@@ -18,13 +18,10 @@ export async function createTask(userId: string, target: TaskTarget, actionIds: 
     let outcome;
     try {
         outcome = await db.transaction(async (tx) => {
-            // Same per-user lock as equipping, so gear can't change in a category while a task there is being started
             await lockUser(userId, tx);
             const current = await taskRepo.findTaskByUserForUpdate(userId, tx);
-            // Paying out the running task may overflow; if it does, the claim also stops that task
             const claim = current ? await claimLockedTask(userId, current, tx) : null;
 
-            // A new task can't start with a full inventory. Returned (not thrown) so the payout above still commits.
             const space = await inventoryService.getSpace(userId, tx);
             if (space.used >= space.max) return { refused: { ...space, claim } };
 
@@ -52,7 +49,6 @@ export async function createTask(userId: string, target: TaskTarget, actionIds: 
         throw err;
     }
 
-    // After the commit: the running task's payout (and its stop, if it overflowed) is kept
     if ("refused" in outcome) throw conflict("inventory_full", outcome.refused);
     return outcome.created;
 }
@@ -81,7 +77,6 @@ export async function getActiveTask(userId: string): Promise<ActiveTask> {
 }
 
 
-// The category of the user's running task, or null when there's none (its gear slots are locked while it runs)
 export async function getActiveTaskCategoryId(userId: string, conn: Connection = db): Promise<string | null> {
     return taskRepo.findTaskCategoryId(userId, conn);
 }

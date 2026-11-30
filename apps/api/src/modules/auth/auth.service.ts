@@ -46,7 +46,6 @@ export async function signUp(data: { userName: string; email: string; password: 
         throw err;
     }
 
-    //placeholder send email before sending email also check that a email inst allready sent
     console.log(emailCode)
 
     return { token: sessionToken };

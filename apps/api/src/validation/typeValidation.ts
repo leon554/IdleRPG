@@ -50,7 +50,6 @@ export const oneOf = <T extends string>(...allowed: T[]): Validator<T> =>
 
 export const email = str({ maxLength: 254, lowerCase: true, pattern: STRING_PATTERNS.EMAIL_REGEX });
 
-// Accepts null as well as whatever `validator` accepts (wrap in optional() to also allow the key to be missing)
 export const nullable = <T>(validator: Validator<T>): Validator<T | null> =>
     (v) => (v === null ? null : validator(v));
 

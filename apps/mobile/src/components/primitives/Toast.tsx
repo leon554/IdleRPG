@@ -6,7 +6,6 @@ type ToastType = "success" | "error" | "warning" | "info";
 type ToastOptions = { duration?: number };
 type ToastMessage = React.ReactNode;
 
-// The style of a plain-string message; use it for text inside a component message so both look the same
 export const TOAST_TEXT = "text-[15px] font-medium text-textPrimary";
 
 export const toast = {

@@ -5,7 +5,6 @@ import { db } from "../../db/index.js";
 import { firstOrNull } from "../../db/helpers.js";
 import type { RecipeInput, TaskActionEntry, TaskTarget } from "@idlerpg/shared";
 
-// The actions with these ids (each once, in no particular order)
 export async function findActionsByIds(actionIds: string[], conn: Connection = db) {
     const uniqueIds = [...new Set(actionIds)]
     if (uniqueIds.length === 0) return []
@@ -172,7 +171,6 @@ export async function findEquipment(equipmentId: string, conn: Connection = db) 
     return firstOrNull(rows)
 }
 
-// The rarities this equipment has stats for, i.e. the rarities it can be crafted at
 export async function findEquipmentRarityIds(equipmentId: string, conn: Connection = db): Promise<string[]> {
     const rows = await conn
         .select({ rarityId: equipmentStats.rarityId })

@@ -1,4 +1,3 @@
-//for the backend auth provider add a distinction between a logged in user and a logged i user with a verified email
 import { clearToken, getToken, saveToken } from "@/auth/token";
 import { getAuthState } from "@/auth/util";
 import { request, setUnauthorizedHandler } from "@/lib/api-service-layer/util";

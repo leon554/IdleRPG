@@ -2,13 +2,11 @@ import type { ErrorCode as ApiErrorCode } from "@idlerpg/shared";
 import { ApiError } from "./util";
 
 const MESSAGES = {
-    // general
     internal_error: "Something went wrong on our side.",
     unauthorized: "Your session has expired. Please log in again.",
     invalid_input: "Some of the details sent were invalid.",
     too_many_attempts: "Too many attempts for this code please generate another code",
 
-    // auth
     email_taken: "Email is already in use. Log in instead.",
     resend_cooldown: "Please wait until sending a new email code",
     wrong_code: "Incorrect code try again",
@@ -16,7 +14,6 @@ const MESSAGES = {
     invalid_credentials: "Credentials are wrong check for any spelling errors",
     already_verified: "Email is allready verified",
 
-    // tasks
     task_already_active: "You already have an active task.",
     no_active_task: "You have no active task.",
     action_not_found: "One or more of those actions don't exist.",

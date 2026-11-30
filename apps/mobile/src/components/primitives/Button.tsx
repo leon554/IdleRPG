@@ -11,7 +11,7 @@ type ButtonProps = Omit<PressableProps, "children"> & {
     loading?: boolean;
     fullWidth?: boolean;
     leftIcon?: React.ReactNode;
-    rightIcon?: React.ReactNode;     // after the title, e.g. a coin after a price
+    rightIcon?: React.ReactNode;
     className?: string;
 };
 

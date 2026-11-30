@@ -32,10 +32,9 @@ const startTask = async (path: string, body: object) => {
     taskStore.setState({ starting: true });
     try {
         await request(path, { method: "POST", body: JSON.stringify(body) });
-        await refresh("task", "inventory", "progress"); // replacing a task pays out the old one (items and XP)
+        await refresh("task", "inventory", "progress");
     } catch (error) {
         if (isApiError(error, "task_already_active")) await loadActiveTask().catch(() => {});
-        // Refused for a full inventory: the running task may still have been paid out (and stopped if it overflowed)
         if (isApiError(error, "inventory_full")) await refresh("task", "inventory", "progress").catch(() => {});
         throw error; 
     } finally {
@@ -57,12 +56,10 @@ export const claimTask = async (): Promise<ClaimResult> => {
         await refresh("task", "stats", "inventory", "progress");
         return result;
     } finally {
-        // Also runs when the request fails, so status never gets stuck on "loading"
         taskStore.setState({ status: "ready" });
     }
 };
 
-// Returns the final claim, or null when the task couldn't be claimed (crafting tasks)
 export const stopTask = async (): Promise<ClaimResult | null> => {
     taskStore.setState({ status: "loading" });
     try {

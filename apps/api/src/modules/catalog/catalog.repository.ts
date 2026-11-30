@@ -13,8 +13,8 @@ export async function findRecipesWithOutput(conn: Connection = db) {
             recipe: recipes,
             categoryName: categories.name,
             categoryId: categories.id,
-            outputEquipment: equipment,   // null unless the recipe makes equipment
-            outputResource: resources,    // null unless it makes a resource
+            outputEquipment: equipment,
+            outputResource: resources,
         })
         .from(recipes)
         .innerJoin(categories, eq(recipes.categoryId, categories.id))

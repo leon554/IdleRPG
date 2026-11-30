@@ -24,8 +24,6 @@ export const cancelMarketListing = withBody(cancelListingSchema, async (body, _r
 
 export const getPriceHistory = withQuery(priceHistorySchema, async (query, _req, res) => {
     const history = await marketService.getPriceHistory(query);
-    // no-cache, not max-age: a client copy can't be cleared when a trade happens, so the app must always
-    // ask. The server's own cache (cleared on every trade) keeps those requests cheap.
     res.set("Cache-Control", "no-cache");
     res.status(200).json(history);
 });

@@ -6,7 +6,6 @@ import type { CategoryProgress } from "@idlerpg/shared";
 
 export async function getCategoryProgress(userId: string, categoryId: string, conn: Connection = db): Promise<CategoryProgress> {
     const progress = await progressRepo.findCategoryProgress(userId, categoryId, conn);
-    // No row yet = never gained XP here: level 1, the same as a new row's default
     return { level: progress?.level ?? levelForXp(0), xp: progress?.xp ?? 0, categoryId: progress?.categoryId ?? "" };
 }
 

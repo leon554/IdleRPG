@@ -31,7 +31,6 @@ export async function createMarketListing(userId: string, orderInfo: MarketOrder
         await marketRepo.createMarketListing(userId, orderInfo, tx)
     });
 
-    //addfunctionality for auto matching
 }
 
 export async function getActiveListings(): Promise<ActiveListing[]> {
@@ -133,7 +132,6 @@ export async function fillListing(userId: string, listingId: string, amount: num
         };
     });
 
-    // After commit, so the next read sees the new trade instead of waiting out the TTL
     priceHistoryCache.invalidatePrefix(historyKey);
     return result;
 }
@@ -151,7 +149,6 @@ export async function getPriceHistory(
         ? { kind: "resource", id: query.resourceId }
         : { kind: "equipment", id: query.equipmentId! };
 
-    // Checked against the static game data so unknown ids never reach the database or fill the cache
     const known = item.kind === "resource" ? Object.hasOwn(RESOURCES, item.id) : Object.hasOwn(EQUIPMENT, item.id);
     if (!known || !Object.hasOwn(RARITIES, query.rarityId)) throw notFound("item_not_found");
 

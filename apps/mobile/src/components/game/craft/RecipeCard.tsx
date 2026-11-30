@@ -13,7 +13,7 @@ interface Props{
 }
 
 export default function RecipeCard({group, onSelect}: Props) {
-    const [first] = group.recipes     // the lowest level requirement in the group
+    const [first] = group.recipes
     const level = useStore(progressStore, p => p.progress[first.categoryId]?.level)
     const unlocked = group.recipes.some(r => recipeUnlocked(r, level))
 

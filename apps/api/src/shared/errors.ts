@@ -2,7 +2,6 @@ import type { ErrorCode } from "@idlerpg/shared";
 
 type ErrorDetails = Record<string, unknown>;
 
-// An expected failure. errorHandler sends it as `{ error: code, ...details }` with this status.
 export class HttpError extends Error {
     constructor(
         public readonly status: number,

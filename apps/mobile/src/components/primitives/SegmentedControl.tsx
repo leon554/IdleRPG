@@ -9,7 +9,6 @@ type SegmentedControlProps<T extends string> = {
     className?: string;
 };
 
-// A row of mutually exclusive options, e.g. switching between tabs on a screen
 export function SegmentedControl<T extends string>({ options, value, onChange, className = "" }: SegmentedControlProps<T>) {
     return (
         <View className={`flex-row rounded-md border border-border bg-surface p-1 ${className}`}>

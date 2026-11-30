@@ -77,7 +77,7 @@ export type GatheringGroup = {
 export type Equipment = {
     id: string;
     name: string;
-    categoryId: string | null; // null = universal, fits any category's slots
+    categoryId: string | null;
     typeId: string;
     tier: number;
     levelRequirement: number;
@@ -97,8 +97,8 @@ export type Recipe = {
     recipe: RecipeInfo,
     categoryName: string,
     categoryId: string,
-    outputEquipment: Equipment | null,   // set when the recipe makes equipment
-    outputResource: Resource | null,     // set when it makes a resource (bars, coal, planks)
+    outputEquipment: Equipment | null,
+    outputResource: Resource | null,
     requiredResources: {
         resourceId: string,
         name: string,
@@ -132,14 +132,13 @@ export type TaskTarget =
 
 export type TaskActionEntry = Action & { position: number };
 
-// A recipes row, as the API returns it
 export type RecipeInfo = {
     id: string;
     name: string;
     categoryId: string;
-    outputEquipmentId: string | null;   // exactly one of outputEquipmentId / outputResourceId is set
+    outputEquipmentId: string | null;
     outputResourceId: string | null;
-    outputQuantity: number;             // items made per craft
+    outputQuantity: number;
     levelRequirement: number;
     progressRequirement: number;
     qualityRequirement: number;
@@ -160,8 +159,8 @@ type ActiveTaskBase = {
     completedCount: number;
     startTime: Date;
     lastClaimedAt: Date;
-    cycleMs: number;           // length of one cycle: base time + every action's delay, fixed when the task starts
-    categoryId: string;        // the category the task runs in (its gear slots are locked while it runs)
+    cycleMs: number;
+    categoryId: string;
     actions: TaskActionEntry[];
 };
 
@@ -181,8 +180,6 @@ export type CraftActiveTask = ActiveTaskBase & {
 };
 
 export type ActiveTask = GatherActiveTask | CraftActiveTask;
-
-// ── Claiming ──────────────────────────────────────────────────────
 
 export type Resource = {
     id: string;
@@ -204,22 +201,19 @@ export type Rarity = {
 };
 export type CategoryProgress = { categoryId: string, level: number; xp: number };
 
-// One stack the claim added to the inventory. Equipment is listed for when crafting claims are added.
 export type ClaimedItem =
     | { type: "resource"; resource: Resource; rarity: Rarity; amount: number }
     | { type: "equipment"; equipment: Equipment; rarity: Rarity; amount: number };
 
 export type ClaimResult = {
-    cyclesClaimed: number;     // full cycles since the last claim
-    successfulCycles: number;  // cycles whose rotation met the progress requirement
+    cyclesClaimed: number;
+    successfulCycles: number;
     items: ClaimedItem[];
-    nextCycleAt: Date;         // when the next cycle completes (the leftover time is kept)
-    taskEnded: boolean;        // the claim finished the task and removed it (crafts done, or out of resources)
-    xp: number;                // XP added to the task's category by this claim
-    overCapacity: boolean;     // the payout took the inventory over capacity, so the task was stopped
+    nextCycleAt: Date;
+    taskEnded: boolean;
+    xp: number;
+    overCapacity: boolean;
 };
-
-// ── Inventory ─────────────────────────────────────────────────────
 
 export type ResourceStack = { type: "resource"; resource: Resource; rarity: Rarity; quantity: number };
 export type EquipmentStack = {
@@ -227,15 +221,15 @@ export type EquipmentStack = {
     equipment: Equipment;
     rarity: Rarity;
     quantity: number;
-    stats: CategoryStats | null; // what one item adds when equipped; null = this rarity has no stats and can't be equipped
+    stats: CategoryStats | null;
 };
 export type ItemStack = ResourceStack | EquipmentStack;
 
 export type Inventory = {
     gold: number;
     maxSpace: number;
-    usedSpace: number;          // number of stacks (one per item + rarity)
-    resources: ResourceStack[]; // sorted by item name, then rarest first
+    usedSpace: number;
+    resources: ResourceStack[];
     equipment: EquipmentStack[];
 };
 
@@ -259,21 +253,18 @@ export type MarketListing = {
     expiresAt: Date
 }
 
-// ── Price history ─────────────────────────────────────────────────
-
-// One time bucket of trades. Buckets with no trades are left out.
 export type PricePoint = {
-    bucket: string;   // ISO start of the bucket
-    avg: number;      // volume-weighted average unit price
+    bucket: string;
+    avg: number;
     low: number;
     high: number;
-    volume: number;   // items traded
+    volume: number;
     trades: number;
 };
 
 export type PriceHistory = {
     range: PriceRange;
-    bucketMs: number; // bucket size, so a chart can place gaps
+    bucketMs: number;
     points: PricePoint[];
 };
 
@@ -299,11 +290,9 @@ export type VendorSellRequest = {
 
 export type VendorSellResult = {
     goldEarned: number;
-    gold: number;              // the player's gold after the sale
-    remainingQuantity: number; // left in the stack (0 = the stack is gone)
+    gold: number;
+    remainingQuantity: number;
 };
-
-// ── Equipment ─────────────────────────────────────────────────────
 
 export type Slot = { id: string; name: string; categoryId: string; equipmentTypeId: string };
 
@@ -314,20 +303,18 @@ export type EquippedSlot = { slot: Slot; equipped: EquippedItem | null };
 export type EquipRequest = { slotId: string; equipmentId: string; rarityId: string };
 export type UnequipRequest = { slotId: string };
 
-// ── Market ────────────────────────────────────────────────────────
-
 export type OrderType = "buy" | "sell";
 export type ListingStatus = "active" | "filled" | "cancelled" | "expired";
 
 type ActiveListingBase = {
     id: string;
     userId: string;
-    userName: string;            // the lister's display name
+    userName: string;
     orderType: OrderType;
     rarity: Rarity;
-    originalQuantity: number;    // quantity when listed
-    quantity: number;            // still open (0..originalQuantity)
-    unitPrice: number;           // gold per item
+    originalQuantity: number;
+    quantity: number;
+    unitPrice: number;
     listedAt: Date;
     expiresAt: Date;
 };

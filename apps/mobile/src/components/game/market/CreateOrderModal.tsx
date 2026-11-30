@@ -104,7 +104,7 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
     };
 
     const fee = quantity && price ? listingFee(price, quantity) : 0;
-    const payNow = side === "buy" && quantity && price ? quantity * price + fee : fee;   // gold taken when placing
+    const payNow = side === "buy" && quantity && price ? quantity * price + fee : fee;
     const problem =
         !quantity || !price ? "Enter a quantity and price"
         : side === "sell" && quantity > (choice.owned ?? 0) ? `You have ${(choice.owned ?? 0).toLocaleString()}`

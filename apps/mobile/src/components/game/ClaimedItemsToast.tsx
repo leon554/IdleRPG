@@ -13,9 +13,9 @@ export function ClaimedItemsToast({ items, xp, overCapacity = false }: { items: 
         <View className="gap-1.5">
             <View className="flex-row flex-wrap items-center">
                 <View
-                    className="w-fit rounded-md px-2 py-0.5"
+                    className="w-fit rounded-md"
                 >
-                    <Text className="text-xs font-semibold text-textSecondary">
+                    <Text className="text-xs font-semibold text-textSecondary border border-border rounded-md p-1 ">
                         {GameDataUtil.formatCompactNumber(xp)}xp
                     </Text>
                 </View>

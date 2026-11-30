@@ -1,15 +1,6 @@
 import type { ImageSourcePropType } from "react-native";
 import type { EquipmentId, ResourceId } from "@idlerpg/shared/src/gameData";
 
-// The translation layer from item ids to bundled artwork (apps/mobile/assets/items).
-// Metro only bundles images it sees in a literal require(), so every image is listed here by hand.
-//
-// To add art: export it as a 24x24 transparent PNG upscaled 8x with nearest-neighbour (192x192),
-// save it as assets/items/{resources|equipment}/{id}.png, and add one line below.
-// Typed by the game data ids, so a typo or a removed item is a type error. Items without art yet
-// fall back to PLACEHOLDER_IMAGE (once every item has art, change Partial<Record<…>> to Record<…>
-// and a missing image becomes a type error too).
-
 export const RESOURCE_IMAGES = {
     iron: require("../../../../assets/items/resources/iron.png"),
     gold: require("../../../../assets/items/resources/gold.png"),
@@ -46,7 +37,6 @@ export const PLACEHOLDER_IMAGE: ImageSourcePropType = require("../../../../asset
 
 export type ItemRef = { type: "resource" | "equipment"; id: string };
 
-// The art for an item. Unknown ids (e.g. an item the server added after this app version) get the placeholder.
 export function itemImage({ type, id }: ItemRef): ImageSourcePropType {
     const images: Record<string, ImageSourcePropType> = type === "resource" ? RESOURCE_IMAGES : EQUIPMENT_IMAGES;
     return images[id] ?? PLACEHOLDER_IMAGE;

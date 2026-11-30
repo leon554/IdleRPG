@@ -1,8 +1,8 @@
 export type RarityDef = {
   name: string;
-  tier: number;   // 1 = common, higher = rarer
+  tier: number;
   color: string;
-  odds: number;   // drop weight
+  odds: number;
 };
 
 export type CategoryDef = {
@@ -87,21 +87,15 @@ export const calculateXp = (xpRate: number, itemTier: number, rarityTier: number
 
 export const unitSellPrice = (vendorPrice: number, tier: number): number => vendorPrice ** tier;
 
-// ── Market ────────────────────────────────────────────────────────
-// Fee for placing a market order, charged up front as a share of the order's total value
 export const LISTING_TAX = 0.10;
 export const listingFee = (unitPrice: number, quantity: number): number => Math.ceil(unitPrice * quantity * LISTING_TAX);
 
-// Price history ranges. Here rather than index.ts so the app can import them at runtime.
 export const PRICE_RANGES = ["24h", "7d", "30d", "all"] as const;
 export type PriceRange = (typeof PRICE_RANGES)[number];
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
-// How far back each range looks (null = all time) and how big its buckets are. Fixed so a request can
-// never ask for an expensive shape: about 30 points at most, except "all", which grows by one a week.
-// Shared so the app's chart axis matches what the server returned.
 export const PRICE_RANGE_CONFIG: Record<PriceRange, { lookbackMs: number | null; bucketMs: number }> = {
     "24h": { lookbackMs: DAY_MS, bucketMs: HOUR_MS },
     "7d": { lookbackMs: 7 * DAY_MS, bucketMs: 6 * HOUR_MS },
@@ -195,7 +189,6 @@ export type EquipmentTypeId = keyof typeof EQUIPMENT_TYPES;
 
 
 export const RESOURCES = {
-  // Mining
   iron:             resource("mining",      "Iron",            1),
   gold:             resource("mining",      "Gold",            2),
   diamond:          resource("mining",      "Diamond",         3),
@@ -209,7 +202,6 @@ export const RESOURCES = {
   ruby:             resource("mining",      "Ruby",            4),
   diamond_shard:    resource("mining",      "Diamond Shard",   5),
 
-  // Logging
   pine_log:         resource("logging",     "Pine Log",        1),
   oak_log:          resource("logging",     "Oak Log",         2),
   maple_log:        resource("logging",     "Maple Log",       3),
@@ -222,7 +214,6 @@ export const RESOURCES = {
   vines:            resource("logging",     "Vines",           4),
   ancient_seed:     resource("logging",     "Ancient Seed",    5),
 
-  // Foraging
   jute:             resource("foraging",    "Jute",            1),
   hemp:             resource("foraging",    "Hemp",            2),
   flax:             resource("foraging",    "Flax",            3),
@@ -235,7 +226,6 @@ export const RESOURCES = {
   cocoon:           resource("foraging",    "Cocoon",          4),
   venom_sac:        resource("foraging",    "Venom Sac",       5),
 
-  // Hunting
   rabbit_hide:      resource("hunting",     "Rabbit Hide",     1),
   deer_hide:        resource("hunting",     "Deer Hide",       2),
   boar_hide:        resource("hunting",     "Boar Hide",       3),
@@ -248,14 +238,12 @@ export const RESOURCES = {
   wolf_fang:        resource("hunting",     "Wolf Fang",       4),
   bear_claw:        resource("hunting",     "Bear Claw",       5),
 
-  // Smithing (crafted)
   iron_bar:         resource("smithing",    "Iron Bar",        1),
   gold_bar:         resource("smithing",    "Gold Bar",        2),
   diamond_bar:      resource("smithing",    "Diamond Bar",     3),
   mossium_bar:      resource("smithing",    "Mossium Bar",     4),
   magmite_bar:      resource("smithing",    "Magmite Bar",     5),
 
-  // Woodworking (crafted)
   pine_planks:      resource("woodworking", "Pine Planks",     1),
   oak_planks:       resource("woodworking", "Oak Planks",      2),
   maple_planks:     resource("woodworking", "Maple Planks",    3),
@@ -264,28 +252,24 @@ export const RESOURCES = {
 } satisfies Record<string, ResourceDef>;
 
 export const GATHERING_GROUPS = {
-  // Mining
   iron_vein:      { name: "Iron Vein",      mainResource: "iron",         levelRequirement: 1,  xpRequirement: 0, secondary: { quartz: 0.1, clay: 0.05 } },
   gold_vein:      { name: "Gold Vein",      mainResource: "gold",         levelRequirement: 10, xpRequirement: 0, secondary: { amethyst: 0.2, coal: 0.08 } },
   diamond_vein:   { name: "Diamond Vein",   mainResource: "diamond",      levelRequirement: 25, xpRequirement: 0, secondary: { emerald: 0.15, gold: 0.04 } },
   mossium_vein:   { name: "Mossium Vein",   mainResource: "mossium",      levelRequirement: 45, xpRequirement: 0, secondary: { ruby: 0.15, diamond: 0.03 } },
   magmite_vein:   { name: "Magmite Vein",   mainResource: "magmite",      levelRequirement: 70, xpRequirement: 0, secondary: { diamond_shard: 0.1, mossium: 0.01 } },
 
-  // Logging
   pine_tree:      { name: "Pine Tree",      mainResource: "pine_log",     levelRequirement: 1,  xpRequirement: 0, secondary: { sticks: 0.25, pinecone: 0.08 } },
   oak_tree:       { name: "Oak Tree",       mainResource: "oak_log",      levelRequirement: 10, xpRequirement: 0, secondary: { pine_log: 0.2, acorn: 0.1 } },
   maple_tree:     { name: "Maple Tree",     mainResource: "maple_log",    levelRequirement: 25, xpRequirement: 0, secondary: { oak_log: 0.15, maple_sap: 0.08 } },
   mahogany_tree:  { name: "Mahogany Tree",  mainResource: "mahogany_log", levelRequirement: 45, xpRequirement: 0, secondary: { maple_log: 0.15, vines: 0.05 } },
   redwood_tree:   { name: "Redwood Tree",   mainResource: "redwood_log",  levelRequirement: 70, xpRequirement: 0, secondary: { mahogany_log: 0.1, ancient_seed: 0.01 } },
 
-  // Foraging
   jute_patch:     { name: "Jute Patch",     mainResource: "jute",         levelRequirement: 1,  xpRequirement: 0, secondary: { seeds: 0.2, moss: 0.08 } },
   hemp_patch:     { name: "Hemp Patch",     mainResource: "hemp",         levelRequirement: 10, xpRequirement: 0, secondary: { jute: 0.2, hempseed: 0.08 } },
   flax_field:     { name: "Flax Field",     mainResource: "flax",         levelRequirement: 25, xpRequirement: 0, secondary: { hemp: 0.15, linseed: 0.08 } },
   silkworm_grove: { name: "Silkworm Grove", mainResource: "silk",         levelRequirement: 45, xpRequirement: 0, secondary: { flax: 0.15, cocoon: 0.04 } },
   spider_nest:    { name: "Spider Nest",    mainResource: "spider_silk",  levelRequirement: 70, xpRequirement: 0, secondary: { silk: 0.1, venom_sac: 0.01 } },
 
-  // Hunting
   rabbit_burrow:  { name: "Rabbit Burrow",  mainResource: "rabbit_hide",  levelRequirement: 1,  xpRequirement: 0, secondary: { bone: 0.2, rabbit_foot: 0.03 } },
   deer_herd:      { name: "Deer Herd",      mainResource: "deer_hide",    levelRequirement: 10, xpRequirement: 0, secondary: { rabbit_hide: 0.2, antler: 0.08 } },
   boar_den:       { name: "Boar Den",       mainResource: "boar_hide",    levelRequirement: 25, xpRequirement: 0, secondary: { deer_hide: 0.15, tusk: 0.06 } },
@@ -295,15 +279,13 @@ export const GATHERING_GROUPS = {
 
 export type GatheringGroupId = keyof typeof GATHERING_GROUPS;
 
-// ── Slots ─────────────────────────────────────────────────────────
 export type SlotDef = {
   category: CategoryId;
   equipmentType: EquipmentTypeId;
   name: string;
-  sortOrder: number;   // display order within the category
+  sortOrder: number;
 };
 
-// What each category's Main Hand takes: its own tool
 export const MAIN_HAND_TYPES = {
   mining:      "pickaxe",
   logging:     "axe",
@@ -314,10 +296,8 @@ export const MAIN_HAND_TYPES = {
   tooling:     "chisel",
 } satisfies Record<CategoryId, EquipmentTypeId>;
 
-// Every category has these slots, in this order. A universal item (category null) fits the matching
-// slot in any category, a category item only in its own (one copy per slot either way).
 export const SLOT_LAYOUT = [
-  { key: "main_hand", name: "Main Hand",   type: "main_hand" },   // MAIN_HAND_TYPES decides the type
+  { key: "main_hand", name: "Main Hand",   type: "main_hand" },
   { key: "off_hand",  name: "Second Hand", type: "off_hand" },
   { key: "head",      name: "Head",        type: "head" },
   { key: "torso",     name: "Torso",       type: "torso" },
@@ -327,7 +307,7 @@ export const SLOT_LAYOUT = [
   { key: "jewelry_1", name: "Jewelry 1",   type: "jewelry" },
 ] as const;
 
-export type SlotId = `${CategoryId}_${(typeof SLOT_LAYOUT)[number]["key"]}`;   // e.g. "mining_main_hand"
+export type SlotId = `${CategoryId}_${(typeof SLOT_LAYOUT)[number]["key"]}`;
 
 export const SLOTS = Object.fromEntries(
   (Object.keys(CATEGORIES) as CategoryId[]).flatMap((category) =>
@@ -340,15 +320,14 @@ export const SLOTS = Object.fromEntries(
   ),
 ) as Record<SlotId, SlotDef>;
 
-// ── Equipment ─────────────────────────────────────────────────────
 export type EquipmentDef = {
   name: string;
-  category: CategoryId | null;   // null = universal, fits any category's slot of its type
+  category: CategoryId | null;
   type: EquipmentTypeId;
-  tier: number;   // item tier (1 = basic gear), separate from rarity tier
+  tier: number;
   levelRequirement: number;
   vendorPrice: number;
-  stats: Partial<Record<RarityId, EquipmentStatsDef>>;   // a rarity without stats can't be crafted or equipped
+  stats: Partial<Record<RarityId, EquipmentStatsDef>>;
 };
 
 const tool = (name: string, category: CategoryId, type: EquipmentTypeId, tier: number, levelRequirement: number): EquipmentDef => ({
@@ -384,14 +363,13 @@ export const EQUIPMENT = {
 
 export type EquipmentId = keyof typeof EQUIPMENT;
 
-// ── Actions ───────────────────────────────────────────────────────
 export type ActionDef = {
   name: string;
   yieldMultiplier: number;
   qualityMultiplier: number;
   progressMultiplier: number;
   gatheringPointCost: number;
-  delaySeconds: number;   // added to the task's cycle length for each time the action is in the rotation
+  delaySeconds: number;
 };
 
 export const ACTIONS = {
@@ -402,8 +380,6 @@ export const ACTIONS = {
 
 export type ActionId = keyof typeof ACTIONS;
 
-// ── Recipes ───────────────────────────────────────────────────────
-// A recipe makes either a resource (bars, coal, planks) or a piece of equipment, `outputQuantity` per craft
 export type RecipeOutput = { resource: ResourceId } | { equipment: EquipmentId };
 
 export type RecipeDef = {
@@ -417,35 +393,30 @@ export type RecipeDef = {
   inputs: Partial<Record<ResourceId, number>>;
 };
 
-// `tier` sets the progress/quality the rotation has to reach
 const recipe = (
   name: string, category: CategoryId, output: RecipeOutput, outputQuantity: number,
   levelRequirement: number, tier: number, inputs: Partial<Record<ResourceId, number>>,
 ): RecipeDef => ({ name, category, output, outputQuantity, levelRequirement, ...craftRequirements(tier), inputs });
 
 export const RECIPES = {
-  // Smithing: bars
   iron_bar:         recipe("Iron Bar",         "smithing", { resource: "iron_bar" },   1, 1,  1, { iron: 2, coal: 1 }),
   gold_bar:         recipe("Gold Bar",         "smithing", { resource: "gold_bar" },   1, 10, 2, { gold: 2, coal: 1 }),
   diamond_bar:      recipe("Diamond Bar",      "smithing", { resource: "diamond_bar" },     1, 25, 3, { diamond: 2, coal: 1 }),
   mossium_bar:      recipe("Mossium Bar",      "smithing", { resource: "mossium_bar" },   1, 45, 4, { mossium: 2, coal: 1 }),
   magmite_bar:      recipe("Magmite Bar",      "smithing", { resource: "magmite_bar" }, 1, 75, 5, { magmite: 2, coal: 1 }),
 
-  // Smithing: coal (better logs give more)
   pine_coal:        recipe("Pine Coal",        "smithing", { resource: "coal" }, 1, 1,  1, { pine_log: 1 }),
   oak_coal:         recipe("Oak Coal",         "smithing", { resource: "coal" }, 2, 10, 2, { oak_log: 1 }),
   maple_coal:       recipe("Maple Coal",       "smithing", { resource: "coal" }, 3, 25, 3, { maple_log: 1 }),
   mahogany_coal:    recipe("Mahogany Coal",    "smithing", { resource: "coal" }, 4, 45, 4, { mahogany_log: 1 }),
   redwood_coal:     recipe("Redwood Coal",     "smithing", { resource: "coal" }, 5, 70, 5, { redwood_log: 1 }),
 
-  // Woodworking: planks
   pine_planks:      recipe("Pine Planks",      "woodworking", { resource: "pine_planks" },     1, 1,  1, { pine_log: 2 }),
   oak_planks:       recipe("Oak Planks",       "woodworking", { resource: "oak_planks" },      1, 10, 2, { oak_log: 2 }),
   maple_planks:     recipe("Maple Planks",     "woodworking", { resource: "maple_planks" },    1, 25, 3, { maple_log: 2 }),
   mahogany_planks:  recipe("Mahogany Planks",  "woodworking", { resource: "mahogany_planks" }, 1, 45, 4, { mahogany_log: 2 }),
   redwood_planks:   recipe("Redwood Planks",   "woodworking", { resource: "redwood_planks" },  1, 70, 5, { redwood_log: 2 }),
 
-  // Tooling: 2 of the tier's material (raw Iron for tier 1, bars above) + 2 planks of the matching wood tier
   iron_pickaxe:     recipe("Iron Pickaxe",     "tooling", { equipment: "iron_pickaxe" },    1, 1,  1, { iron: 2, pine_planks: 2 }),
   iron_axe:         recipe("Iron Axe",         "tooling", { equipment: "iron_axe" },        1, 1,  1, { iron: 2, pine_planks: 2 }),
   iron_spade:       recipe("Iron Spade",       "tooling", { equipment: "iron_spade" },      1, 1,  1, { iron: 2, pine_planks: 2 }),

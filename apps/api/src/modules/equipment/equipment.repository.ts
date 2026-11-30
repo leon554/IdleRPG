@@ -1,6 +1,7 @@
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { firstOrNull } from "../../db/helpers.js";
+import { equipmentColumns } from "../../db/columns.js";
 import { equipment, equipmentStats, equippedItem, rarity, slots } from "../../db/schema.js";
 import type { Connection } from "../../types/db.js";
 
@@ -19,7 +20,7 @@ export async function findSlot(slotId: string, conn: Connection = db) {
 
 export async function findSlotsWithEquipped(userId: string, conn: Connection = db) {
     return conn
-        .select({ slot: slotColumns, equipment, rarity, stats: statColumns })
+        .select({ slot: slotColumns, equipment: equipmentColumns, rarity, stats: statColumns })
         .from(slots)
         .leftJoin(equippedItem, and(eq(equippedItem.slotId, slots.id), eq(equippedItem.userId, userId)))
         .leftJoin(equipment, eq(equipment.id, equippedItem.equipmentId))
@@ -33,7 +34,7 @@ export async function findSlotsWithEquipped(userId: string, conn: Connection = d
 
 export async function findEquipmentAtRarity(equipmentId: string, rarityId: string, conn: Connection = db) {
     const rows = await conn
-        .select({ equipment, statsRarityId: equipmentStats.rarityId })
+        .select({ equipment: equipmentColumns, statsRarityId: equipmentStats.rarityId })
         .from(equipment)
         .leftJoin(equipmentStats, and(eq(equipmentStats.equipmentId, equipment.id), eq(equipmentStats.rarityId, rarityId)))
         .where(eq(equipment.id, equipmentId));

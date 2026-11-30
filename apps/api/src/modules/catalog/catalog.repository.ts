@@ -5,6 +5,7 @@ import {
     recipes, requiredResources, resourceGatheringGroup, resources,
 } from "../../db/schema.js";
 import type { Connection } from "../../types/db.js";
+import { equipmentColumns } from "../../db/columns.js";
 
 
 export async function findRecipesWithOutput(conn: Connection = db) {
@@ -13,7 +14,7 @@ export async function findRecipesWithOutput(conn: Connection = db) {
             recipe: recipes,
             categoryName: categories.name,
             categoryId: categories.id,
-            outputEquipment: equipment,
+            outputEquipment: equipmentColumns,
             outputResource: resources,
         })
         .from(recipes)

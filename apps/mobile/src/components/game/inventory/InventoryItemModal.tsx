@@ -38,6 +38,12 @@ export function InventoryItemModal({ stacks, onClose }: { stacks: ItemStack[]; o
             </View>
 
             {isEquipment && (
+                <Text className="text-textMuted text-xs">
+                    Used in: <Text className="text-textSecondary">{GameDataUtil.formatEquipmentCategories(equipmentStacks[0].equipment.categoryIds)}</Text>
+                </Text>
+            )}
+
+            {isEquipment && (
                 <SegmentedControl<Tab>
                     options={[{ value: "owned", label: "Owned" }, { value: "stats", label: "Stats" }]}
                     value={tab}

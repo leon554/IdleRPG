@@ -138,12 +138,12 @@ const craftRequirements = (tier: number) => ({
 });
 
 
-const toolStats = (tier: number): Record<RarityId, EquipmentStatsDef> => {
+const toolStats = (tier: number, statScale: number): Record<RarityId, EquipmentStatsDef> => {
   const round1 = (n: number) => Math.round(n * 10) / 10;
   const base = BALANCE.toolStatsPerTier;
   return Object.fromEntries(
     (Object.entries(RARITIES) as [RarityId, RarityDef][]).map(([rarityId, rarity]) => {
-      const m = 1 + BALANCE.rarityBonus * (rarity.tier - 1);
+      const m = (1 + BALANCE.rarityBonus * (rarity.tier - 1)) * statScale;
       return [rarityId, {
         progress: round1(base.progress * tier * m),
         quality: round1(base.quality * tier * m),
@@ -166,6 +166,7 @@ export const CATEGORIES = {
   smithing:    { name: "Smithing",    type: "crafting",  xpRate: 15, ...baseCategoryStats },
   woodworking: { name: "Woodworking", type: "crafting",  xpRate: 15, ...baseCategoryStats },
   tooling:     { name: "Tooling",     type: "crafting",  xpRate: 15, ...baseCategoryStats },
+  tailoring:   { name: "Tailoring",   type: "crafting",  xpRate: 15, ...baseCategoryStats },
 } satisfies Record<string, CategoryDef>;
 export type CategoryId = keyof typeof CATEGORIES;
 
@@ -176,6 +177,7 @@ export const EQUIPMENT_TYPES = {
   spear:    { name: "Spear" },
   hammer:   { name: "Hammer" },
   saw:      { name: "Saw" },
+  tailoringNeedle:  { name: "Tailoring Needle" },
   chisel:   { name: "Chisel" },
   off_hand: { name: "Off Hand" },
   head:     { name: "Head" },
@@ -219,6 +221,13 @@ export const RESOURCES = {
   flax:             resource("foraging",    "Flax",            3),
   silk:             resource("foraging",    "Silk",            4),
   spider_silk:      resource("foraging",    "Spider Silk",     5),
+
+  jute_cloth:       resource("tailoring",    "Jute Cloth",     1),
+  hemp_cloth:       resource("tailoring",    "Hemp Cloth",     2),
+  flax_cloth:       resource("tailoring",    "Flax Cloth",     3),
+  silk_cloth:       resource("tailoring",    "Silk Cloth",     4),
+  spider_silk_cloth:resource("tailoring",    "Spider Silk Cloth",5),
+
   seeds:            resource("foraging",    "Seeds",           1),
   moss:             resource("foraging",    "Moss",            1),
   hempseed:         resource("foraging",    "Hempseed",        2),
@@ -231,6 +240,7 @@ export const RESOURCES = {
   boar_hide:        resource("hunting",     "Boar Hide",       3),
   wolf_hide:        resource("hunting",     "Wolf Hide",       4),
   bear_hide:        resource("hunting",     "Bear Hide",       5),
+
   bone:             resource("hunting",     "Bone",            1),
   rabbit_foot:      resource("hunting",     "Rabbit Foot",     1),
   antler:           resource("hunting",     "Antler",          2),
@@ -294,6 +304,7 @@ export const MAIN_HAND_TYPES = {
   smithing:    "hammer",
   woodworking: "saw",
   tooling:     "chisel",
+  tailoring:   "tailoringNeedle"
 } satisfies Record<CategoryId, EquipmentTypeId>;
 
 export const SLOT_LAYOUT = [
@@ -322,7 +333,7 @@ export const SLOTS = Object.fromEntries(
 
 export type EquipmentDef = {
   name: string;
-  category: CategoryId | null;
+  categories: CategoryId[];
   type: EquipmentTypeId;
   tier: number;
   levelRequirement: number;
@@ -330,35 +341,68 @@ export type EquipmentDef = {
   stats: Partial<Record<RarityId, EquipmentStatsDef>>;
 };
 
-const tool = (name: string, category: CategoryId, type: EquipmentTypeId, tier: number, levelRequirement: number): EquipmentDef => ({
-  name, category, type, tier, levelRequirement, vendorPrice: BALANCE.toolVendorPrice(tier), stats: toolStats(tier),
+export const equipmentFitsCategory = (categoryIds: readonly string[], categoryId: string): boolean =>
+  categoryIds.length === 0 || categoryIds.includes(categoryId);
+
+const tool = (
+  name: string, categories: CategoryId[], type: EquipmentTypeId, tier: number, levelRequirement: number, statScale = 1,
+): EquipmentDef => ({
+  name, categories, type, tier, levelRequirement, vendorPrice: BALANCE.toolVendorPrice(tier), stats: toolStats(tier, statScale),
 });
 
+const CLOTHING_CATEGORIES: CategoryId[] = ["tailoring", "foraging", "hunting"];
+const ACCESSORY_STAT_SCALE = 0.5;
+
 export const EQUIPMENT = {
-  iron_pickaxe:     tool("Iron Pickaxe",     "mining",   "pickaxe", 1, 1),
-  iron_axe:         tool("Iron Axe",         "logging",  "axe",     1, 1),
-  iron_spade:       tool("Iron Spade",       "foraging", "spade",   1, 1),
-  iron_spear:       tool("Iron Spear",       "hunting",  "spear",   1, 1),
+  iron_pickaxe:       tool("Iron Pickaxe",       ["mining"],          "pickaxe", 1, 1),
+  iron_axe:           tool("Iron Axe",           ["logging"],         "axe",     1, 1),
+  iron_spade:         tool("Iron Spade",         ["foraging"],        "spade",   1, 1),
+  iron_spear:         tool("Iron Spear",         ["hunting"],         "spear",   1, 1),
 
-  gold_pickaxe:     tool("Gold Pickaxe",     "mining",   "pickaxe", 2, 10),
-  gold_axe:         tool("Gold Axe",         "logging",  "axe",     2, 10),
-  gold_spade:       tool("Gold Spade",       "foraging", "spade",   2, 10),
-  gold_spear:       tool("Gold Spear",       "hunting",  "spear",   2, 10),
+  gold_pickaxe:       tool("Gold Pickaxe",       ["mining"],          "pickaxe", 2, 10),
+  gold_axe:           tool("Gold Axe",           ["logging"],         "axe",     2, 10),
+  gold_spade:         tool("Gold Spade",         ["foraging"],        "spade",   2, 10),
+  gold_spear:         tool("Gold Spear",         ["hunting"],         "spear",   2, 10),
 
-  diamond_pickaxe:  tool("Diamond Pickaxe",  "mining",   "pickaxe", 3, 25),
-  diamond_axe:      tool("Diamond Axe",      "logging",  "axe",     3, 25),
-  diamond_spade:    tool("Diamond Spade",    "foraging", "spade",   3, 25),
-  diamond_spear:    tool("Diamond Spear",    "hunting",  "spear",   3, 25),
+  diamond_pickaxe:    tool("Diamond Pickaxe",    ["mining"],          "pickaxe", 3, 25),
+  diamond_axe:        tool("Diamond Axe",        ["logging"],         "axe",     3, 25),
+  diamond_spade:      tool("Diamond Spade",      ["foraging"],        "spade",   3, 25),
+  diamond_spear:      tool("Diamond Spear",      ["hunting"],         "spear",   3, 25),
 
-  mossium_pickaxe:  tool("Mossium Pickaxe",  "mining",   "pickaxe", 4, 45),
-  mossium_axe:      tool("Mossium Axe",      "logging",  "axe",     4, 45),
-  mossium_spade:    tool("Mossium Spade",    "foraging", "spade",   4, 45),
-  mossium_spear:    tool("Mossium Spear",    "hunting",  "spear",   4, 45),
+  mossium_pickaxe:    tool("Mossium Pickaxe",    ["mining"],          "pickaxe", 4, 45),
+  mossium_axe:        tool("Mossium Axe",        ["logging"],         "axe",     4, 45),
+  mossium_spade:      tool("Mossium Spade",      ["foraging"],        "spade",   4, 45),
+  mossium_spear:      tool("Mossium Spear",      ["hunting"],         "spear",   4, 45),
 
-  magmite_pickaxe:  tool("Magmite Pickaxe",  "mining",   "pickaxe", 5, 75),
-  magmite_axe:      tool("Magmite Axe",      "logging",  "axe",     5, 75),
-  magmite_spade:    tool("Magmite Spade",    "foraging", "spade",   5, 75),
-  magmite_spear:    tool("Magmite Spear",    "hunting",  "spear",   5, 75),
+  magmite_pickaxe:    tool("Magmite Pickaxe",    ["mining"],          "pickaxe", 5, 75),
+  magmite_axe:        tool("Magmite Axe",        ["logging"],         "axe",     5, 75),
+  magmite_spade:      tool("Magmite Spade",      ["foraging"],        "spade",   5, 75),
+  magmite_spear:      tool("Magmite Spear",      ["hunting"],         "spear",   5, 75),
+
+  jute_shirt:         tool("Jute Shirt",         CLOTHING_CATEGORIES, "torso",   1, 1),
+  jute_pants:         tool("Jute Pants",         CLOTHING_CATEGORIES, "legs",    1, 1),
+  jute_gloves:        tool("Jute Gloves",        CLOTHING_CATEGORIES, "hands",   1, 1,  ACCESSORY_STAT_SCALE),
+  jute_hat:           tool("Jute Hat",           CLOTHING_CATEGORIES, "head",    1, 1,  ACCESSORY_STAT_SCALE),
+
+  hemp_shirt:         tool("Hemp Shirt",         CLOTHING_CATEGORIES, "torso",   2, 10),
+  hemp_pants:         tool("Hemp Pants",         CLOTHING_CATEGORIES, "legs",    2, 10),
+  hemp_gloves:        tool("Hemp Gloves",        CLOTHING_CATEGORIES, "hands",   2, 10, ACCESSORY_STAT_SCALE),
+  hemp_hat:           tool("Hemp Hat",           CLOTHING_CATEGORIES, "head",    2, 10, ACCESSORY_STAT_SCALE),
+
+  flax_shirt:         tool("Flax Shirt",         CLOTHING_CATEGORIES, "torso",   3, 25),
+  flax_pants:         tool("Flax Pants",         CLOTHING_CATEGORIES, "legs",    3, 25),
+  flax_gloves:        tool("Flax Gloves",        CLOTHING_CATEGORIES, "hands",   3, 25, ACCESSORY_STAT_SCALE),
+  flax_hat:           tool("Flax Hat",           CLOTHING_CATEGORIES, "head",    3, 25, ACCESSORY_STAT_SCALE),
+
+  silk_shirt:         tool("Silk Shirt",         CLOTHING_CATEGORIES, "torso",   4, 45),
+  silk_pants:         tool("Silk Pants",         CLOTHING_CATEGORIES, "legs",    4, 45),
+  silk_gloves:        tool("Silk Gloves",        CLOTHING_CATEGORIES, "hands",   4, 45, ACCESSORY_STAT_SCALE),
+  silk_hat:           tool("Silk Hat",           CLOTHING_CATEGORIES, "head",    4, 45, ACCESSORY_STAT_SCALE),
+
+  spider_silk_shirt:  tool("Spider Silk Shirt",  CLOTHING_CATEGORIES, "torso",   5, 75),
+  spider_silk_pants:  tool("Spider Silk Pants",  CLOTHING_CATEGORIES, "legs",    5, 75),
+  spider_silk_gloves: tool("Spider Silk Gloves", CLOTHING_CATEGORIES, "hands",   5, 75, ACCESSORY_STAT_SCALE),
+  spider_silk_hat:    tool("Spider Silk Hat",    CLOTHING_CATEGORIES, "head",    5, 75, ACCESSORY_STAT_SCALE),
 } satisfies Record<string, EquipmentDef>;
 
 export type EquipmentId = keyof typeof EQUIPMENT;
@@ -404,6 +448,37 @@ export const RECIPES = {
   diamond_bar:      recipe("Diamond Bar",      "smithing", { resource: "diamond_bar" },     1, 25, 3, { diamond: 2, coal: 1 }),
   mossium_bar:      recipe("Mossium Bar",      "smithing", { resource: "mossium_bar" },   1, 45, 4, { mossium: 2, coal: 1 }),
   magmite_bar:      recipe("Magmite Bar",      "smithing", { resource: "magmite_bar" }, 1, 75, 5, { magmite: 2, coal: 1 }),
+
+  jute_cloth:         recipe("Jute Cloth",        "tailoring", { resource: "jute_cloth" },        1, 1,  1, { jute: 2}),
+  hemp_cloth:         recipe("Hemp Cloth",        "tailoring", { resource: "hemp_cloth"},         1, 10, 2, { hemp: 2}),
+  flax_cloth:         recipe("Flax Cloth",        "tailoring", { resource: "flax_cloth" },        1, 25, 3, { flax: 2}),
+  silk_cloth:         recipe("Silk Cloth",        "tailoring", { resource: "silk_cloth" },        1, 45, 4, { silk: 2}),
+  spider_silk_cloth:  recipe("Spider Silk Cloth", "tailoring", { resource: "spider_silk_cloth" }, 1, 75, 5, { spider_silk: 2}),
+
+  jute_shirt:         recipe("Jute Shirt",         "tailoring", { equipment: "jute_shirt" },         1, 1,  1, { jute_cloth: 2 }),
+  jute_pants:         recipe("Jute Pants",         "tailoring", { equipment: "jute_pants" },         1, 1,  1, { jute_cloth: 2 }),
+  jute_gloves:        recipe("Jute Gloves",        "tailoring", { equipment: "jute_gloves" },        1, 1,  1, { jute_cloth: 1 }),
+  jute_hat:           recipe("Jute Hat",           "tailoring", { equipment: "jute_hat" },           1, 1,  1, { jute_cloth: 1 }),
+
+  hemp_shirt:         recipe("Hemp Shirt",         "tailoring", { equipment: "hemp_shirt" },         1, 10, 2, { hemp_cloth: 2 }),
+  hemp_pants:         recipe("Hemp Pants",         "tailoring", { equipment: "hemp_pants" },         1, 10, 2, { hemp_cloth: 2 }),
+  hemp_gloves:        recipe("Hemp Gloves",        "tailoring", { equipment: "hemp_gloves" },        1, 10, 2, { hemp_cloth: 1 }),
+  hemp_hat:           recipe("Hemp Hat",           "tailoring", { equipment: "hemp_hat" },           1, 10, 2, { hemp_cloth: 1 }),
+
+  flax_shirt:         recipe("Flax Shirt",         "tailoring", { equipment: "flax_shirt" },         1, 25, 3, { flax_cloth: 2 }),
+  flax_pants:         recipe("Flax Pants",         "tailoring", { equipment: "flax_pants" },         1, 25, 3, { flax_cloth: 2 }),
+  flax_gloves:        recipe("Flax Gloves",        "tailoring", { equipment: "flax_gloves" },        1, 25, 3, { flax_cloth: 1 }),
+  flax_hat:           recipe("Flax Hat",           "tailoring", { equipment: "flax_hat" },           1, 25, 3, { flax_cloth: 1 }),
+
+  silk_shirt:         recipe("Silk Shirt",         "tailoring", { equipment: "silk_shirt" },         1, 45, 4, { silk_cloth: 2 }),
+  silk_pants:         recipe("Silk Pants",         "tailoring", { equipment: "silk_pants" },         1, 45, 4, { silk_cloth: 2 }),
+  silk_gloves:        recipe("Silk Gloves",        "tailoring", { equipment: "silk_gloves" },        1, 45, 4, { silk_cloth: 1 }),
+  silk_hat:           recipe("Silk Hat",           "tailoring", { equipment: "silk_hat" },           1, 45, 4, { silk_cloth: 1 }),
+
+  spider_silk_shirt:  recipe("Spider Silk Shirt",  "tailoring", { equipment: "spider_silk_shirt" },  1, 75, 5, { spider_silk_cloth: 2 }),
+  spider_silk_pants:  recipe("Spider Silk Pants",  "tailoring", { equipment: "spider_silk_pants" },  1, 75, 5, { spider_silk_cloth: 2 }),
+  spider_silk_gloves: recipe("Spider Silk Gloves", "tailoring", { equipment: "spider_silk_gloves" }, 1, 75, 5, { spider_silk_cloth: 1 }),
+  spider_silk_hat:    recipe("Spider Silk Hat",    "tailoring", { equipment: "spider_silk_hat" },    1, 75, 5, { spider_silk_cloth: 1 }),
 
   pine_coal:        recipe("Pine Coal",        "smithing", { resource: "coal" }, 1, 1,  1, { pine_log: 1 }),
   oak_coal:         recipe("Oak Coal",         "smithing", { resource: "coal" }, 2, 10, 2, { oak_log: 1 }),

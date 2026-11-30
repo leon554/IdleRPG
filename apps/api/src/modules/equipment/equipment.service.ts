@@ -1,4 +1,5 @@
 import type { EquippedSlot, EquipRequest, UnequipRequest } from "@idlerpg/shared";
+import { equipmentFitsCategory } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { lockUser } from "../../db/helpers.js";
 import { badRequest, conflict, forbidden, notFound } from "../../shared/errors.js";
@@ -26,7 +27,7 @@ export async function equip(userId: string, { slotId, equipmentId, rarityId }: E
             found !== null &&
             found.hasStats &&
             found.equipment.typeId === slot.equipmentTypeId &&
-            (found.equipment.categoryId === null || found.equipment.categoryId === slot.categoryId);
+            equipmentFitsCategory(found.equipment.categoryIds, slot.categoryId);
         if (!fitsSlot) throw badRequest("equipment_wrong_slot", { slotId, equipmentId, rarityId });
 
         const { level } = await progressService.getCategoryProgress(userId, slot.categoryId, tx);

@@ -2,6 +2,7 @@ import type { MarketOrder, Trade } from "@idlerpg/shared";
 import type { Connection } from "../../types/db.js";
 import { db } from "../../db/index.js";
 import { equipment, marketListing, rarity, resources, trades, users } from "../../db/schema.js";
+import { equipmentColumns } from "../../db/columns.js";
 import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { firstOrNull } from "../../db/helpers.js";
 
@@ -35,7 +36,7 @@ export async function getAllListings(conn: Connection = db){
             userId: marketListing.userId,
             userName: users.userName,
             orderType: marketListing.orderType,
-            equipment: equipment,
+            equipment: equipmentColumns,
             resource: resources,
             rarity: rarity,
             originalQuantity: marketListing.originalQuantity,

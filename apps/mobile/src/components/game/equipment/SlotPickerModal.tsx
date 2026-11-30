@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { ScrollView, Text, View } from "react-native";
 import type { CategoryStats, EquipmentStack, EquippedSlot } from "@idlerpg/shared";
+import { equipmentFitsCategory } from "@idlerpg/shared/src/gameData";
 import { Modal } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
@@ -28,7 +29,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
 
     const candidates = useMemo<Candidate[]>(() => (stacks ?? [])
         .filter((s) => s.equipment.typeId === slot.equipmentTypeId
-            && (s.equipment.categoryId === null || s.equipment.categoryId === slot.categoryId))
+            && equipmentFitsCategory(s.equipment.categoryIds, slot.categoryId))
         .map((stack) => ({
             stack,
             blockedReason: !stack.stats

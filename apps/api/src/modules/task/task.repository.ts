@@ -1,5 +1,6 @@
 import { type Connection } from "../../types/db.js";
 import { actions, categories, equipment, equipmentStats, rarity, resources, resourceGatheringGroup, recipes, requiredResources, task, taskAction, taskRecipeInput, gatheringGroupSecondaryResources } from "../../db/schema.js";
+import { equipmentColumns } from "../../db/columns.js";
 import { inArray, eq, asc, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { firstOrNull } from "../../db/helpers.js";
@@ -167,7 +168,7 @@ export async function findResource(resourceId: string, conn: Connection = db) {
 }
 
 export async function findEquipment(equipmentId: string, conn: Connection = db) {
-    const rows = await conn.select().from(equipment).where(eq(equipment.id, equipmentId));
+    const rows = await conn.select(equipmentColumns).from(equipment).where(eq(equipment.id, equipmentId));
     return firstOrNull(rows)
 }
 

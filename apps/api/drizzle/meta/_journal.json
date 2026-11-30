@@ -141,6 +141,13 @@
       "when": 1796022277318,
       "tag": "0019_trades_history_covering",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796027544992,
+      "tag": "0020_equipment_categories",
+      "breakpoints": true
     }
   ]
 }

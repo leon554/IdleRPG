@@ -1,8 +1,9 @@
 import { and, getTableColumns, inArray, notInArray, sql, type SQL } from "drizzle-orm";
-import type { PgTable } from "drizzle-orm/pg-core";
+import type { PgColumn, PgInsertValue, PgTable } from "drizzle-orm/pg-core";
 import {  ACTIONS, CATEGORIES, EQUIPMENT, EQUIPMENT_TYPES,GATHERING_GROUPS, RARITIES, RECIPES, RESOURCES, SLOTS, type EquipmentStatsDef, type RarityId, type ResourceId,} from "@idlerpg/shared";
 import { db } from "./index.js";
-import { actions, categories, equipment, equipmentStats, equipmentType, gatheringGroupSecondaryResources, rarity, recipes, requiredResources, resourceGatheringGroup, resources, slots,} from "./schema.js";
+import { actions, categories, equipment, equipmentCategory, equipmentStats, equipmentType, gatheringGroupSecondaryResources, rarity, recipes, requiredResources, resourceGatheringGroup, resources, slots,} from "./schema.js";
+import type { Tx } from "../types/db.js";
 
 
 function updateAllExcept<T extends PgTable>(table: T, keys: string[]): Record<string, SQL> {
@@ -16,6 +17,11 @@ function updateAllExcept<T extends PgTable>(table: T, keys: string[]): Record<st
 
 function rows<T extends object>(data: Record<string, T>) {
    return Object.entries(data).map(([id, def]) => ({ id, ...def }));
+}
+
+async function replaceChildRows<T extends PgTable>(tx: Tx, table: T, parentColumn: PgColumn, parentIds: string[], childRows: PgInsertValue<T>[]) {
+    await tx.delete(table).where(inArray(parentColumn, parentIds));
+    if (childRows.length > 0) await tx.insert(table).values(childRows);
 }
 
 async function seed() {
@@ -46,10 +52,16 @@ async function seed() {
 
 
         await tx.insert(equipment)
-            .values(Object.entries(EQUIPMENT).map(([id, { category, type, name, tier, levelRequirement, vendorPrice }]) => ({
-                id, categoryId: category, typeId: type, name, tier, levelRequirement, vendorPrice,
+            .values(Object.entries(EQUIPMENT).map(([id, { type, name, tier, levelRequirement, vendorPrice }]) => ({
+                id, typeId: type, name, tier, levelRequirement, vendorPrice,
             })))
             .onConflictDoUpdate({ target: equipment.id, set: updateAllExcept(equipment, ["id"]) });
+
+        await replaceChildRows(tx, equipmentCategory, equipmentCategory.equipmentId, Object.keys(EQUIPMENT),
+            Object.entries(EQUIPMENT).flatMap(([equipmentId, { categories }]) =>
+                categories.map((categoryId) => ({ equipmentId, categoryId })),
+            ),
+        );
           
         await tx.insert(resourceGatheringGroup)
             .values(Object.entries(GATHERING_GROUPS).map(([id, { mainResource, levelRequirement, xpRequirement, name }]) => ({
@@ -83,22 +95,21 @@ async function seed() {
             }
         }
 
-        await tx.delete(requiredResources).where(inArray(requiredResources.recipeId, Object.keys(RECIPES)));
-        const inputRows = Object.entries(RECIPES).flatMap(([recipeId, def]) =>
-            (Object.entries(def.inputs) as [ResourceId, number][]).map(([resourceId, amount]) => ({
-                recipeId, resourceId, amount,
-            })),
+        await replaceChildRows(tx, requiredResources, requiredResources.recipeId, Object.keys(RECIPES),
+            Object.entries(RECIPES).flatMap(([recipeId, def]) =>
+                (Object.entries(def.inputs) as [ResourceId, number][]).map(([resourceId, amount]) => ({
+                    recipeId, resourceId, amount,
+                })),
+            ),
         );
-        if (inputRows.length > 0) await tx.insert(requiredResources).values(inputRows);
 
-        await tx.delete(gatheringGroupSecondaryResources)
-            .where(inArray(gatheringGroupSecondaryResources.gatheringGroupId, Object.keys(GATHERING_GROUPS)));
-        const dropRows = Object.entries(GATHERING_GROUPS).flatMap(([gatheringGroupId, def]) =>
-            (Object.entries(def.secondary) as [ResourceId, number][]).map(([resourceId, dropChance]) => ({
-                gatheringGroupId, resourceId, dropChance,
-            })),
+        await replaceChildRows(tx, gatheringGroupSecondaryResources, gatheringGroupSecondaryResources.gatheringGroupId, Object.keys(GATHERING_GROUPS),
+            Object.entries(GATHERING_GROUPS).flatMap(([gatheringGroupId, def]) =>
+                (Object.entries(def.secondary) as [ResourceId, number][]).map(([resourceId, dropChance]) => ({
+                    gatheringGroupId, resourceId, dropChance,
+                })),
+            ),
         );
-        if (dropRows.length > 0) await tx.insert(gatheringGroupSecondaryResources).values(dropRows);
 
         await tx.delete(recipes).where(notInArray(recipes.id, Object.keys(RECIPES)));
         await tx.delete(resourceGatheringGroup).where(notInArray(resourceGatheringGroup.id, Object.keys(GATHERING_GROUPS)));

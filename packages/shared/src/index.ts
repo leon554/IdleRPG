@@ -77,7 +77,7 @@ export type GatheringGroup = {
 export type Equipment = {
     id: string;
     name: string;
-    categoryId: string | null;
+    categoryIds: string[];
     typeId: string;
     tier: number;
     levelRequirement: number;

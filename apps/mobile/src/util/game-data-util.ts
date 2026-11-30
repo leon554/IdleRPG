@@ -1,5 +1,5 @@
 import type { CategoryStats, GatheringGroup, ItemStack, ResourceStack } from "@idlerpg/shared"
-import { unitSellPrice } from "@idlerpg/shared/src/gameData"
+import { CATEGORIES, unitSellPrice, type CategoryId } from "@idlerpg/shared/src/gameData"
 
 export namespace GameDataUtil{
     export function getGGPerCategoryMap(gatheringGroups: GatheringGroup[]){
@@ -104,5 +104,15 @@ export namespace GameDataUtil{
     export function capitalize(str: string): string {
         if (!str) return str;
         return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    export function categoryName(categoryId: string): string {
+        return Object.hasOwn(CATEGORIES, categoryId)
+            ? CATEGORIES[categoryId as CategoryId].name
+            : capitalize(categoryId);
+    }
+
+    export function formatEquipmentCategories(categoryIds: string[]): string {
+        return categoryIds.length === 0 ? "Any category" : categoryIds.map(categoryName).join(", ");
     }
 }

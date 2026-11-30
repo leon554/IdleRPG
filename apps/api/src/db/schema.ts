@@ -118,7 +118,6 @@ export const equipment = pgTable(
   {
     id: text().primaryKey(),
     name: text().notNull(),
-    categoryId: text().references(() => categories.id, { onDelete: "restrict" }),
     typeId: text().notNull().references(() => equipmentType.id, { onDelete: "restrict" }),
     tier: integer().notNull().default(1),
     levelRequirement: integer().notNull().default(1),
@@ -129,8 +128,19 @@ export const equipment = pgTable(
     check("equipment_levelRequirement_check", sql`${t.levelRequirement} >= 1`),
     check("equipment_vendorPrice_check", sql`${t.vendorPrice} >= 0`),
     check("equipment_tier_check", sql`${t.tier} >= 1`),
-    index("equipment_categoryId_index").on(t.categoryId),
     index("equipment_typeId_index").on(t.typeId),
+  ],
+);
+
+export const equipmentCategory = pgTable(
+  "equipmentCategory",
+  {
+    equipmentId: text().notNull().references(() => equipment.id, { onDelete: "cascade" }),
+    categoryId: text().notNull().references(() => categories.id, { onDelete: "restrict" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.equipmentId, t.categoryId] }),
+    index("equipmentCategory_categoryId_index").on(t.categoryId),
   ],
 );
 

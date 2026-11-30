@@ -2,6 +2,7 @@ import { and, asc, countDistinct, desc, eq, gt, gte, inArray, sql } from "drizzl
 import { db } from "../../db/index.js";
 import { firstOrNull } from "../../db/helpers.js";
 import { equipment, equipmentCollection, equipmentStats, inventory, rarity, resourceCollection, resources } from "../../db/schema.js";
+import { equipmentColumns } from "../../db/columns.js";
 import type { Connection } from "../../types/db.js";
 
 export async function findUserInventoryId(userId: string, conn: Connection = db): Promise<string | null> {
@@ -104,7 +105,7 @@ export async function findResourceStacks(inventoryId: string, conn: Connection =
 export async function findEquipmentStacks(inventoryId: string, conn: Connection = db) {
     return conn
         .select({
-            equipment,
+            equipment: equipmentColumns,
             rarity,
             quantity: equipmentCollection.quantity,
             stats: {

@@ -1,36 +1,51 @@
 import { View, Text, FlatList} from 'react-native'
-import { useEffect, useMemo, useState } from 'react'
-import { Modal } from '../../primitives/Modal'
+import { useEffect, useMemo } from 'react'
 import { Card } from '../../primitives/Card'
 import { useStore } from '@/lib/store'
 import { Recipe, ResourceStack} from '@idlerpg/shared'
-import { Button } from '../../primitives/Button'
 import { GameDataUtil } from '@/util/game-data-util'
 import { inventoryStore } from '@/stores/inventory'
+import { progressStore } from '@/stores/progress'
 import { colors } from '@/theme'
 import type { Dispatch, SetStateAction } from 'react'
+import { recipeUnlocked, recipeUsesResource, type RecipeGroup } from './recipeGroups'
 
 interface Props{
-    selectedRecipe: Recipe
+    group: RecipeGroup
+    selectedRecipe: Recipe | null
+    setSelectedRecipe: (recipe: Recipe) => void
     selectedResources: ResourceStack[]
     setSelectedResources: Dispatch<SetStateAction<ResourceStack[]>>
     setEnoughResources: Dispatch<SetStateAction<boolean>>
 }
 
-export default function ResourceSelectionCard({selectedRecipe, selectedResources, setSelectedResources, setEnoughResources}: Props) {
-    const invetory = useStore(inventoryStore, i => i.inventory?.resources) ?? []
+export default function ResourceSelectionCard({group, selectedRecipe, setSelectedRecipe, selectedResources, setSelectedResources, setEnoughResources}: Props) {
+    const invetory = useStore(inventoryStore, i => i.inventory?.resources)
+    const level = useStore(progressStore, p => p.progress[group.recipes[0].categoryId]?.level)
 
-    const requiredResources = useMemo(() => new Set(selectedRecipe.requiredResources.map(r => r.resourceId)), [])
-    const releventResources = useMemo(() => invetory.filter(i => requiredResources.has(i.resource.id)),[invetory])
-    
+    const releventResources = useMemo(
+        () => (invetory ?? []).filter(i => group.recipes.some(r => recipeUsesResource(r, i.resource.id)))
+        .sort((a, b) => b.resource.tier - a.resource.tier),
+        [invetory, group],
+    )
+
     useEffect(() => {
-        setEnoughResources(selectedRecipe.requiredResources.every(r => findMatchingSelectedResourceAmt(r.resourceId) >= r.amount))
-    }, [selectedResources])
+        setEnoughResources(!!selectedRecipe && selectedRecipe.requiredResources.every(r => findMatchingSelectedResourceAmt(r.resourceId) >= r.amount))
+    }, [selectedRecipe, selectedResources])
+
+    function recipeFor(stack: ResourceStack): Recipe | null {
+        if (selectedRecipe && recipeUsesResource(selectedRecipe, stack.resource.id)) return selectedRecipe
+        return group.recipes.find(r => recipeUsesResource(r, stack.resource.id) && recipeUnlocked(r, level)) ?? null
+    }
 
     function addResource(resource: ResourceStack){
-        const prev = selectedResources.find(r => r.resource.id == resource.resource.id)
-        if(prev) setSelectedResources(prev => [...prev.filter(p => p.resource.id != resource.resource.id)])
-        setSelectedResources(prev => [...prev, resource])
+        const recipe = recipeFor(resource)
+        if (!recipe) return
+        if (recipe !== selectedRecipe) setSelectedRecipe(recipe)
+        setSelectedResources(prev => [
+            ...prev.filter(p => p.resource.id != resource.resource.id && recipeUsesResource(recipe, p.resource.id)),
+            resource,
+        ])
     }
 
     function findMatchingSelectedResourceAmt(resourceId: string){
@@ -41,7 +56,7 @@ export default function ResourceSelectionCard({selectedRecipe, selectedResources
 
     return (
         <View className='gap-2'>
-            <FlatList
+            {selectedRecipe && <FlatList
                 horizontal
                 data={selectedRecipe.requiredResources}
                 keyExtractor={(item) => String(item.resourceId)}
@@ -59,27 +74,37 @@ export default function ResourceSelectionCard({selectedRecipe, selectedResources
                         </View>
                     )
                 }}
-            />
+            />}
             <FlatList
                 data={releventResources}
                 keyExtractor={(item) => `${item.resource.id}:${item.rarity.id}`}
                 contentContainerStyle={{ gap: 10 }}
-                renderItem={({ item }) => (
-                    <Card className={`flex-row items-center gap-1.5 p-2`}
-                        onPress={() => {addResource(item)}}
-                        style={{borderColor:  selectedResources.some(r => r.rarity.id == item.rarity.id && r.resource.id == item.resource.id) ?
-                        colors.primary : ""
-                    }}
-                    >
-                        <View className="w-3 h-3 rounded-md" style={{ backgroundColor: item.rarity.color }} />
-                        <Text className="text-xs w-fit text-textMuted rounded-md">
-                            {item.resource.itemName}
-                        </Text>
-                        <Text className="text-xs w-fit text-textMuted rounded-md">
-                            {GameDataUtil.formatCompactNumber(item.quantity)}
-                        </Text>
-                    </Card>
-                )}
+                renderItem={({ item }) => {
+                    const locked = !recipeFor(item)
+                    const unlockLevel = group.recipes.find(r => recipeUsesResource(r, item.resource.id))?.recipe.levelRequirement
+
+                    return (
+                        <Card className={`flex-row items-center gap-1.5 p-2`}
+                            onPress={locked ? undefined : () => addResource(item)}
+                            style={{
+                                opacity: locked ? 0.4 : 1,
+                                borderColor: selectedResources.some(r => r.rarity.id == item.rarity.id && r.resource.id == item.resource.id) ?
+                                    colors.primary : ""
+                            }}
+                        >
+                            <View className="w-3 h-3 rounded-md" style={{ backgroundColor: item.rarity.color }} />
+                            <Text className="text-xs w-fit text-textMuted rounded-md">
+                                {item.resource.itemName}
+                            </Text>
+                            <Text className="text-xs w-fit text-textMuted rounded-md">
+                                {GameDataUtil.formatCompactNumber(item.quantity)}
+                            </Text>
+                            {locked && (
+                                <Text className="text-xs text-textMuted ml-auto">Lv {unlockLevel}</Text>
+                            )}
+                        </Card>
+                    )
+                }}
             />
         </View>
     )

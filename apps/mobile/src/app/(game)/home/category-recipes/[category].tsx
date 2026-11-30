@@ -1,23 +1,26 @@
 import { FlatList} from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import type { Recipe } from '@idlerpg/shared';
 import { Screen } from '@/components/primitives/Screen';
 import PageHeader from '@/components/primitives/PageHeader';
 import { useStore } from '@/lib/store';
 import { staticDataStore } from '@/stores/staticData';
 import { capitliseFirst } from '@/auth/util';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import CraftModal from '@/components/game/craft/CraftModal';
 import { CategoryProgressCard } from '@/components/game/CategoryProgressCard';
 import { SegmentedControl } from '@/components/primitives/SegmentedControl';
 import { EquipmentTab } from '@/components/game/equipment/EquipmentTab';
 import RecipeCard from '@/components/game/craft/RecipeCard';
+import { groupRecipesByOutput, type RecipeGroup } from '@/components/game/craft/recipeGroups';
 
 export default function ReipeScreen() {
     const { category } = useLocalSearchParams<{ category: string }>();
-    const recipes = useStore(staticDataStore, (s) => s.recipes[category]) ?? [];
+    const recipes = useStore(staticDataStore, (s) => s.recipes[category])
+    const groups = useMemo(() => groupRecipesByOutput(recipes ?? [])
+        .sort((a, b) => a.recipes[0].recipe.levelRequirement - b.recipes[0].recipe.levelRequirement)
+    , [recipes])
 
-    const [selectedRecipe, setSelectedRecipe] = useState<null | Recipe>(null)
+    const [selectedGroup, setSelectedGroup] = useState<RecipeGroup | null>(null)
     const [tab, setTab] = useState<"recipes" | "equipment">("recipes")
 
 
@@ -32,21 +35,20 @@ export default function ReipeScreen() {
             />
             {tab === "equipment" && <EquipmentTab categoryId={category} />}
             {tab === "recipes" && <FlatList
-                data={recipes}
-                keyExtractor={(recipe) => recipe.recipe.id}
+                data={groups}
+                keyExtractor={(group) => group.key}
                 contentContainerStyle={{ gap: 12 }}
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => (
-                    <RecipeCard recipe={item} setSelectedRecipe={setSelectedRecipe}/>
+                    <RecipeCard group={item} onSelect={setSelectedGroup}/>
                 )}
             />
             }
-            {selectedRecipe != null && 
+            {selectedGroup != null && 
                 <CraftModal 
                     openModal={true}
-                    setOpenModal={() => setSelectedRecipe(null)}
-                    categoryId={selectedRecipe.categoryId}
-                    selectedRecipe={selectedRecipe}
+                    setOpenModal={() => setSelectedGroup(null)}
+                    group={selectedGroup}
                 />}
         </Screen>
     );

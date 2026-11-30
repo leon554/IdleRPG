@@ -143,7 +143,7 @@ export async function settleExpiredListings(batchSize = 100): Promise<number> {
                     const item: ListingItem = listing.equipmentId
                         ? { kind: "equipment", id: listing.equipmentId }
                         : { kind: "resource", id: listing.resourceId! };
-                    await giveItems(listing.userId, item, listing.rarityId, listing.quantity, tx);   // may overflow, like a claim
+                    await giveItems(listing.userId, item, listing.rarityId, listing.quantity, tx);  
                 }
             }
 

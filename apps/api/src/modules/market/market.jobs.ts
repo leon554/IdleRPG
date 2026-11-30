@@ -1,0 +1,13 @@
+import type { Job } from "../../jobs/scheduler.js";
+import * as marketService from "./market.service.js";
+
+export const marketJobs: Job[] = [
+    {
+        name: "settle-expired-listings",
+        intervalMs: 60_000,
+        run: async () => {
+            const settled = await marketService.settleExpiredListings();
+            if (settled > 0) console.log("Settled expired listings", { settled });
+        },
+    },
+];

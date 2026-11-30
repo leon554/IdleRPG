@@ -2,7 +2,7 @@ import type { MarketOrder, Trade } from "@idlerpg/shared";
 import type { Connection } from "../../types/db.js";
 import { db } from "../../db/index.js";
 import { equipment, marketListing, rarity, resources, trades, users } from "../../db/schema.js";
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { firstOrNull } from "../../db/helpers.js";
 
 
@@ -77,4 +77,19 @@ export async function createTrade(tradeInfo: Trade, conn: Connection = db) {
             ...tradeInfo,
             tradedAt: new Date()
         })
+}
+
+export async function lockExpiredListings(limit: number, conn: Connection = db) {
+    return conn.select().from(marketListing)
+        .where(and(eq(marketListing.status, "active"), lte(marketListing.expiresAt, sql`now()`)))
+        .orderBy(marketListing.expiresAt)
+        .limit(limit)
+        .for("update", { skipLocked: true });
+}
+
+export async function markListingsExpired(listingIds: string[], conn: Connection = db) {
+    if (listingIds.length === 0) return;
+    await conn.update(marketListing)
+        .set({ status: "expired", collectedAt: new Date() })
+        .where(and(inArray(marketListing.id, listingIds), eq(marketListing.status, "active")));
 }

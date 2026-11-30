@@ -2,6 +2,8 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './env.js';
 import { errorHandler } from './errorHandler.js';
+import { db } from './db/index.js'; 
+import { startJobs } from './jobs/index.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
@@ -17,13 +19,39 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.use("/api/health", healthRouter)
-app.use("/api/auth", authRouter)
-app.use("/api/gamedata", catalogRouter, statsRouter, taskRouter, inventoryRouter, progressRouter, equipmentRouter, marketRouter)
+app.use("/api/health", healthRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/gamedata", catalogRouter, statsRouter, taskRouter, inventoryRouter, progressRouter, equipmentRouter, marketRouter);
 
-app.use(errorHandler)
+app.use(errorHandler);
 
-app.listen(env.port, '0.0.0.0', () => {
+const server = app.listen(env.port, '0.0.0.0', () => {
     console.log(`API listening on port ${env.port}`);
 });
 
+const stopJobs = env.enableJobs ? startJobs() : async () => {};
+
+let shuttingDown = false;
+
+async function shutdown(signal: string) {
+    if (shuttingDown) return; 
+    shuttingDown = true;
+
+    console.log(`Shutting down (${signal})`);
+    setTimeout(() => process.exit(1), 10_000).unref(); 
+
+    try {
+        await Promise.all([
+            new Promise<void>((resolve) => server.close(() => resolve())), 
+            stopJobs(),                                                   
+        ]);
+        await db.$client.end(); 
+        process.exit(0);
+    } catch (err) {
+        console.error("Error during shutdown", err);
+        process.exit(1);
+    }
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

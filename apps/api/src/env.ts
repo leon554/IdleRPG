@@ -12,4 +12,6 @@ function required(name: string): string {
 export const env = {
     port: Number(process.env.API_PORT ?? 3000),
     databaseUrl: required('DATABASE_URL'),
+    // Background jobs run unless ENABLE_JOBS=false (e.g. on a second instance, or while debugging)
+    enableJobs: process.env.ENABLE_JOBS !== 'false',
 };

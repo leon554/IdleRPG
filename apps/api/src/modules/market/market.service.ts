@@ -45,6 +45,7 @@ export async function cancelMarketListing(userId: string, listingId: string, con
     await conn.transaction(async (tx) => {
         const listing = await marketRepo.findListing(listingId, tx)
         if (!listing || listing.userId !== userId) throw notFound("listing_not_found");
+        if (listing.status !== "active") throw badRequest("listing_not_active");
 
         if(listing.quantity <= 0){
             await marketRepo.deleteListing(listingId, tx)
@@ -126,4 +127,31 @@ export async function fillListing(userId: string, listingId: string, amount: num
 
         return { listingId, filled: amount, total, remainingQuantity: remaining };
     });
+}
+
+export async function settleExpiredListings(batchSize = 100): Promise<number> {
+    let settled = 0;
+    for (;;) {
+        const count = await db.transaction(async (tx) => {
+            const expired = await marketRepo.lockExpiredListings(batchSize, tx);
+
+            for (const listing of expired) {
+                if (listing.quantity <= 0) continue;
+                if (listing.orderType === "buy") {
+                    await invetoryService.addGold(listing.userId, listing.unitPrice * listing.quantity, tx);
+                } else {
+                    const item: ListingItem = listing.equipmentId
+                        ? { kind: "equipment", id: listing.equipmentId }
+                        : { kind: "resource", id: listing.resourceId! };
+                    await giveItems(listing.userId, item, listing.rarityId, listing.quantity, tx);   // may overflow, like a claim
+                }
+            }
+
+            await marketRepo.markListingsExpired(expired.map((l) => l.id), tx);
+            return expired.length;
+        });
+
+        settled += count;
+        if (count < batchSize) return settled;
+    }
 }

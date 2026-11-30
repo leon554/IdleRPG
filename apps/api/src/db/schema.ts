@@ -336,7 +336,6 @@ export const equippedItem = pgTable(
   (t) => [
     primaryKey({ columns: [t.userId, t.slotId] }),
     index("equippedItem_equipmentId_index").on(t.equipmentId),
-    // Only a rarity the item has stats for can be equipped
     foreignKey({
       name: "equippedItem_equipmentStats_fk",
       columns: [t.equipmentId, t.rarityId],
@@ -357,7 +356,6 @@ export const task = pgTable(
     completedCount: integer().notNull().default(0),
     startTime: timestamptz().notNull().defaultNow(),
     lastClaimedAt: timestamptz().notNull().defaultNow(),
-    // Existing tasks keep the old fixed 8s cycle
     cycleMs: integer().notNull().default(8000),
   },
   (t) => [

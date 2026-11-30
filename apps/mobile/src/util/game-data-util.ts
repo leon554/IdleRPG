@@ -45,6 +45,10 @@ export namespace GameDataUtil{
         return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
     };
 
+    export const formatDurationToHours = (ms: number): string => {
+        return `${Math.ceil(ms/1000/60/60)}h`;
+    };
+
     export function getVendorSellPrice(stack: ItemStack){
         const vendorPrice = stack.type == "equipment" ? stack.equipment.vendorPrice : stack.resource.vendorPrice
         return unitSellPrice(vendorPrice, stack.rarity.tier)
@@ -95,5 +99,10 @@ export namespace GameDataUtil{
         })
 
         return Array.from(map.values())
+    }
+
+    export function capitalize(str: string): string {
+        if (!str) return str;
+        return str.charAt(0).toUpperCase() + str.slice(1);
     }
 }

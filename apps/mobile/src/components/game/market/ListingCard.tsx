@@ -49,12 +49,12 @@ export default function ListingCard({listings, selectListing}: Props) {
                             </Text>
                         </View>
                     </View>
-                    <Gold prefix="Unit Price: " amount={item.unitPrice} exact className="text-textMuted" />
+                    <Gold prefix="Unit Price: " amount={item.unitPrice} className="text-textMuted" />
                 </Card>
             )}
             ListEmptyComponent={
                 <Card >
-                    <Text className='text-text'>
+                    <Text className='text-text text-textMuted'>
                         No active listings
                     </Text>
                 </Card>

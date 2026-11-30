@@ -54,7 +54,7 @@ export default function UserListingView() {
                             <View className='flex-row flex-wrap items-center'>
                                 <Gold prefix="Unit Price: " amount={item.unitPrice} suffix=" | " />
                                 <Text className="text-textMuted text-xs">
-                                    Amt: {GameDataUtil.formatCompactNumber(item.quantity)} | Expires In: {GameDataUtil.formatDuration((new Date(item.expiresAt)).getTime() - Date.now())}
+                                    Amt: {GameDataUtil.formatCompactNumber(item.quantity)} | Expires In: {GameDataUtil.formatDurationToHours((new Date(item.expiresAt)).getTime() - Date.now())}
                                 </Text>
                             </View>
                         </View>

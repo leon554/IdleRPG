@@ -3,7 +3,6 @@ import { request } from "@/lib/api-service-layer/util";
 import type { CategoryProgress } from "@idlerpg/shared";
 
 type ProgressState = {
-    // Partial: a category has no entry until the player first gains XP in it
     progress: Partial<Record<string, CategoryProgress>>;
     status: "idle" | "loading" | "ready" | "error";
 };

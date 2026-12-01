@@ -10,9 +10,7 @@ import { GameDataUtil } from '@/util/game-data-util'
 import { useStore } from '@/lib/store'
 import { progressStore } from '@/stores/progress'
 
-const CATEGORY_IDS = Object.keys(CATEGORIES) as CategoryId[]
-const GATHERING = CATEGORY_IDS.filter(id => CATEGORIES[id].type === 'gathering')
-const CRAFTING = CATEGORY_IDS.filter(id => CATEGORIES[id].type === 'crafting')
+const { CATEGORY_IDS, GATHERING_CATEGORY_IDS, CRAFTING_CATEGORY_IDS } = GameDataUtil
 const MAX_TOTAL_LEVEL = CATEGORY_IDS.length * MAX_LEVEL
 
 const progressFor = (all: Partial<Record<string, CategoryProgress>>, id: CategoryId) =>
@@ -52,9 +50,9 @@ export default function PlayerCard() {
             </View>
 
             <View className='flex-row border-t border-border pt-3'>
-                <SkillColumn title='Gathering' ids={GATHERING} progress={progress} />
+                <SkillColumn title='Gathering' ids={GATHERING_CATEGORY_IDS} progress={progress} />
                 <View className='mx-4 w-px bg-border' />
-                <SkillColumn title='Crafting' ids={CRAFTING} progress={progress} />
+                <SkillColumn title='Crafting' ids={CRAFTING_CATEGORY_IDS} progress={progress} />
             </View>
         </Card>
     )

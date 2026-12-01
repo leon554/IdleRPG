@@ -29,8 +29,8 @@ export default function MarketListingView() {
 
     function avgPrice(input: ActiveListing[], side: ActiveListing["orderType"], label: string){
         const orders = input.filter(i => i.orderType === side)
-        if (orders.length === 0) return <Text className="text-textMuted text-xs">{label}—</Text>
-        return <Gold prefix={label} amount={orders.reduce((a, b) => a + b.unitPrice, 0) / orders.length} />
+        if (orders.length === 0) return <Text className="text-textMuted text-[10px] tracking-wider">{label}—</Text>
+        return <Gold className='text-[10px] tracking-wider text-textMuted' prefix={label} amount={orders.reduce((a, b) => a + b.unitPrice, 0) / orders.length} />
     }
 
     const rows = useMemo(() => {
@@ -48,35 +48,37 @@ export default function MarketListingView() {
                 value={search}
                 onChangeText={v => setSearch(v)}
             />
-            <FlatList
-                data={rows}
-                showsVerticalScrollIndicator={false}
-                keyExtractor={(listing) => listing[0].id}
-                ItemSeparatorComponent={() => <View className="h-2" />}
-                renderItem={({ item }) => (
-                    <Card 
-                        className="p-3 flex-row gap-3"
-                        onPress={() => setSelectedItem(item[0].equipment ? item[0].equipment.id + item[0].rarity.id : item[0].resource.id + item[0].rarity.id)}
-                    >
-                        <ItemIcon item={getItemIcon(item)} rarity={item[0].rarity} size={36}/>
-                        <View>
-                            <Text className="text-textPrimary">{extractName(item)}</Text>
-                            <View className="flex-row flex-wrap items-center">
-                                {avgPrice(item, "sell", "Avg Sell: ")}
-                                <Text className="text-textMuted text-xs"> | </Text>
-                                {avgPrice(item, "buy", "Avg Buy: ")}
+            <View className='border border-border rounded-md bg-surface'>
+                <FlatList
+                    data={rows}
+                    showsVerticalScrollIndicator={false}
+                    keyExtractor={(listing) => listing[0].id}
+                    renderItem={({ item }) => (
+                        <Card 
+                            className="p-3 flex-row gap-3 border-t border-border"
+                            variant="none"
+                            onPress={() => setSelectedItem(item[0].equipment ? item[0].equipment.id + item[0].rarity.id : item[0].resource.id + item[0].rarity.id)}
+                        >
+                            <ItemIcon item={getItemIcon(item)} rarity={item[0].rarity} size={36}/>
+                            <View className='gap-0.5'>
+                                <Text className="text-textPrimary font-medium">{extractName(item)}</Text>
+                                <View className="flex-row flex-wrap items-center">
+                                    {avgPrice(item, "sell", "Avg Sell: ")}
+                                    <Text className="text-textMuted text-xs"> | </Text>
+                                    {avgPrice(item, "buy", "Avg Buy: ")}
+                                </View>
                             </View>
-                        </View>
-                    </Card>
-                )}
-                ListEmptyComponent={
-                    <Card >
-                        <Text className='text-textMuted'>
-                            No matching listings found
-                        </Text>
-                    </Card>
-                }
-            />
+                        </Card>
+                    )}
+                    ListEmptyComponent={
+                        <Card >
+                            <Text className='text-textMuted'>
+                                No matching listings found
+                            </Text>
+                        </Card>
+                    }
+                />
+            </View>
             {selectedListings && <OrderBookModal listings={selectedListings} onClose={() => setSelectedItem(null)} />}
         </View>
     )

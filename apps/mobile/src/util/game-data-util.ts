@@ -2,6 +2,10 @@ import type { CategoryStats, GatheringGroup, ItemStack, ResourceStack } from "@i
 import { CATEGORIES, unitSellPrice, type CategoryId } from "@idlerpg/shared/src/gameData"
 
 export namespace GameDataUtil{
+    export const CATEGORY_IDS = Object.keys(CATEGORIES) as CategoryId[]
+    export const GATHERING_CATEGORY_IDS = CATEGORY_IDS.filter(id => CATEGORIES[id].type === "gathering")
+    export const CRAFTING_CATEGORY_IDS = CATEGORY_IDS.filter(id => CATEGORIES[id].type === "crafting")
+
     export function getGGPerCategoryMap(gatheringGroups: GatheringGroup[]){
         const map: Map<string, GatheringGroup[]> = new Map()
         gatheringGroups?.forEach(g => {

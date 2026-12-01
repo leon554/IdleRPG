@@ -1,19 +1,21 @@
-import { View, Text, FlatList, ScrollView } from 'react-native'
+import { View, Text } from 'react-native'
 import { useEffect, useState } from 'react'
 import { Modal } from '@/components/primitives/Modal'
-import { Card } from '@/components/primitives/Card'
 import { useStore } from '@/lib/store'
 import { inventoryStore, selectInventoryFull } from '@/stores/inventory'
 import { staticDataStore } from '@/stores/staticData'
 import { statsStore } from '@/stores/stats'
 import { startGatherTask, taskStore } from '@/stores/task'
 import { errorMessage } from '@/lib/api-service-layer/errors'
-import { ProgressBar } from '@/components/primitives/ProgressBar'
 import { Action, GatheringGroup} from '@idlerpg/shared'
-import { RARITIES, CALCULATE_RARITIES_ODDS_SUM } from '@idlerpg/shared/src/gameData'
+import { RARITIES } from '@idlerpg/shared/src/gameData'
 import { Button } from '@/components/primitives/Button'
 import { toast } from '@/components/primitives/Toast'
 import { GameDataUtil } from '@/util/game-data-util'
+import { RotationStatBars } from '../rotation/RotationStatBars'
+import { RarityOdds } from '../rotation/RarityOdds'
+import { ActionList } from '../rotation/ActionList'
+import { RotationList } from '../rotation/RotationList'
 
 interface Props{
     openModal: boolean
@@ -33,6 +35,7 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
         yield: 0
     })
 
+    const resource = selectedGatheringGroup.mainResource
     const [usedGP, setUsedGP] = useState(0)
     const [usedActions, setUsedActions] = useState<Action[]>([])
     const rarities = GameDataUtil.applyRarityMultiplier(RARITIES, (progress.quality/selectedGatheringGroup.mainResource.qualityRequirement))
@@ -86,116 +89,17 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
     
 
     return (
-        <Modal visible={openModal} onClose={() => setOpenModal(false)} className='gap-2'>
+        <Modal visible={openModal} onClose={() => setOpenModal(false)} className='gap-0'>
             <Text className="text-textPrimary text-lg font-medium">Gather</Text>
-            <View className='gap-3'>
-                <View className='flex-row w-full gap-4'>
-                    <ProgressBar 
-                        value={progress.progress} 
-                        max={selectedGatheringGroup.mainResource.progressRequirement} 
-                        showValue 
-                        label='Progress'
-                        size="sm"
-                        variant={progress.progress >= selectedGatheringGroup.mainResource.progressRequirement ? "success" : "primary"}
-                        formatValue={(v, m) => `${v} / ${m}`}
-                        className='w-[48%]'
-                    />
-                    <ProgressBar 
-                        value={progress.quality} 
-                        max={selectedGatheringGroup.mainResource.qualityRequirement} 
-                        showValue 
-                        label='Quality'
-                        size="sm"
-                        variant={progress.quality >= selectedGatheringGroup.mainResource.qualityRequirement ? "success" : "primary"}
-                        formatValue={(v, m) => `${v} / ${m}`}
-                        className='w-[48%]'
-                    />
-                </View>
-                <View className='flex-row w-full gap-4'>
-                    <ProgressBar 
-                        value={progress.yield} 
-                        max={selectedGatheringGroup.mainResource.yieldRequirement} 
-                        showValue 
-                        label={`Yield ${calculateYieldMultiplie()}x`}
-                        size="sm"
-                        variant={progress.yield >= selectedGatheringGroup.mainResource.yieldRequirement ? "success" : "primary"}
-                        formatValue={(v, m) => `${v} / ${m}`}
-                        className='w-[48%]'
-                    />
-                    <ProgressBar 
-                        value={(stats?.gatheringPoints ?? 0) - usedGP} 
-                        max={stats?.gatheringPoints ?? 0} 
-                        showValue 
-                        label='Gathering Points'
-                        size="sm"
-                        formatValue={(v, m) => `${v} / ${m} GP`}
-                        className='w-[48%]'
-                    />
-                </View>
-            </View>
-            <View className='gap-1 mt-2'>
-                <ScrollView
-                    className="max-h-20"
-                    contentContainerClassName="flex-row flex-wrap gap-2 justify-between"
-                    showsVerticalScrollIndicator={false}
-                    nestedScrollEnabled
-                >
-                    {Object.values(rarities).map((item) => (
-                         <View key={item.name} className='flex-row items-center gap-1.5'>
-                            <View className='w-3 h-3 rounded-md' style={{backgroundColor: `${item.color}`}}>
-
-                            </View>
-                            <Text className="text-textSecondary text-xs">
-                                {GameDataUtil.roundToSignificant(item.odds/CALCULATE_RARITIES_ODDS_SUM(rarities)*100)}%
-                            </Text>
-                        </View>
-                    ))}
-                </ScrollView> 
-            </View>
-            <View className='gap-1'>
-                <Text className="text-textPrimary text-sm font-semibold mt-5">Actions</Text>
-                <FlatList
-                    data={actions}
-                    keyExtractor={(action) => action.id}
-                    ItemSeparatorComponent={() => <View className="h-2" />}
-                    renderItem={({ item }) => (
-                        <Card 
-                            className="p-1 gap-0.5 flex-row items-center justify-between px-2 rounded-md border bg-surfaceRaised border-border"
-                            onPress={() => useAction(item)}
-                            variant="none"
-                        >
-                            <View className='gap-0.5'>
-                                <Text className="text-textSecondary text-xs font-bold">{item.name}</Text>
-                                <Text className="text-textMuted text-xs">
-                                    Y {item.yieldMultiplier * stats.yield}, Q {item.qualityMultiplier * stats.quality}, P: {item.progressMultiplier * stats.progress}
-                                </Text>
-                            </View>
-                            <Text className="text-primary">GP: {item.gatheringPointCost}</Text>
-                        </Card>
-                    )}
-                />
-            </View>
-            <View className='gap-1'>
-                <Text className="text-textPrimary text-sm font-semibold mt-5">Rotation</Text>
-                {usedActions.length != 0 ?
-                    <ScrollView
-                        className="max-h-20"
-                        contentContainerClassName="flex-row flex-wrap gap-2"
-                        showsVerticalScrollIndicator={false}
-                        nestedScrollEnabled
-                    >
-                        {usedActions.map((action, index) => (
-                            <Text
-                                key={`${index}-${action.id}`}
-                                className="grow text-center text-textMuted text-xs bg-surfaceRaised px-2 rounded-md"
-                            >
-                                {index + 1}. {action.name}
-                            </Text>
-                        ))}
-                    </ScrollView> :
-                    <Text className="text-textMuted text-xs">Select an action...</Text>
-                }
-            </View>
+            <RotationStatBars stats={[
+                { label: 'Progress', value: progress.progress, max: resource.progressRequirement, met: progress.progress >= resource.progressRequirement },
+                { label: 'Quality', value: progress.quality, max: resource.qualityRequirement, met: progress.quality >= resource.qualityRequirement },
+                { label: `Yield ${calculateYieldMultiplie()}x`, value: progress.yield, max: resource.yieldRequirement, met: progress.yield >= resource.yieldRequirement },
+                { label: 'Gathering Points', value: (stats?.gatheringPoints ?? 0) - usedGP, max: stats?.gatheringPoints ?? 0, unit: 'GP' },
+            ]} />
+            <RarityOdds rarities={rarities} />
+            <ActionList actions={actions} stats={stats} showYield onSelect={useAction} />
+            <RotationList actions={usedActions} />
             <View className='flex-row gap-3 mt-5'>
                 <Button
                     title='Reset'

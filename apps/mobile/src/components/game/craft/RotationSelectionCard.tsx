@@ -1,8 +1,6 @@
-import { View, Text, FlatList, ScrollView } from 'react-native'
+import { View, Text } from 'react-native'
 import { useMemo, useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
-import { Card } from '../../primitives/Card'
-import { ProgressBar } from '../../primitives/ProgressBar'
 import { Button } from '../../primitives/Button'
 import { TextBox } from '../../primitives/TextBox'
 import { toast } from '../../primitives/Toast'
@@ -13,8 +11,12 @@ import { statsStore } from '@/stores/stats'
 import { startCraftTask, taskStore } from '@/stores/task'
 import { errorMessage } from '@/lib/api-service-layer/errors'
 import type { Action, Recipe, ResourceStack } from '@idlerpg/shared'
-import { RARITIES, CALCULATE_RARITIES_ODDS_SUM, craftRarityMultiplier } from '@idlerpg/shared/src/gameData'
+import { RARITIES, craftRarityMultiplier } from '@idlerpg/shared/src/gameData'
 import { GameDataUtil } from '@/util/game-data-util'
+import { RotationStatBars } from '../rotation/RotationStatBars'
+import { RarityOdds } from '../rotation/RarityOdds'
+import { ActionList } from '../rotation/ActionList'
+import { RotationList } from '../rotation/RotationList'
 
 interface Props {
     selectedRecipe: Recipe
@@ -56,7 +58,6 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
             craftRarityMultiplier(totals.quality / recipe.qualityRequirement, inputs),
         )
     }, [requiredResources, selectedResources, selectedRecipe.stats, totals.quality, recipe.qualityRequirement])
-    const oddsSum = CALCULATE_RARITIES_ODDS_SUM(rarities)
 
     const maxCrafts = useMemo(() => Math.max(0, Math.min(...requiredResources.map((r) => {
         const stack = selectedResources.find((s) => s.resource.id === r.resourceId)
@@ -99,109 +100,46 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
         }
     }
 
+    function setMaxCrafts() {
+        setCraftCount(maxCrafts)
+        setCraftCountText(String(maxCrafts))
+    }
+
     return (
-        <View className='gap-3'>
-            <Card className='gap-2'>
-                <ProgressBar
-                    value={totals.progress}
-                    max={recipe.progressRequirement}
-                    showValue
-                    label='Progress'
-                    size="sm"
-                    variant={progressMet ? "success" : "primary"}
-                    formatValue={(v, m) => `${v} / ${m}`}
-                />
-                <ProgressBar
-                    value={totals.quality}
-                    max={recipe.qualityRequirement}
-                    showValue
-                    label='Quality'
-                    size="sm"
-                    variant={totals.quality >= recipe.qualityRequirement ? "success" : "primary"}
-                    formatValue={(v, m) => `${v} / ${m}`}
-                />
-                <ProgressBar
-                    value={maxGP - totals.gpUsed}
-                    max={maxGP}
-                    showValue
-                    label='Gathering Points'
-                    size="sm"
-                    formatValue={(v, m) => `${v} / ${m} GP`}
-                />
-            </Card>
-            <View className='gap-1'>
-                <Text className="text-textSecondary text-sm">Odds</Text>
-                <ScrollView
-                    className="max-h-20"
-                    contentContainerClassName="flex-row flex-wrap gap-2 justify-between"
-                    showsVerticalScrollIndicator={false}
-                    nestedScrollEnabled
-                >
-                    {Object.entries(rarities).map(([id, item]) => (
-                        <View key={id} className='flex-row items-center gap-1.5'>
-                            <View className='w-3 h-3 rounded-md' style={{ backgroundColor: item.color }} />
-                            <Text className="text-textSecondary text-xs">
-                                {GameDataUtil.roundToSignificant(item.odds / oddsSum * 100)}%
-                            </Text>
-                        </View>
-                    ))}
-                </ScrollView>
+        <View className='gap-0'>
+            <RotationStatBars stats={[
+                { label: 'Progress', value: totals.progress, max: recipe.progressRequirement, met: progressMet },
+                { label: 'Quality', value: totals.quality, max: recipe.qualityRequirement, met: totals.quality >= recipe.qualityRequirement },
+                { label: 'Gathering Points', value: maxGP - totals.gpUsed, max: maxGP, unit: 'GP' },
+            ]} />
+            <RarityOdds rarities={rarities} />
+            <ActionList actions={actions} stats={stats} showYield={false} onSelect={useAction} />
+            <RotationList actions={usedActions} />
+            <View className='gap-1.5 mt-5'>
+                <Text className="text-sm font-medium text-textSecondary">Craft count (max {maxCrafts})</Text>
+                <View className='flex-row items-stretch gap-2'>
+                    <View className='flex-1'>
+                        <TextBox
+                            numeric
+                            min={1}
+                            max={Math.max(1, maxCrafts)}
+                            value={craftCountText}
+                            onChangeText={setCraftCountText}
+                            onChangeNumber={setCraftCount}
+                        />
+                    </View>
+                    <Button
+                        title='Max'
+                        size='sm'
+                        variant="secondary"
+                        className='px-4'
+                        style={{ alignSelf: "stretch" }}
+                        disabled={maxCrafts === 0}
+                        onPress={setMaxCrafts}
+                    />
+                </View>
             </View>
-            <View className='gap-1'>
-                <Text className="text-textSecondary text-sm">Actions</Text>
-                <FlatList
-                    data={actions}
-                    scrollEnabled={false}
-                    keyExtractor={(action) => action.id}
-                    ItemSeparatorComponent={() => <View className="h-2" />}
-                    renderItem={({ item }) => (
-                        <Card
-                            className="gap-0.5 flex-row items-center justify-between p-1 px-2 rounded-md"
-                            onPress={() => useAction(item)}
-                            variant="default"
-                        >
-                            <View>
-                                <Text className="text-textSecondary text-sm">{item.name}</Text>
-                                <Text className="text-textMuted text-xs">
-                                    Quality {item.qualityMultiplier * (stats?.quality ?? 0)}, Progress {item.progressMultiplier * (stats?.progress ?? 0)}
-                                </Text>
-                            </View>
-                            <Text className="text-primary">GP: {item.gatheringPointCost}</Text>
-                        </Card>
-                    )}
-                />
-            </View>
-            <View className='gap-1'>
-                <Text className="text-textSecondary text-sm">Rotation</Text>
-                {usedActions.length !== 0 ?
-                    <ScrollView
-                        className="max-h-20"
-                        contentContainerClassName="flex-row flex-wrap gap-2"
-                        showsVerticalScrollIndicator={false}
-                        nestedScrollEnabled
-                    >
-                        {usedActions.map((action, index) => (
-                            <Text
-                                key={`${index}-${action.id}`}
-                                className="grow text-center text-textMuted text-xs bg-surfaceRaised px-2 rounded-md"
-                            >
-                                {index + 1}. {action.name}
-                            </Text>
-                        ))}
-                    </ScrollView> :
-                    <Text className="text-textMuted text-xs">Select an action...</Text>
-                }
-            </View>
-            <TextBox
-                label={`Craft count (max ${maxCrafts})`}
-                numeric
-                min={1}
-                max={Math.max(1, maxCrafts)}
-                value={craftCountText}
-                onChangeText={setCraftCountText}
-                onChangeNumber={setCraftCount}
-            />
-            <View className='flex-row gap-2'>
+            <View className='flex-row gap-3 mt-5'>
                 <Button title='Back' size='sm' variant="secondary" className='flex-1' onPress={onBack} />
                 <Button title='Reset' size='sm' variant="secondary" className='flex-1' onPress={() => setUsedActions([])} />
                 <Button

@@ -35,32 +35,36 @@ export default function UserListingView() {
 
     return (
         <View className="flex-1">
-            <FlatList
-                data={userListings}
-                showsVerticalScrollIndicator={false}
-                keyExtractor={(listing) => listing.id}
-                ItemSeparatorComponent={() => <View className="h-2" />}
-                renderItem={({ item }) => (
-                    <Card 
-                        className="p-3 flex-row gap-3 items-center"
-                        onPress={() => setSelectedListing(item)}
-                    >
-                        <ItemIcon item={item.resource ? { type: "resource", id: item.resource.id} : { type: "equipment", id: item.equipment.id}} rarity={item.rarity} size={36}/>
-                        <View className='gap-1'>
-                            <View className='flex-row gap-2'>
-                                <Text className="text-textPrimary">{item.resource ? item.resource.itemName : item.equipment.name}</Text>
-                                <Text className="text-textMuted text-xs bg-surfaceRaised px-1 rounded-md">{item.orderType.toLocaleUpperCase()}</Text>
+            <View className='bg-surface border border-border rounded-md'>
+                <FlatList
+                    data={userListings}
+                    showsVerticalScrollIndicator={false}
+                    keyExtractor={(listing) => listing.id}
+                    renderItem={({ item }) => (
+                        <Card 
+                            className="p-3 flex-row gap-3 items-center border-t border-border"
+                            variant='none'
+                            onPress={() => setSelectedListing(item)}
+                        >
+                            <ItemIcon item={item.resource ? { type: "resource", id: item.resource.id} : { type: "equipment", id: item.equipment.id}} rarity={item.rarity} size={36}/>
+                            <View className='gap-1'>
+                                <View className='flex-row gap-2'>
+                                    <Text className="text-textPrimary font-medium">{item.resource ? item.resource.itemName : item.equipment.name}</Text>
+                                    <View className="justify-center rounded-md bg-surfaceRaised px-1">
+                                        <Text className="text-textMuted text-[10px] font-semibold leading-none text-center tracking-wider">{item.orderType.toLocaleUpperCase()}</Text>
+                                    </View>
+                                </View>
+                                <View className='flex-row flex-wrap items-center'>
+                                    <Gold className='text-[10px] tracking-wider text-textMuted' prefix="Unit Price: " amount={item.unitPrice} suffix=" | " />
+                                    <Text className="text-[10px] tracking-wider text-textMuted">
+                                        Amt: {GameDataUtil.formatCompactNumber(item.quantity)} | Expires In: {GameDataUtil.formatDurationToHours((new Date(item.expiresAt)).getTime() - Date.now())}
+                                    </Text>
+                                </View>
                             </View>
-                            <View className='flex-row flex-wrap items-center'>
-                                <Gold prefix="Unit Price: " amount={item.unitPrice} suffix=" | " />
-                                <Text className="text-textMuted text-xs">
-                                    Amt: {GameDataUtil.formatCompactNumber(item.quantity)} | Expires In: {GameDataUtil.formatDurationToHours((new Date(item.expiresAt)).getTime() - Date.now())}
-                                </Text>
-                            </View>
-                        </View>
-                    </Card>
-                )}
-            />
+                        </Card>
+                    )}
+                />
+            </View>
            {selectedListing && 
             <Modal visible={selectedListing != null} onClose={() => setSelectedListing(null)}>
                 <View className='gap-3'>
@@ -69,7 +73,9 @@ export default function UserListingView() {
                         <View className='gap-1'>
                             <View className='flex-row gap-2'>
                                 <Text className="text-textPrimary">{selectedListing.resource ? selectedListing.resource.itemName : selectedListing.equipment.name}</Text>
-                                <Text className="text-textMuted text-xs bg-surfaceRaised px-1 rounded-md">{selectedListing.orderType.toLocaleUpperCase()}</Text>
+                                <View className="justify-center rounded-md bg-surfaceRaised px-1">
+                                    <Text className="text-textMuted text-xs text-center">{selectedListing.orderType.toLocaleUpperCase()}</Text>
+                                </View>
                             </View>
                             <View className='flex-row flex-wrap items-center'>
                                 <Gold prefix="Unit Price: " amount={selectedListing.unitPrice} exact suffix=" | " />

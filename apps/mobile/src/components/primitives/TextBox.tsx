@@ -112,7 +112,7 @@ export const TextBox = forwardRef<TextBoxRef, TextBoxProps>(function TextBox(
                     "rounded-md border bg-surface px-4 py-3  text-textPrimary outline-none  o",
                     hasError
                     ? "border-danger focus:border-danger"
-                    : "border-borderStrong focus:border-primary",
+                    : "border-border focus:borderStrong",
                     isPassword ? "pr-16" : "",
                     editable ? "" : "opacity-50",
                 ].join(" ")}

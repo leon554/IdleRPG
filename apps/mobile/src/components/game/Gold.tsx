@@ -4,7 +4,7 @@ import { pixelatedOnWeb, snapToPixelGrid } from "./item/pixelArt";
 
 const COIN_IMAGE = require("../../../assets/ui/coin.png");
 
-export function CoinIcon({ size = 14 }: { size?: number }) {
+export function CoinIcon({ size = 10 }: { size?: number }) {
     const px = snapToPixelGrid(size, size + 2);
     return (
         <Image

@@ -20,3 +20,10 @@ export const loadProgress = async () => {
         throw error;
     }
 };
+
+type ProgressMap = ProgressState["progress"];
+
+export const levelOf = (progress: ProgressMap, categoryId: string) => progress[categoryId]?.level ?? 1;
+
+export const totalLevel = (progress: ProgressMap, categoryIds: readonly string[]) =>
+    categoryIds.reduce((sum, id) => sum + levelOf(progress, id), 0);

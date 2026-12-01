@@ -7,7 +7,7 @@ import Entypo from '@expo/vector-icons/Entypo';
 import { router } from 'expo-router'
 import { useStore } from '@/lib/store'
 import { staticDataStore } from '@/stores/staticData'
-import { progressStore } from '@/stores/progress'
+import { levelOf, progressStore } from '@/stores/progress'
 
 export default function Gathering() {
     const ggPerCategory = useStore(staticDataStore, (s) => s.ggPerCategory)
@@ -30,7 +30,7 @@ export default function Gathering() {
                                     {item[1][0].category}
                                 </Text>
                                 <Text className='text-xs text-textMuted'>
-                                    Lv {progress[item[1][0].categoryId] ? progress[item[1][0].categoryId]?.level : 0}
+                                    Lv {levelOf(progress, item[1][0].categoryId)}
                                 </Text>
                             </View>
                             <Entypo name="chevron-right" size={24} className='text-textSecondary'/>

@@ -1,31 +1,31 @@
 const colors = {
-  background: "#141414",
-  surface: "#1c1c1c",
-  surfaceRaised: "#262626",
+  background: "#17110C",
+  surface: "#221912",
+  surfaceRaised: "#33261C",
 
-  border: "#333333",
-  borderStrong: "#7a7a7a",
+  border: "#45352A",
+  borderStrong: "#7D6650",
 
-  textPrimary: "#ececec",
-  textSecondary: "#bdbdbd",
-  textMuted: "#999999",
+  textPrimary: "#F2E8DA",
+  textSecondary: "#CDBAA3",
+  textMuted: "#A6917A",
 
-  primary: "#4f9dff",
-  onPrimary: "#04152e",
+  primary: "#D9A54C",
+  onPrimary: "#1F1408",
 
-  success: "#22c55e",
-  warning: "#f97316",
-  danger: "#f55a5a",
-  info: "#22c3e6",
+  success: "#8DBF6A",
+  warning: "#E08A45",
+  danger: "#E8735E",
+  info: "#6FB3C4",
 };
 
 const rarityColors = {
-  common: "#c2b29b",
-  uncommon: "#88c456",
-  rare: "#5b9ffb",
-  epic: "#bb83ee",
-  legendary: "#f7972d",
-  mythical: "#f17170",
+  common: "#BDB2A0",
+  uncommon: "#8CC152",
+  rare: "#5DA9DB",
+  epic: "#B886E3",
+  legendary: "#F2C94C",
+  mythical: "#F2647A",
 };
 
 module.exports = { colors, rarityColors };

@@ -8,7 +8,7 @@ import { router } from 'expo-router'
 import { useStore } from '@/lib/store'
 import { staticDataStore } from '@/stores/staticData'
 import { capitliseFirst } from '@/auth/util'
-import { progressStore } from '@/stores/progress'
+import { levelOf, progressStore } from '@/stores/progress'
 
 export default function Crafting() {
     const recipes = useStore(staticDataStore, (s) => s.recipes)
@@ -31,7 +31,7 @@ export default function Crafting() {
                                     {capitliseFirst(item[0])}
                                 </Text>
                                 <Text className='text-textMuted text-xs'>
-                                    Lv: {progress[item[1][0].categoryId] ? progress[item[1][0].categoryId]?.level : 0}
+                                    Lv {levelOf(progress, item[1][0].categoryId)}
                                 </Text>
                             </View>
                             <Entypo name="chevron-right" size={24} className='text-textSecondary'/>

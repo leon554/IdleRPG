@@ -104,12 +104,12 @@ export const PRICE_RANGE_CONFIG: Record<PriceRange, { lookbackMs: number | null;
 };
 
 export const RARITIES = {
-  common:    { name: "Common",    tier: 1, color: "#c2b29b", odds: 1_000_000 },
-  uncommon:  { name: "Uncommon",  tier: 2, color: "#88c456", odds: 250_000 },
-  rare:      { name: "Rare",      tier: 3, color: "#5b9ffb", odds: 50_000 },
-  epic:      { name: "Epic",      tier: 4, color: "#bb83ee", odds: 1000 },
-  legendary: { name: "Legendary", tier: 5, color: "#f7972d", odds: 10 },
-  mythical:  { name: "Mythical",  tier: 6, color: "#f17170", odds: 1 },
+  common:    { name: "Common",    tier: 1, color: "#BDB2A0", odds: 1_000_000 },
+  uncommon:  { name: "Uncommon",  tier: 2, color: "#8CC152", odds: 250_000 },
+  rare:      { name: "Rare",      tier: 3, color: "#5DA9DB", odds: 50_000 },
+  epic:      { name: "Epic",      tier: 4, color: "#B886E3", odds: 1000 },
+  legendary: { name: "Legendary", tier: 5, color: "#F2C94C", odds: 10 },
+  mythical:  { name: "Mythical",  tier: 6, color: "#F2647A", odds: 1 },
 } satisfies Record<string, RarityDef>;
 export type RarityId = keyof typeof RARITIES;
 

@@ -31,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [resendAvailableAt, setResendAvailableAt] = useState(0);
     const authState = useMemo(() => getAuthState(user), [user]);
     const pathname = usePathname();
-    const gamePaths = ["/home", "/activity", "/inventory", "/market", "/settings", "/home/gathering", "/home/category-gathering-groups/"]
+    const gamePaths = ["/home", "/leaderboard", "/inventory", "/market", "/settings", "/home/gathering", "/home/category-gathering-groups/"]
     const unAuthenticatedPaths = ["/singup", "/login", "/verify-email"]
 
     const loadUser = useCallback(async () => {

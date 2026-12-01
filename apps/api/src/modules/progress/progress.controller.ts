@@ -8,3 +8,7 @@ export const getAllProgress: RequestHandler = async (_req, res) => {
     res.status(200).json(progress);
 };
 
+export const getLeaderboard: RequestHandler = async (_req, res) => {
+    const leaderboard = await progressService.getLeaderboard();
+    res.status(200).json(leaderboard);
+};

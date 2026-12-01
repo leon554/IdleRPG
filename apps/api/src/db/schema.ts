@@ -12,8 +12,13 @@ export const users = pgTable(
     passwordHash: text().notNull(),
     emailVerifiedAt: timestamptz(),
     createdAt: timestamptz().notNull().defaultNow(),
+    totalXp: bigint({ mode: "number" }).notNull().default(0),
   },
-  (t) => [unique("users_email_unique").on(t.email)],
+  (t) => [
+    unique("users_email_unique").on(t.email),
+    check("users_totalXp_check", sql`${t.totalXp} >= 0`),
+    index("users_leaderboard_index").on(t.totalXp.desc().nullsFirst(), t.createdAt, t.id),
+  ],
 );
 
 export const session = pgTable(

@@ -148,6 +148,20 @@
       "when": 1796027544992,
       "tag": "0020_equipment_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796100848354,
+      "tag": "0021_users_total_xp",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796100976915,
+      "tag": "0022_users_leaderboard_index_order",
+      "breakpoints": true
     }
   ]
 }

@@ -1,31 +1,37 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Animated, Pressable, Text, useWindowDimensions } from "react-native";
+import { Animated, Pressable, Text, View, useWindowDimensions } from "react-native";
+import { useIsFocused } from "expo-router";
 
 type CompactToastOptions = { duration?: number };
 type CompactToastItem = { id: number; message: React.ReactNode; duration: number };
-type Listener = (item: CompactToastItem) => void;
+type Host = { show: (item: CompactToastItem) => void; release: () => CompactToastItem | null };
 
 const DEFAULT_DURATION_MS = 2500;
 const HIDDEN_OFFSET = 8;
 const MAX_SCREEN_FRACTION = 1 / 3;
+const MIN_HANDOFF_DURATION_MS = 800;
 
-const listeners: Listener[] = [];
+const hosts: Host[] = [];
 let nextId = 1;
+
+const topHost = () => hosts[hosts.length - 1];
 
 export const compactToast = {
     show: (message: React.ReactNode, opts?: CompactToastOptions) =>
-        listeners[listeners.length - 1]?.({ id: nextId++, message, duration: opts?.duration ?? DEFAULT_DURATION_MS }),
+        topHost()?.show({ id: nextId++, message, duration: opts?.duration ?? DEFAULT_DURATION_MS }),
 };
 
-export function CompactToastHost() {
+export function CompactToastHost({ active = true }: { active?: boolean } = {}) {
     const { width } = useWindowDimensions();
     const [item, setItem] = useState<CompactToastItem | null>(null);
     const opacity = useRef(new Animated.Value(0)).current;
     const translateY = useRef(new Animated.Value(HIDDEN_OFFSET)).current;
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    const showing = useRef<{ item: CompactToastItem; expiresAt: number } | null>(null);
 
     const hide = useCallback(() => {
         clearTimeout(timer.current);
+        showing.current = null;
         Animated.parallel([
             Animated.timing(opacity, { toValue: 0, duration: 150, useNativeDriver: true }),
             Animated.timing(translateY, { toValue: HIDDEN_OFFSET, duration: 150, useNativeDriver: true }),
@@ -34,25 +40,44 @@ export function CompactToastHost() {
         });
     }, [opacity, translateY]);
 
-    useEffect(() => {
-        const listener: Listener = (next) => {
-            clearTimeout(timer.current);
-            setItem(next);
-            opacity.setValue(0);
-            translateY.setValue(HIDDEN_OFFSET);
-            Animated.parallel([
-                Animated.spring(translateY, { toValue: 0, useNativeDriver: true, bounciness: 8 }),
-                Animated.timing(opacity, { toValue: 1, duration: 120, useNativeDriver: true }),
-            ]).start();
-            timer.current = setTimeout(hide, next.duration);
-        };
-        listeners.push(listener);
-        return () => {
-            const index = listeners.lastIndexOf(listener);
-            if (index !== -1) listeners.splice(index, 1);
-            clearTimeout(timer.current);
-        };
+    const show = useCallback((next: CompactToastItem) => {
+        clearTimeout(timer.current);
+        showing.current = { item: next, expiresAt: Date.now() + next.duration };
+        setItem(next);
+        opacity.setValue(0);
+        translateY.setValue(HIDDEN_OFFSET);
+        Animated.parallel([
+            Animated.spring(translateY, { toValue: 0, useNativeDriver: true, bounciness: 8 }),
+            Animated.timing(opacity, { toValue: 1, duration: 120, useNativeDriver: true }),
+        ]).start();
+        timer.current = setTimeout(hide, next.duration);
     }, [hide, opacity, translateY]);
+
+    const release = useCallback((): CompactToastItem | null => {
+        const current = showing.current;
+        clearTimeout(timer.current);
+        showing.current = null;
+        opacity.stopAnimation();
+        translateY.stopAnimation();
+        opacity.setValue(0);
+        setItem(null);
+        if (!current) return null;
+        return { ...current.item, duration: Math.max(MIN_HANDOFF_DURATION_MS, current.expiresAt - Date.now()) };
+    }, [opacity, translateY]);
+
+    useEffect(() => {
+        if (!active) return;
+        const host: Host = { show, release };
+        const carried = topHost()?.release();
+        hosts.push(host);
+        if (carried) show(carried);
+        return () => {
+            const index = hosts.lastIndexOf(host);
+            if (index !== -1) hosts.splice(index, 1);
+            const pending = release();
+            if (pending) topHost()?.show(pending);
+        };
+    }, [active, show, release]);
 
     if (!item) return null;
 
@@ -90,5 +115,16 @@ export function CompactToastHost() {
                 )}
             </Pressable>
         </Animated.View>
+    );
+}
+
+export function CompactToastAnchor({ children }: { children: React.ReactNode }) {
+    const isFocused = useIsFocused();
+
+    return (
+        <View className="relative">
+            <CompactToastHost active={isFocused} />
+            {children}
+        </View>
     );
 }

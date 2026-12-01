@@ -16,7 +16,7 @@ export function Screen({
     className = "",
     ...rest
 }: ScreenProps) {
-    const padding = padded ? "px-4 py-4" : "";
+    const padding = padded ? "px-2 py-2" : "";
 
     return (
         <SafeAreaView edges={edges} className="flex-1 bg-background">

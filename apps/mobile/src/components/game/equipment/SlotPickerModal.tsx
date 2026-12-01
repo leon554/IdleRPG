@@ -54,8 +54,8 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
         <Modal visible onClose={onClose} className="gap-3">
             <Text className="text-textPrimary text-lg font-medium">{slot.name}</Text>
 
-            {equipped && (
-                <Card className="bg-surfaceRaised">
+            {equipped ? (
+                <Card className="bg-surfaceRaised p-3">
                     <View className="flex-row items-center justify-between">
                         <View className="flex-row items-center gap-1.5 flex-1">
                             <ItemIcon item={{ type: "equipment", id: equipped.equipment.id }} rarity={equipped.rarity} size={36} />
@@ -74,11 +74,29 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                         />
                     </View>
                 </Card>
-            )}
+            ) : 
+                <Card className=" p-3 py-5">
+                    <View className="flex-row items-center justify-between">
+                        <View className="flex-row items-center gap-1.5 flex-1">
+                            <View>
+                                <Text className="text-textMuted">Empty Slot</Text>
+                            </View>
+                        </View>
+                    </View>
+                </Card>
+            }
 
             <Text className="text-textSecondary text-sm">Your items</Text>
             {candidates.length === 0 ? (
-                <Text className="text-textMuted text-xs">You don't have any items that fit this slot.</Text>
+                 <Card className=" p-3 py-5">
+                    <View className="flex-row items-center justify-between">
+                        <View className="flex-row items-center gap-1.5 flex-1">
+                            <View>
+                                <Text className="text-textMuted">You don't have any items that fit this slot.</Text>
+                            </View>
+                        </View>
+                    </View>
+                </Card>
             ) : (
                 <ScrollView className="max-h-80" contentContainerClassName="gap-2" showsVerticalScrollIndicator={false}>
                     {candidates.map(({ stack, blockedReason }) => (
@@ -89,9 +107,9 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                                 : () => run(() => equipItem(slot.id, stack), `Equipped ${stack.equipment.name}`)}
                         >
                             <View className="flex-row items-center justify-between">
-                                <View className="flex-row items-center gap-1.5 flex-1">
+                                <View className="flex-row items-center gap-2 flex-1">
                                     <ItemIcon item={{ type: "equipment", id: stack.equipment.id }} rarity={stack.rarity} size={36} />
-                                    <View>
+                                    <View className="gap-0.5">
                                         <View className="flex-row gap-1 items-center">
                                             <Text className="text-textPrimary">{stack.equipment.name}</Text>
                                             <Text className="text-textMuted text-xs">×{stack.quantity}</Text>

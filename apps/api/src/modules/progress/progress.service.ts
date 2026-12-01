@@ -3,7 +3,7 @@ import { db } from "../../db/index.js";
 import type { Connection } from "../../types/db.js";
 import * as progressRepo from "./progress.repository.js";
 import type { CategoryProgress, Leaderboard, LeaderboardEntry } from "@idlerpg/shared";
-import { LEADERBOARD_SIZE } from "./progress.constants.js";
+import { LEADERBOARD } from "../../constants.js";
 
 export async function getCategoryProgress(userId: string, categoryId: string, conn: Connection = db): Promise<CategoryProgress> {
     const progress = await progressRepo.findCategoryProgress(userId, categoryId, conn);
@@ -26,7 +26,7 @@ export async function addXp(userId: string, categoryId: string, xpAmount: number
 }
 
 export async function getLeaderboard(userId: string, conn: Connection = db): Promise<Leaderboard> {
-    const rows = await progressRepo.findTopUsersByTotalXp(LEADERBOARD_SIZE, conn);
+    const rows = await progressRepo.findTopUsersByTotalXp(LEADERBOARD.SIZE, conn);
     const top = rows.map((row, index) => ({ rank: index + 1, ...row }));
     const me = top.find((entry) => entry.userId === userId) ?? await getLeaderboardEntry(userId, conn);
     return { top, me };

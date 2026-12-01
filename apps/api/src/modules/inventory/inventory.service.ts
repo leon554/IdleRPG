@@ -4,7 +4,7 @@ import type { Connection } from "../../types/db.js";
 import * as inventoryRepo from "./inventory.repository.js";
 import { unitSellPrice, type Inventory, type VendorSellRequest, type VendorSellResult } from "@idlerpg/shared";
 import type { OwnedResource } from "./inventory.types.js";
-import { DEFAULT_INVENTORY_MAX_SPACE } from "./inventory.constants.js";
+import { INVENTORY } from "../../constants.js";
 
 
 export async function getUserInventoryId(userId: string, conn: Connection = db): Promise<string> {
@@ -19,7 +19,7 @@ export async function getOwnedResources(userId: string, resourceIds: string[], c
 }
 
 export async function getOrCreateInventoryId(userId: string, conn: Connection = db): Promise<string> {
-    await inventoryRepo.insertInventoryIfMissing(userId, DEFAULT_INVENTORY_MAX_SPACE, conn);
+    await inventoryRepo.insertInventoryIfMissing(userId, INVENTORY.DEFAULT_MAX_SPACE, conn);
     return getUserInventoryId(userId, conn);
 }
 
@@ -78,7 +78,7 @@ export async function takeGold(userId: string, amount: number,  conn: Connection
 
 export async function getSpace(userId: string, conn: Connection = db): Promise<{ used: number; max: number }> {
     const inv = await inventoryRepo.findInventoryByUser(userId, conn);
-    if (!inv) return { used: 0, max: DEFAULT_INVENTORY_MAX_SPACE };
+    if (!inv) return { used: 0, max: INVENTORY.DEFAULT_MAX_SPACE };
     return { used: await inventoryRepo.countDistinctItems(inv.id, conn), max: inv.maxSpace };
 }
 
@@ -93,7 +93,7 @@ export async function assertRoomFor(userId: string, itemType: "resource" | "equi
 export async function getInventory(userId: string): Promise<Inventory> {
     const inv = await inventoryRepo.findInventoryByUser(userId);
     if (!inv) {
-        return { gold: 0, maxSpace: DEFAULT_INVENTORY_MAX_SPACE, usedSpace: 0, resources: [], equipment: [] };
+        return { gold: 0, maxSpace: INVENTORY.DEFAULT_MAX_SPACE, usedSpace: 0, resources: [], equipment: [] };
     }
 
     const [resourceRows, equipmentRows] = await Promise.all([

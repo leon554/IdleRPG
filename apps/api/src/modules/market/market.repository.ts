@@ -5,6 +5,7 @@ import { equipment, marketListing, rarity, resources, trades, users } from "../.
 import { equipmentColumns } from "../../db/columns.js";
 import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { firstOrNull } from "../../db/helpers.js";
+import { MARKET } from "../../constants.js";
 
 
 export async function createMarketListing(userId: string, orderInfo: MarketOrder, conn: Connection = db){
@@ -20,7 +21,7 @@ export async function createMarketListing(userId: string, orderInfo: MarketOrder
             unitPrice: orderInfo.unitPrice,
             status: "active",
             listedAt: new Date(),
-            expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 48)
+            expiresAt: new Date(Date.now() + MARKET.LISTING_DURATION_MS)
         })
 }
 

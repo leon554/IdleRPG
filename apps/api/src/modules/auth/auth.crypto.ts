@@ -1,10 +1,10 @@
 import bcrypt from "bcrypt";
 import { randomBytes, createHash, randomInt, createHmac, timingSafeEqual } from "node:crypto";
+import { AUTH } from "../../constants.js";
 
 
-const SALT_ROUNDS = 12;
 export async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, SALT_ROUNDS);
+  return bcrypt.hash(password, AUTH.PASSWORD_SALT_ROUNDS);
 }
 
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
@@ -13,7 +13,7 @@ export async function verifyPassword(password: string, stored: string): Promise<
 
 
 export function generateSessionToken(): string {
-  return randomBytes(32).toString("base64url");
+  return randomBytes(AUTH.SESSION_TOKEN_BYTES).toString("base64url");
 }
 export function hashSessionToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
@@ -24,7 +24,7 @@ export function hashSessionToken(token: string): string {
 const CODE_SECRET = process.env.CODE_SECRET!;
 
 export function generateEmailCode(): string {
-  return randomInt(0, 1_000_000).toString().padStart(6, "0");
+  return randomInt(0, 10 ** AUTH.EMAIL_CODE_DIGITS).toString().padStart(AUTH.EMAIL_CODE_DIGITS, "0");
 }
 
 export function hashEmailCode(code: string): string {

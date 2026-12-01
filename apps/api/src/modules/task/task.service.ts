@@ -9,7 +9,7 @@ import * as inventoryService from "../inventory/inventory.service.js";
 import * as progressService from "../progress/progress.service.js";
 import { applyRarityMultiplier, getItemRarity } from "../../util/gameUtil/random.js";
 import * as taskRepo from "./task.repository.js";
-import { TASK_BASE_CYCLE_SECONDS } from "./task.constants.js";
+import { TASK } from "../../constants.js";
 import type { CraftTarget, RequiredResource, TaskRequirements } from "./task.types.js";
 
 type RotationAction = Pick<Action, "progressMultiplier" | "qualityMultiplier" | "yieldMultiplier" | "gatheringPointCost">;
@@ -371,7 +371,7 @@ function calculateRotation(actions: RotationAction[], stats: CategoryStats | und
 }
 
 function cycleLengthMs(rotation: Pick<Action, "delaySeconds">[]): number {
-    const seconds = rotation.reduce((sum, a) => sum + a.delaySeconds, TASK_BASE_CYCLE_SECONDS);
+    const seconds = rotation.reduce<number>((sum, a) => sum + a.delaySeconds, TASK.BASE_CYCLE_SECONDS);
     return Math.round(seconds * 1000);
 }
 

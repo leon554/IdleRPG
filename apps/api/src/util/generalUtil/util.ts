@@ -1,3 +1,5 @@
+import { CACHE } from "../../constants.js";
+
 export namespace Util{
     export function removeObjectKey<T extends object, K extends keyof T>(obj: T, key: K): Omit<T, K> {
         return Object.fromEntries(
@@ -33,7 +35,7 @@ export namespace Util{
         };
     };
 
-    export const createTtlCache = <T>(ttlMs: number, maxEntries = 1000) => {
+    export const createTtlCache = <T>(ttlMs: number, maxEntries: number = CACHE.DEFAULT_MAX_ENTRIES) => {
         const entries = new Map<string, { expiresAt: number; value: Promise<T> }>();
 
         return {

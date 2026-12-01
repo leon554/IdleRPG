@@ -1,0 +1,55 @@
+const SECOND_MS = 1000;
+const MINUTE_MS = 60 * SECOND_MS;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+
+const SESSION_TOKEN_BYTES = 32;
+const BASE64_BITS_PER_CHAR = 6;
+
+export const EmailVerificationPurpose = {
+    EmailVerification: "verify_email",
+    PasswordReset: "reset_password",
+} as const;
+
+export const AUTH = {
+    PASSWORD_SALT_ROUNDS: 12,
+    SESSION_TOKEN_BYTES,
+    SESSION_TOKEN_LENGTH: Math.ceil((SESSION_TOKEN_BYTES * 8) / BASE64_BITS_PER_CHAR),
+    SESSION_EXPIRATION_MS: 30 * DAY_MS,
+    SESSION_REFRESH_AFTER_MS: DAY_MS,
+    EMAIL_CODE_DIGITS: 6,
+    EMAIL_CODE_EXPIRATION_MS: 10 * MINUTE_MS,
+    EMAIL_CODE_RESEND_COOLDOWN_MS: MINUTE_MS,
+    MAX_EMAIL_CODE_ATTEMPTS: 5,
+} as const;
+
+export const RATE_LIMITS = {
+    GLOBAL_PER_IP: { windowMS: MINUTE_MS, maxRequests: 120 },
+    EMAIL_PER_IP: { windowMS: MINUTE_MS, maxRequests: 5 },
+    EMAIL_PER_USER: { windowMS: HOUR_MS, maxRequests: 10 },
+    SIGN_UP_PER_IP: { windowMS: HOUR_MS, maxRequests: 10 },
+    LOGIN_PER_IP: { windowMS: HOUR_MS, maxRequests: 10 },
+} as const;
+
+export const INVENTORY = {
+    DEFAULT_MAX_SPACE: 100,
+} as const;
+
+export const TASK = {
+    MAX_ACTIONS: 20,
+    BASE_CYCLE_SECONDS: 5,
+} as const;
+
+export const MARKET = {
+    LISTING_DURATION_MS: 48 * HOUR_MS,
+    SETTLE_EXPIRED_LISTINGS_INTERVAL_MS: MINUTE_MS,
+    PRICE_HISTORY_CACHE_TTL_MS: MINUTE_MS,
+} as const;
+
+export const LEADERBOARD = {
+    SIZE: 100,
+} as const;
+
+export const CACHE = {
+    DEFAULT_MAX_ENTRIES: 1000,
+} as const;

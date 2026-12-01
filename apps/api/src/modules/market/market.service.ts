@@ -4,9 +4,9 @@ import type { MarketOrder } from "@idlerpg/shared";
 import * as marketRepo from "./market.repository.js"
 import * as invetoryService from "../inventory/inventory.service.js"
 import { badRequest, notFound } from "../../shared/errors.js";
-import { listingFee as calculateListingFee, PRICE_HISTORY_CACHE_TTL_MS, PRICE_HISTORY_RANGES } from "./market.constants.js";
+import { MARKET } from "../../constants.js";
 import type{ ActiveListing, PriceHistory, PriceRange } from "@idlerpg/shared";
-import { EQUIPMENT, RARITIES, RESOURCES } from "@idlerpg/shared";
+import { EQUIPMENT, listingFee as calculateListingFee, PRICE_RANGE_CONFIG, RARITIES, RESOURCES } from "@idlerpg/shared";
 import { Util } from "../../util/generalUtil/util.js";
 
 
@@ -136,7 +136,7 @@ export async function fillListing(userId: string, listingId: string, amount: num
     return result;
 }
 
-const priceHistoryCache = Util.createTtlCache<PriceHistory>(PRICE_HISTORY_CACHE_TTL_MS);
+const priceHistoryCache = Util.createTtlCache<PriceHistory>(MARKET.PRICE_HISTORY_CACHE_TTL_MS);
 const priceHistoryKey = (item: ListingItem, rarityId: string) => `${item.kind}:${item.id}:${rarityId}:`;
 
 export async function getPriceHistory(
@@ -152,7 +152,7 @@ export async function getPriceHistory(
     const known = item.kind === "resource" ? Object.hasOwn(RESOURCES, item.id) : Object.hasOwn(EQUIPMENT, item.id);
     if (!known || !Object.hasOwn(RARITIES, query.rarityId)) throw notFound("item_not_found");
 
-    const { lookbackMs, bucketMs } = PRICE_HISTORY_RANGES[query.range];
+    const { lookbackMs, bucketMs } = PRICE_RANGE_CONFIG[query.range];
 
     return priceHistoryCache.get(priceHistoryKey(item, query.rarityId) + query.range, async () => {
         const from = lookbackMs === null ? null : new Date(Date.now() - lookbackMs);

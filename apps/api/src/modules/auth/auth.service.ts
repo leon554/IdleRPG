@@ -3,10 +3,7 @@ import { db } from "../../db/index.js";
 import { isUniqueViolation } from "../../errorHandler.js";
 import { conflict, notFound, tooManyRequests, unauthorized } from "../../shared/errors.js";
 import { Util } from "../../util/generalUtil/util.js";
-import {
-    EMAIL_CODE_EXPIRATION, EmailVerificationPurpose, MAX_EMAIL_CODE_ATTEMPS,
-    REFRESH_AFTER, RESEND_COOLDOWN_MS, SESSION_EXPIRATION, TOKEN_LENGTH,
-} from "./auth.constants.js";
+import { AUTH, EmailVerificationPurpose } from "../../constants.js";
 import {
     emailCodesMatch, generateEmailCode, generateSessionToken, hashEmailCode,
     hashPassword, hashSessionToken, verifyPassword,
@@ -31,14 +28,14 @@ export async function signUp(data: { userName: string; email: string; password: 
             await authRepo.insertSession({
                 userId: user.id,
                 sessionHash: hashSessionToken(sessionToken),
-                expiresAt: new Date(Date.now() + SESSION_EXPIRATION),
+                expiresAt: new Date(Date.now() + AUTH.SESSION_EXPIRATION_MS),
             }, tx);
 
             await authRepo.insertEmailVerification({
                 userId: user.id,
                 purpose: PURPOSE,
                 tokenHash: hashEmailCode(emailCode),
-                expiresAt: new Date(Date.now() + EMAIL_CODE_EXPIRATION),
+                expiresAt: new Date(Date.now() + AUTH.EMAIL_CODE_EXPIRATION_MS),
             }, tx);
         });
     } catch (err) {
@@ -57,7 +54,7 @@ export async function verifyEmailCode(user: AuthUser, emailCode: string) {
     const latestCode = await authRepo.findLatestEmailVerification(user.id, PURPOSE, new Date());
     if (!latestCode) throw notFound("code_expired");
 
-    if (latestCode.attempts >= MAX_EMAIL_CODE_ATTEMPS) throw tooManyRequests("too_many_attempts");
+    if (latestCode.attempts >= AUTH.MAX_EMAIL_CODE_ATTEMPTS) throw tooManyRequests("too_many_attempts");
 
     if (emailCodesMatch(emailCode, latestCode.tokenHash)) {
         await db.transaction(async (tx) => {
@@ -83,7 +80,7 @@ export async function logIn(email: string, password: string) {
     await authRepo.insertSession({
         userId: user.id,
         sessionHash: hashSessionToken(sessionToken),
-        expiresAt: new Date(now.getTime() + SESSION_EXPIRATION),
+        expiresAt: new Date(now.getTime() + AUTH.SESSION_EXPIRATION_MS),
     });
     await authRepo.deleteExpiredSessions(user.id, now);
 
@@ -103,7 +100,7 @@ export async function sendNewEmailCode(user: AuthUser) {
     const latest = await authRepo.findLatestEmailVerification(user.id, PURPOSE);
 
     if (latest) {
-        const waitMs = latest.createdAt.getTime() + RESEND_COOLDOWN_MS - now;
+        const waitMs = latest.createdAt.getTime() + AUTH.EMAIL_CODE_RESEND_COOLDOWN_MS - now;
         if (waitMs > 0) {
             throw tooManyRequests("resend_cooldown", { retryAfter: Math.ceil(waitMs / 1000) });
         }
@@ -117,7 +114,7 @@ export async function sendNewEmailCode(user: AuthUser) {
             userId: user.id,
             purpose: PURPOSE,
             tokenHash: hashEmailCode(emailCode),
-            expiresAt: new Date(now + EMAIL_CODE_EXPIRATION),
+            expiresAt: new Date(now + AUTH.EMAIL_CODE_EXPIRATION_MS),
         }, tx);
     });
 
@@ -125,7 +122,7 @@ export async function sendNewEmailCode(user: AuthUser) {
         console.log(`[dev] email code for ${user.id}: ${emailCode}`);
     }
 
-    return { sent: true, retryAfter: RESEND_COOLDOWN_MS / 1000 };
+    return { sent: true, retryAfter: AUTH.EMAIL_CODE_RESEND_COOLDOWN_MS / 1000 };
 }
 
 export async function logOut(userId: string, token: string) {
@@ -135,14 +132,14 @@ export async function logOut(userId: string, token: string) {
 
 
 export async function authenticate(token: string | undefined): Promise<{ user: AuthUser; sessionId: string }> {
-    if (!token || token.length !== TOKEN_LENGTH) throw unauthorized();
+    if (!token || token.length !== AUTH.SESSION_TOKEN_LENGTH) throw unauthorized();
 
     const now = new Date();
     const row = await authRepo.findActiveSessionWithUser(hashSessionToken(token), now);
     if (!row) throw unauthorized();
 
-    if (row.expiresAt.getTime() - now.getTime() < SESSION_EXPIRATION - REFRESH_AFTER) {
-        await authRepo.extendSession(row.sessionId, new Date(now.getTime() + SESSION_EXPIRATION), now);
+    if (row.expiresAt.getTime() - now.getTime() < AUTH.SESSION_EXPIRATION_MS - AUTH.SESSION_REFRESH_AFTER_MS) {
+        await authRepo.extendSession(row.sessionId, new Date(now.getTime() + AUTH.SESSION_EXPIRATION_MS), now);
     }
 
     return { user: { id: row.id, emailVerifiedAt: row.emailVerifiedAt }, sessionId: row.sessionId };

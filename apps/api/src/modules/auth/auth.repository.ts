@@ -4,7 +4,7 @@ import { db } from "../../db/index.js";
 import { firstOrNull } from "../../db/helpers.js";
 import { emailVerification, session, users } from "../../db/schema.js";
 import type { Connection } from "../../types/db.js";
-import type { EmailVerificationPurpose } from "./auth.constants.js";
+import type { EmailVerificationPurpose } from "../../constants.js";
 
 type Purpose = (typeof EmailVerificationPurpose)[keyof typeof EmailVerificationPurpose];
 

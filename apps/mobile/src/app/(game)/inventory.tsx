@@ -34,7 +34,6 @@ export default function InventoryScreen() {
 
     return (
         <Screen className="gap-3">
-            <PageHeader name="Inventory" />
 
             <Card className="flex-row justify-between items-center">
                 <View>

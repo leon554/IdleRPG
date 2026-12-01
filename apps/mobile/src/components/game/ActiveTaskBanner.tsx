@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { taskStore } from "@/stores/task";
 import { claimTask, stopTask } from "@/stores/task";
 import { toast } from "../primitives/Toast";
+import { compactToast } from "../primitives/CompactToast";
 import { refresh } from "@/stores/refresh";
 import { errorMessage, isApiError } from "@/lib/api-service-layer/errors";
 import { View, Text } from "react-native";
@@ -38,9 +39,9 @@ export function ActiveTaskBanner() {
     const onClaim = async () => {
         try {
             const result = await claimTask();
-            if (result.cyclesClaimed === 0) return toast.info("Nothing to claim yet");
-            if (result.items.length === 0) return toast.info("No items this claim");
-            toast.success(<ClaimedItemsToast items={result.items} xp={result.xp} overCapacity={result.overCapacity} />)
+            if (result.cyclesClaimed === 0) return compactToast.show("Nothing to claim yet");
+            if (result.items.length === 0) return compactToast.show("No items this claim");
+            compactToast.show(<ClaimedItemsToast items={result.items} xp={result.xp} overCapacity={result.overCapacity} />)
         } catch (error) {
             refresh("task", "notifications")
             toast.error(errorMessage(error));
@@ -50,8 +51,8 @@ export function ActiveTaskBanner() {
     const onStop = async () => {
         try {
             const result = await stopTask();
-            if (!result || result.items.length === 0) return toast.info("Task stopped")
-            toast.success(<ClaimedItemsToast items={result.items} xp={result.xp} />)
+            if (!result || result.items.length === 0) return compactToast.show("Task stopped")
+            compactToast.show(<ClaimedItemsToast items={result.items} xp={result.xp} />)
         } catch (error) {
             toast.error(errorMessage(error));
         }

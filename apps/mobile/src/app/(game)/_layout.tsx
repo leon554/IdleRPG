@@ -8,6 +8,7 @@ import type { ColorValue } from 'react-native';
 import { router } from 'expo-router';
 import { ActiveTaskBanner } from '@/components/game/ActiveTaskBanner';
 import { NotificationHost } from '@/components/game/notifications/NotificationHost';
+import { CompactToastHost } from '@/components/primitives/CompactToast';
 
 function iconColor(color: ColorValue | null) {
     return typeof color === 'string' ? color : colors.textMuted;
@@ -22,6 +23,7 @@ const tabIcon =
 function TabBarWithBanner(props: BottomTabBarProps) {
     return (
         <View>
+            <CompactToastHost />
             <ActiveTaskBanner />
             <BottomTabBar {...props} />
         </View>

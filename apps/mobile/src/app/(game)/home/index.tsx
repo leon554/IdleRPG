@@ -6,7 +6,6 @@ import PlayerCard from '@/components/game/PlayerCard'
 export default function Home() {
     return (
         <Screen className='gap-3'>
-            <PageHeader name='Home'/>
             <PlayerCard/>
             <GoToCard name='Gathering' route='/home/gathering'/>
             <GoToCard name='Crafting' route='/home/crafting'/>

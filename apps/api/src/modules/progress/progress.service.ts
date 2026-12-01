@@ -2,7 +2,7 @@ import { levelForXp } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import type { Connection } from "../../types/db.js";
 import * as progressRepo from "./progress.repository.js";
-import type { CategoryProgress, LeaderboardEntry } from "@idlerpg/shared";
+import type { CategoryProgress, Leaderboard, LeaderboardEntry } from "@idlerpg/shared";
 import { LEADERBOARD_SIZE } from "./progress.constants.js";
 
 export async function getCategoryProgress(userId: string, categoryId: string, conn: Connection = db): Promise<CategoryProgress> {
@@ -25,7 +25,17 @@ export async function addXp(userId: string, categoryId: string, xpAmount: number
     return { level, xp: updated.xp, categoryId };
 }
 
-export async function getLeaderboard(conn: Connection = db): Promise<LeaderboardEntry[]> {
+export async function getLeaderboard(userId: string, conn: Connection = db): Promise<Leaderboard> {
     const rows = await progressRepo.findTopUsersByTotalXp(LEADERBOARD_SIZE, conn);
-    return rows.map((row, index) => ({ rank: index + 1, ...row }));
+    const top = rows.map((row, index) => ({ rank: index + 1, ...row }));
+    const me = top.find((entry) => entry.userId === userId) ?? await getLeaderboardEntry(userId, conn);
+    return { top, me };
+}
+
+async function getLeaderboardEntry(userId: string, conn: Connection): Promise<LeaderboardEntry | null> {
+    const user = await progressRepo.findLeaderboardUser(userId, conn);
+    if (!user) return null;
+
+    const rankedAbove = await progressRepo.countUsersRankedAbove(userId, conn);
+    return { rank: rankedAbove + 1, ...user };
 }

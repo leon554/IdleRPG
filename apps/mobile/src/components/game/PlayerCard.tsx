@@ -4,6 +4,7 @@ import { router } from 'expo-router'
 import { CATEGORIES, MAX_LEVEL, type CategoryId } from '@idlerpg/shared/src/gameData'
 import type { CategoryProgress } from '@idlerpg/shared'
 import { Card } from '../primitives/Card'
+import { Avatar } from '../primitives/Avatar'
 import { useAuth } from '@/providers/AuthProvider'
 import { GameDataUtil } from '@/util/game-data-util'
 import { useStore } from '@/lib/store'
@@ -34,9 +35,7 @@ export default function PlayerCard() {
     return (
         <Card className='gap-3 p-3'>
             <View className='flex-row items-center gap-3'>
-                <View className='h-12 w-12 items-center justify-center rounded-full bg-primary'>
-                    <Text className='text-xl font-bold text-onPrimary'>{name.charAt(0)}</Text>
-                </View>
+                <Avatar name={name} />
                 <View className='flex-1 gap-0.5'>
                     <Text className='text-base font-semibold text-textPrimary' numberOfLines={1}>{name}</Text>
                     <View className='flex-row items-center gap-2'>

@@ -1,4 +1,5 @@
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db } from "../../db/index.js";
 import { firstOrNull } from "../../db/helpers.js";
 import { categories, categoryLevel, users } from "../../db/schema.js";
@@ -53,10 +54,35 @@ const totalLevel = sql<number>`(
     + coalesce((select sum(${categoryLevel.level} - 1) from ${categoryLevel} where ${categoryLevel.userId} = ${users.id}), 0)
 )::int`;
 
+const leaderboardColumns = { userId: users.id, userName: users.userName, totalXp: users.totalXp, totalLevel };
+
 export async function findTopUsersByTotalXp(limit: number, conn: Connection = db) {
     return conn
-        .select({ userId: users.id, userName: users.userName, totalXp: users.totalXp, totalLevel })
+        .select(leaderboardColumns)
         .from(users)
         .orderBy(desc(users.totalXp), asc(users.createdAt), asc(users.id))
         .limit(limit);
+}
+
+export async function findLeaderboardUser(userId: string, conn: Connection = db) {
+    const rows = await conn
+        .select(leaderboardColumns)
+        .from(users)
+        .where(eq(users.id, userId));
+
+    return firstOrNull(rows);
+}
+
+export async function countUsersRankedAbove(userId: string, conn: Connection = db) {
+    const player = alias(users, "player");
+    const [row] = await conn
+        .select({ count: count() })
+        .from(users)
+        .innerJoin(player, eq(player.id, userId))
+        .where(or(
+            gt(users.totalXp, player.totalXp),
+            and(eq(users.totalXp, player.totalXp), sql`(${users.createdAt}, ${users.id}) < (${player.createdAt}, ${player.id})`),
+        ));
+
+    return row.count;
 }

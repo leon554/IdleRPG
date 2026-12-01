@@ -9,6 +9,7 @@ export const getAllProgress: RequestHandler = async (_req, res) => {
 };
 
 export const getLeaderboard: RequestHandler = async (_req, res) => {
-    const leaderboard = await progressService.getLeaderboard();
+    const user = getAuthUser(res);
+    const leaderboard = await progressService.getLeaderboard(user.id);
     res.status(200).json(leaderboard);
 };

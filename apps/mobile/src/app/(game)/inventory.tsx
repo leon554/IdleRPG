@@ -1,18 +1,16 @@
-import { useState } from 'react'
-import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native'
+import { FlatList, RefreshControl, Text, View } from 'react-native'
 import type { ItemStack } from '@idlerpg/shared'
 import { Screen } from '@/components/primitives/Screen'
 import PageHeader from '@/components/primitives/PageHeader'
 import { Card } from '@/components/primitives/Card'
-import { Button } from '@/components/primitives/Button'
-import { toast } from '@/components/primitives/Toast'
+import { LoadState } from '@/components/primitives/LoadState'
 import { useStore } from '@/lib/store'
-import { errorMessage } from '@/lib/api-service-layer/errors'
 import { inventoryStore, loadInventory, selectInventoryFull } from '@/stores/inventory'
 import { colors } from '@/theme'
 import { InventoryRow } from '@/components/game/inventory/InvetoryRow'
 import { GameDataUtil } from '@/util/game-data-util'
 import { Gold } from "@/components/game/Gold";
+import { useRefresh } from '@/hooks/useRefresh'
 
 const stackKey = (s: ItemStack[]) =>
     `${s[0].type}:${s[0].type === 'resource' ? s[0].resource.id : s[0].equipment.id}`
@@ -21,31 +19,13 @@ export default function InventoryScreen() {
     const inventory = useStore(inventoryStore, (s) => s.inventory)
     const status = useStore(inventoryStore, (s) => s.status)
     const full = useStore(inventoryStore, selectInventoryFull)
-    const [refreshing, setRefreshing] = useState(false)
-
-    const onRefresh = async () => {
-        setRefreshing(true)
-        try {
-            await loadInventory()
-        } catch (error) {
-            toast.error(errorMessage(error))
-        } finally {
-            setRefreshing(false)
-        }
-    }
+    const { refreshing, onRefresh } = useRefresh(loadInventory)
 
     if (!inventory) {
         return (
             <Screen className="gap-3">
                 <PageHeader name="Inventory" />
-                {status === 'error' ? (
-                    <Card className="gap-3 items-center">
-                        <Text className="text-textSecondary">Couldn't load your inventory.</Text>
-                        <Button title="Try again" size="sm" className="self-center" onPress={onRefresh} />
-                    </Card>
-                ) : (
-                    <ActivityIndicator color={colors.primary} className="mt-6" />
-                )}
+                <LoadState failed={status === 'error'} errorMessage="Couldn't load your inventory." onRetry={onRefresh} />
             </Screen>
         )
     }

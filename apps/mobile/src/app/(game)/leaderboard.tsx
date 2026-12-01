@@ -1,10 +1,64 @@
+import { useCallback } from 'react'
+import { FlatList, RefreshControl, Text, View } from 'react-native'
+import { useFocusEffect } from 'expo-router'
 import { Screen } from '@/components/primitives/Screen'
 import PageHeader from '@/components/primitives/PageHeader'
+import { Card } from '@/components/primitives/Card'
+import { LoadState } from '@/components/primitives/LoadState'
+import { toast } from '@/components/primitives/Toast'
+import { LeaderboardRow } from '@/components/game/leaderboard/LeaderboardRow'
+import { useStore } from '@/lib/store'
+import { errorMessage } from '@/lib/api-service-layer/errors'
+import { useRefresh } from '@/hooks/useRefresh'
+import { leaderboardStore, loadLeaderboard } from '@/stores/leaderboard'
+import { colors } from '@/theme'
 
-export default function Leaderboard() {
+export default function LeaderboardScreen() {
+    const leaderboard = useStore(leaderboardStore, (s) => s.leaderboard)
+    const status = useStore(leaderboardStore, (s) => s.status)
+    const { refreshing, onRefresh } = useRefresh(loadLeaderboard)
+
+    useFocusEffect(useCallback(() => {
+        loadLeaderboard().catch((error) => toast.error(errorMessage(error)))
+    }, []))
+
+    if (!leaderboard) {
+        return (
+            <Screen className="gap-3">
+                <PageHeader name="Leaderboard" />
+                <LoadState failed={status === 'error'} errorMessage="Couldn't load the leaderboard." onRetry={onRefresh} />
+            </Screen>
+        )
+    }
+
+    const { top, me } = leaderboard
+    const meOutsideTop = me !== null && !top.some((entry) => entry.userId === me.userId)
+
     return (
-       <Screen>
-            <PageHeader name='Leaderboard'/>
-       </Screen>
+        <Screen className="gap-3">
+            <PageHeader name="Leaderboard" />
+
+            {meOutsideTop && (
+                <Card className="overflow-hidden p-0">
+                    <LeaderboardRow entry={me} isMe />
+                </Card>
+            )}
+
+            <FlatList
+                data={top}
+                showsVerticalScrollIndicator={false}
+                keyExtractor={(entry) => entry.userId}
+                renderItem={({ item, index }) => (
+                    <LeaderboardRow entry={item} isMe={item.userId === me?.userId} isLast={index === top.length - 1} />
+                )}
+                className="grow-0 overflow-hidden rounded-md border border-border bg-surface"
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+                ListEmptyComponent={
+                    <View className="px-4 py-6 items-center">
+                        <Text className="text-textSecondary">No players ranked yet</Text>
+                    </View>
+                }
+            />
+        </Screen>
     )
 }

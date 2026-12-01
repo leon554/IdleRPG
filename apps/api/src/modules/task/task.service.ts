@@ -7,9 +7,10 @@ import { badRequest, conflict, forbidden, notFound } from "../../shared/errors.j
 import { getStatsPerCategory } from "../stats/stats.service.js";
 import * as inventoryService from "../inventory/inventory.service.js";
 import * as progressService from "../progress/progress.service.js";
+import * as notificationService from "../notification/notification.service.js";
 import { applyRarityMultiplier, getItemRarity } from "../../util/gameUtil/random.js";
 import * as taskRepo from "./task.repository.js";
-import { TASK } from "../../constants.js";
+import { HOUR_MS, MARKET, TASK } from "../../constants.js";
 import type { CraftTarget, RequiredResource, TaskRequirements } from "./task.types.js";
 
 type RotationAction = Pick<Action, "progressMultiplier" | "qualityMultiplier" | "yieldMultiplier" | "gatheringPointCost">;
@@ -107,7 +108,9 @@ async function claimLockedTask(userId: string, task: LockedTask, tx: Connection)
 }
 
 function countCycles(lastClaimedAt: Date, cycleMs: number) {
-    const cycles = Math.floor((Date.now() - lastClaimedAt.getTime()) / cycleMs);
+    const claimTime = Math.min(Date.now() - lastClaimedAt.getTime(), TASK.MAX_AWAY_TIME_MS)
+    const cycles = Math.floor(claimTime / cycleMs);
+
     const claimedUntil = new Date(lastClaimedAt.getTime() + cycles * cycleMs);
     const nextCycleAt = new Date(claimedUntil.getTime() + cycleMs);
     return { cycles, claimedUntil, nextCycleAt };
@@ -274,6 +277,33 @@ export async function stopTask(userId: string): Promise<ClaimResult | null> {
 
         await taskRepo.deleteTaskByUser(userId, tx);
         return claim;
+    });
+}
+
+export async function expireOverdueTasks(): Promise<number> {
+    const lastClaimedBefore = new Date(Date.now() - TASK.MAX_AWAY_TIME_MS);
+    const userIds = await taskRepo.findOverdueTaskUserIds(lastClaimedBefore, TASK.EXPIRE_OVERDUE_BATCH_SIZE);
+
+    let expired = 0;
+    for (const userId of userIds) {
+        try {
+            if (await expireTask(userId, lastClaimedBefore)) expired++;
+        } catch (err) {
+            console.log("Task expiry failed", { userId, err });
+        }
+    }
+    return expired;
+}
+
+async function expireTask(userId: string, lastClaimedBefore: Date): Promise<boolean> {
+    return db.transaction(async (tx) => {
+        const task = await taskRepo.findTaskByUserForUpdate(userId, tx);
+        if (!task || task.lastClaimedAt > lastClaimedBefore) return false;
+
+        const payout = await claimLockedTask(userId, task, tx);
+        await taskRepo.deleteTaskByUser(userId, tx);
+        await notificationService.notify(userId, "task_expired", payout, tx);
+        return true;
     });
 }
 

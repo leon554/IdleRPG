@@ -5,7 +5,7 @@ import { taskStore } from "@/stores/task";
 import { claimTask, stopTask } from "@/stores/task";
 import { toast } from "../primitives/Toast";
 import { refresh } from "@/stores/refresh";
-import { errorMessage } from "@/lib/api-service-layer/errors";
+import { errorMessage, isApiError } from "@/lib/api-service-layer/errors";
 import { View, Text } from "react-native";
 import { Button } from "../primitives/Button";
 import { Card } from "../primitives/Card";
@@ -16,23 +16,24 @@ import { ProgressBar } from "../primitives/ProgressBar";
 import { ClaimedItemsToast } from "./ClaimedItemsToast";
 
 export function ActiveTaskBanner() {
-    const activeTask = useStore(taskStore, (s) => s.activeTask);
+    const taskData = useStore(taskStore, (s) => s);
+
     const state = useStore(taskStore, (s) => s.status);
-    const groupName = useStore(staticDataStore, (s) => s.gatheringGroups.find((g) => g.id === activeTask?.gatheringGroupId)?.name);
-    const taskName = activeTask?.taskType === "crafting" ? activeTask.recipe.name : groupName;
+    const groupName = useStore(staticDataStore, (s) => s.gatheringGroups.find((g) => g.id === taskData.activeTask?.gatheringGroupId)?.name);
+    const taskName = taskData.activeTask?.taskType === "crafting" ? taskData.activeTask.recipe.name : groupName;
     const now = useNow()
-    const elapsedMs = activeTask ? now - activeTask.lastClaimedAt.getTime() : 0
-    const remainingSeconds = activeTask ? Math.max(0, Math.ceil((activeTask.cycleMs - elapsedMs) / 1000)) : 0
+    const elapsedMs = taskData.activeTask ? now - taskData.activeTask.lastClaimedAt.getTime() : 0
+    const remainingSeconds = taskData.activeTask ? Math.max(0, Math.ceil((taskData.activeTask.cycleMs - elapsedMs) / 1000)) : 0
 
     useEffect(() => {
-        if (!activeTask) return
+        if (!taskData.activeTask) return
         if (state === "loading") return
-        if(elapsedMs > activeTask.cycleMs){
+        if(elapsedMs > taskData.activeTask.cycleMs){
             onClaim()
         }
     }, [now])
 
-    if (!activeTask) return null;
+    if (!taskData.activeTask) return null;
 
     const onClaim = async () => {
         try {
@@ -41,7 +42,7 @@ export function ActiveTaskBanner() {
             if (result.items.length === 0) return toast.info("No items this claim");
             toast.success(<ClaimedItemsToast items={result.items} xp={result.xp} overCapacity={result.overCapacity} />)
         } catch (error) {
-            refresh("task")
+            refresh("task", "notifications")
             toast.error(errorMessage(error));
         }
     };
@@ -68,12 +69,12 @@ export function ActiveTaskBanner() {
                                 {taskName}
                             </Text>
                             <Text className='text-textMuted text-xs'>
-                                {GameDataUtil.formatDuration(now - activeTask.startTime.getTime())}
+                                {GameDataUtil.formatDuration(now - taskData.activeTask.startTime.getTime())}
                             </Text>
                         </View>
                         <ProgressBar
-                            value={Math.min(elapsedMs, activeTask.cycleMs)}
-                            max={activeTask.cycleMs}
+                            value={Math.min(elapsedMs, taskData.activeTask.cycleMs)}
+                            max={taskData.activeTask.cycleMs}
                             size="sm"
                             label={`Next Cycle: ${state == "loading" ? "loading..." : `${remainingSeconds}s`}`}
                         />

@@ -38,7 +38,7 @@ const startTask = async (path: string, body: object) => {
         if (isApiError(error, "inventory_full")) await refresh("task", "inventory", "progress").catch(() => {});
         throw error; 
     } finally {
-        taskStore.setState({ starting: false });
+        taskStore.setState({ starting: false, status: "ready"});
     }
 };
 

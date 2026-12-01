@@ -1,8 +1,12 @@
 import { scheduleJob, type Job } from "./scheduler.js";
 import { marketJobs } from "../modules/market/market.jobs.js";
+import { taskJobs } from "../modules/task/task.jobs.js";
+import { notificationJobs } from "../modules/notification/notification.jobs.js";
 
 const jobs: Job[] = [
   ...marketJobs,
+  ...taskJobs,
+  ...notificationJobs,
 ];
 
 export function startJobs() {

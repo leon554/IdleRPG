@@ -219,6 +219,17 @@ export type ClaimResult = {
     overCapacity: boolean;
 };
 
+export type NotificationPayloads = {
+    task_expired: ClaimResult;
+    announcement: { title: string; body: string };
+};
+
+export type NotificationType = keyof NotificationPayloads;
+
+export type Notification = {
+    [T in NotificationType]: { id: string; type: T; payload: NotificationPayloads[T]; createdAt: Date };
+}[NotificationType];
+
 export type ResourceStack = { type: "resource"; resource: Resource; rarity: Rarity; quantity: number };
 export type EquipmentStack = {
     type: "equipment";

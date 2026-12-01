@@ -13,6 +13,7 @@ import { inventoryRouter } from './modules/inventory/inventory.routes.js';
 import { progressRouter } from './modules/progress/progress.routes.js';
 import { equipmentRouter } from './modules/equipment/equipment.routes.js';
 import { marketRouter } from './modules/market/market.routes.js';
+import { notificationRouter } from './modules/notification/notification.routes.js';
 
 const app = express();
 
@@ -21,7 +22,7 @@ app.use(express.json());
 
 app.use("/api/health", healthRouter);
 app.use("/api/auth", authRouter);
-app.use("/api/gamedata", catalogRouter, statsRouter, taskRouter, inventoryRouter, progressRouter, equipmentRouter, marketRouter);
+app.use("/api/gamedata", catalogRouter, statsRouter, taskRouter, inventoryRouter, progressRouter, equipmentRouter, marketRouter, notificationRouter);
 
 app.use(errorHandler);
 

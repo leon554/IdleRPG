@@ -1,7 +1,7 @@
 import { type Connection } from "../../types/db.js";
 import { actions, categories, equipment, equipmentStats, rarity, resources, resourceGatheringGroup, recipes, requiredResources, task, taskAction, taskRecipeInput, gatheringGroupSecondaryResources } from "../../db/schema.js";
 import { equipmentColumns } from "../../db/columns.js";
-import { inArray, eq, asc, sql } from "drizzle-orm";
+import { inArray, eq, asc, lte, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { firstOrNull } from "../../db/helpers.js";
 import type { RecipeInput, TaskActionEntry, TaskTarget } from "@idlerpg/shared";
@@ -182,6 +182,16 @@ export async function findEquipmentRarityIds(equipmentId: string, conn: Connecti
 
 export async function updateTaskAfterClaim(taskId: string, lastClaimedAt: Date, completedCount: number, conn: Connection = db) {
     await conn.update(task).set({ lastClaimedAt, completedCount }).where(eq(task.id, taskId));
+}
+
+export async function findOverdueTaskUserIds(lastClaimedBefore: Date, limit: number, conn: Connection = db): Promise<string[]> {
+    const rows = await conn
+        .select({ userId: task.userId })
+        .from(task)
+        .where(lte(task.lastClaimedAt, lastClaimedBefore))
+        .orderBy(asc(task.lastClaimedAt))
+        .limit(limit);
+    return rows.map((row) => row.userId);
 }
 
 export async function deleteTaskByUser(userId: string, conn: Connection = db) {

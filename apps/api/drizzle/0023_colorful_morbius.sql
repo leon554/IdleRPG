@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "lastLoggedIn" timestamp with time zone DEFAULT now() NOT NULL;

@@ -90,7 +90,13 @@ export async function logIn(email: string, password: string) {
 export async function getUser(userId: string) {
     const user = await authRepo.findUserById(userId);
     if (!user) throw unauthorized(); 
+
+    await authRepo.updateLastLoggedIn(userId)
     return Util.removeObjectKey(user, "passwordHash");
+}
+
+export async function getUserLastLogged(userId: string){
+    return await authRepo.getUserLastLoggedIn(userId)
 }
 
 export async function sendNewEmailCode(user: AuthUser) {

@@ -7,6 +7,7 @@ import { colors } from '@/theme';
 import type { ColorValue } from 'react-native';
 import { router } from 'expo-router';
 import { ActiveTaskBanner } from '@/components/game/ActiveTaskBanner';
+import { NotificationHost } from '@/components/game/notifications/NotificationHost';
 
 function iconColor(color: ColorValue | null) {
     return typeof color === 'string' ? color : colors.textMuted;
@@ -31,6 +32,8 @@ export default function GameLayout() {
     const insets = useSafeAreaInsets();
 
     return (
+        <>
+        <NotificationHost />
         <Tabs
             tabBar={(props) => <TabBarWithBanner {...props} />}
             screenOptions={{
@@ -67,5 +70,6 @@ export default function GameLayout() {
             <Tabs.Screen name="leaderboard" options={{ title: 'Ranks', tabBarIcon: tabIcon('trophy') }} />
             <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: tabIcon('cog') }} />
         </Tabs>
+        </>
     );
 }

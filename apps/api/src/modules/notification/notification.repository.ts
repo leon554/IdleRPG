@@ -1,0 +1,73 @@
+import { and, asc, eq, gt, isNull, lte, notExists, sql } from "drizzle-orm";
+import type { NotificationPayloads, NotificationType } from "@idlerpg/shared";
+import { db } from "../../db/index.js";
+import { notification, notificationDismissal } from "../../db/schema.js";
+import type { Connection } from "../../types/db.js";
+
+const notificationColumns = {
+    id: notification.id,
+    type: notification.type,
+    payload: notification.payload,
+    createdAt: notification.createdAt,
+};
+
+const isActive = gt(notification.expiresAt, sql`now()`);
+
+export async function insertNotification<T extends NotificationType>(
+    recipientId: string | null,
+    type: T,
+    payload: NotificationPayloads[T],
+    expiresAt: Date,
+    conn: Connection = db,
+) {
+    await conn.insert(notification).values({ recipientId, type, payload, expiresAt });
+}
+
+export async function findPersonalNotifications(userId: string, conn: Connection = db) {
+    return conn
+        .select(notificationColumns)
+        .from(notification)
+        .where(and(eq(notification.recipientId, userId), isActive))
+        .orderBy(asc(notification.createdAt));
+}
+
+export async function findUndismissedGlobalNotifications(userId: string, conn: Connection = db) {
+    const dismissedByUser = conn
+        .select({ notificationId: notificationDismissal.notificationId })
+        .from(notificationDismissal)
+        .where(and(eq(notificationDismissal.userId, userId), eq(notificationDismissal.notificationId, notification.id)));
+
+    return conn
+        .select(notificationColumns)
+        .from(notification)
+        .where(and(isNull(notification.recipientId), isActive, notExists(dismissedByUser)))
+        .orderBy(asc(notification.createdAt));
+}
+
+export async function deletePersonalNotification(notificationId: string, userId: string, conn: Connection = db) {
+    const rows = await conn
+        .delete(notification)
+        .where(and(eq(notification.id, notificationId), eq(notification.recipientId, userId)))
+        .returning({ id: notification.id });
+    return rows.length > 0;
+}
+
+export async function insertGlobalDismissal(notificationId: string, userId: string, conn: Connection = db) {
+    await conn
+        .insert(notificationDismissal)
+        .select(
+            conn
+                .select({ userId: sql<string>`${userId}::uuid`.as("userId"), notificationId: notification.id, dismissedAt: sql<Date>`now()`.as("dismissedAt") })
+                .from(notification)
+                .where(and(eq(notification.id, notificationId), isNull(notification.recipientId), isActive)),
+        )
+        .onConflictDoNothing();
+}
+
+export async function deleteExpiredNotifications(conn: Connection = db) {
+    const rows = await conn
+        .delete(notification)
+        .where(lte(notification.expiresAt, sql`now()`))
+        .returning({ id: notification.id });
+    return rows.length;
+}

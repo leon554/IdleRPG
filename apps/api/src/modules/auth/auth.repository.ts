@@ -97,3 +97,19 @@ export async function deleteEmailVerifications(userId: string, purpose: Purpose,
         .delete(emailVerification)
         .where(and(eq(emailVerification.userId, userId), eq(emailVerification.purpose, purpose)));
 }
+
+export async function updateLastLoggedIn(userId: string, conn: Connection = db) {
+    await conn
+        .update(users)
+        .set({lastLoggedIn: new Date()})
+        .where(eq(users.id, userId))
+}
+
+export async function getUserLastLoggedIn(userId: string, conn: Connection = db) {
+    const result = await conn
+        .select({lastLoggedIn: users.lastLoggedIn})
+        .from(users)
+        .where(eq(users.id, userId))
+
+    return firstOrNull(result)
+}

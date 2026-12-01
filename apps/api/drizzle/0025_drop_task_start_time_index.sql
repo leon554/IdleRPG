@@ -1,0 +1,1 @@
+DROP INDEX "task_startTime_index";

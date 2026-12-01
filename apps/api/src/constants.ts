@@ -1,7 +1,7 @@
-const SECOND_MS = 1000;
-const MINUTE_MS = 60 * SECOND_MS;
-const HOUR_MS = 60 * MINUTE_MS;
-const DAY_MS = 24 * HOUR_MS;
+export const SECOND_MS = 1000;
+export const MINUTE_MS = 60 * SECOND_MS;
+export const HOUR_MS = 60 * MINUTE_MS;
+export const DAY_MS = 24 * HOUR_MS;
 
 const SESSION_TOKEN_BYTES = 32;
 const BASE64_BITS_PER_CHAR = 6;
@@ -38,6 +38,9 @@ export const INVENTORY = {
 export const TASK = {
     MAX_ACTIONS: 20,
     BASE_CYCLE_SECONDS: 5,
+    MAX_AWAY_TIME_MS: HOUR_MS * 48,
+    EXPIRE_OVERDUE_INTERVAL_MS: MINUTE_MS,
+    EXPIRE_OVERDUE_BATCH_SIZE: 100,
 } as const;
 
 export const MARKET = {
@@ -52,4 +55,9 @@ export const LEADERBOARD = {
 
 export const CACHE = {
     DEFAULT_MAX_ENTRIES: 1000,
+} as const;
+
+export const NOTIFICATION = {
+    PERSONAL_TTL_MS: 30 * DAY_MS,
+    CLEANUP_INTERVAL_MS: HOUR_MS,
 } as const;

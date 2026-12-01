@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
-import {pgTable, uuid, text, integer, bigint, doublePrecision, timestamp, primaryKey, unique, index, check, foreignKey,} from "drizzle-orm/pg-core";
+import {pgTable, uuid, text, integer, bigint, doublePrecision, timestamp, primaryKey, unique, index, check, foreignKey, jsonb,} from "drizzle-orm/pg-core";
+import type { NotificationType } from "@idlerpg/shared";
 
 const timestamptz = () => timestamp({ withTimezone: true });
 
@@ -12,6 +13,7 @@ export const users = pgTable(
     passwordHash: text().notNull(),
     emailVerifiedAt: timestamptz(),
     createdAt: timestamptz().notNull().defaultNow(),
+    lastLoggedIn: timestamptz().notNull().defaultNow(),
     totalXp: bigint({ mode: "number" }).notNull().default(0),
   },
   (t) => [
@@ -471,5 +473,35 @@ export const trades = pgTable(
     index("trades_equipment_history_index")
       .on(t.equipmentId, t.rarityId, t.tradedAt, t.unitPrice, t.quantity)
       .where(sql`${t.equipmentId} IS NOT NULL`),
+  ],
+);
+
+export const notification = pgTable(
+  "notification",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    recipientId: uuid().references(() => users.id, { onDelete: "cascade" }),
+    type: text().$type<NotificationType>().notNull(),
+    payload: jsonb().notNull(),
+    createdAt: timestamptz().notNull().defaultNow(),
+    expiresAt: timestamptz().notNull(),
+  },
+  (t) => [
+    index("notification_recipient_index").on(t.recipientId, t.createdAt).where(sql`${t.recipientId} IS NOT NULL`),
+    index("notification_global_index").on(t.expiresAt).where(sql`${t.recipientId} IS NULL`),
+    check("notification_expiry_check", sql`${t.expiresAt} > ${t.createdAt}`),
+  ],
+);
+
+export const notificationDismissal = pgTable(
+  "notificationDismissal",
+  {
+    userId: uuid().notNull().references(() => users.id, { onDelete: "cascade" }),
+    notificationId: uuid().notNull().references(() => notification.id, { onDelete: "cascade" }),
+    dismissedAt: timestamptz().notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.notificationId] }),
+    index("notificationDismissal_notificationId_index").on(t.notificationId),
   ],
 );

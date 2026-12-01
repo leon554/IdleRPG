@@ -358,26 +358,31 @@ export const EQUIPMENT = {
   iron_axe:           tool("Iron Axe",           ["logging"],         "axe",     1, 1),
   iron_spade:         tool("Iron Spade",         ["foraging"],        "spade",   1, 1),
   iron_spear:         tool("Iron Spear",         ["hunting"],         "spear",   1, 1),
+  iron_needle:        tool("Iron Needle",        ["tailoring"],       "tailoringNeedle", 1, 1),
 
   gold_pickaxe:       tool("Gold Pickaxe",       ["mining"],          "pickaxe", 2, 10),
   gold_axe:           tool("Gold Axe",           ["logging"],         "axe",     2, 10),
   gold_spade:         tool("Gold Spade",         ["foraging"],        "spade",   2, 10),
   gold_spear:         tool("Gold Spear",         ["hunting"],         "spear",   2, 10),
+  gold_needle:        tool("Gold Needle",        ["tailoring"],       "tailoringNeedle", 2, 10),
 
   diamond_pickaxe:    tool("Diamond Pickaxe",    ["mining"],          "pickaxe", 3, 25),
   diamond_axe:        tool("Diamond Axe",        ["logging"],         "axe",     3, 25),
   diamond_spade:      tool("Diamond Spade",      ["foraging"],        "spade",   3, 25),
   diamond_spear:      tool("Diamond Spear",      ["hunting"],         "spear",   3, 25),
+  diamond_needle:     tool("Diamond Needle",     ["tailoring"],       "tailoringNeedle", 3, 25),
 
   mossium_pickaxe:    tool("Mossium Pickaxe",    ["mining"],          "pickaxe", 4, 45),
   mossium_axe:        tool("Mossium Axe",        ["logging"],         "axe",     4, 45),
   mossium_spade:      tool("Mossium Spade",      ["foraging"],        "spade",   4, 45),
   mossium_spear:      tool("Mossium Spear",      ["hunting"],         "spear",   4, 45),
+  mossium_needle:     tool("Mossium Needle",     ["tailoring"],       "tailoringNeedle", 4, 45),
 
   magmite_pickaxe:    tool("Magmite Pickaxe",    ["mining"],          "pickaxe", 5, 75),
   magmite_axe:        tool("Magmite Axe",        ["logging"],         "axe",     5, 75),
   magmite_spade:      tool("Magmite Spade",      ["foraging"],        "spade",   5, 75),
   magmite_spear:      tool("Magmite Spear",      ["hunting"],         "spear",   5, 75),
+  magmite_needle:     tool("Magmite Needle",     ["tailoring"],       "tailoringNeedle", 5, 75),
 
   jute_shirt:         tool("Jute Shirt",         CLOTHING_CATEGORIES, "torso",   1, 1),
   jute_pants:         tool("Jute Pants",         CLOTHING_CATEGORIES, "legs",    1, 1),
@@ -496,26 +501,31 @@ export const RECIPES = {
   iron_axe:         recipe("Iron Axe",         "tooling", { equipment: "iron_axe" },        1, 1,  1, { iron: 2, pine_planks: 2 }),
   iron_spade:       recipe("Iron Spade",       "tooling", { equipment: "iron_spade" },      1, 1,  1, { iron: 2, pine_planks: 2 }),
   iron_spear:       recipe("Iron Spear",       "tooling", { equipment: "iron_spear" },      1, 1,  1, { iron: 2, pine_planks: 2 }),
+  iron_needle:      recipe("Iron Needle",      "tooling", { equipment: "iron_needle" },     1, 1,  1, { iron: 2, pine_planks: 2 }),
 
   gold_pickaxe:     recipe("Gold Pickaxe",     "tooling", { equipment: "gold_pickaxe" },   1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
   gold_axe:         recipe("Gold Axe",         "tooling", { equipment: "gold_axe" },       1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
   gold_spade:       recipe("Gold Spade",       "tooling", { equipment: "gold_spade" },     1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
   gold_spear:       recipe("Gold Spear",       "tooling", { equipment: "gold_spear" },     1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
+  gold_needle:      recipe("Gold Needle",      "tooling", { equipment: "gold_needle" },    1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
 
   diamond_pickaxe:  recipe("Diamond Pickaxe",  "tooling", { equipment: "diamond_pickaxe" },     1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
   diamond_axe:      recipe("Diamond Axe",      "tooling", { equipment: "diamond_axe" },         1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
   diamond_spade:    recipe("Diamond Spade",    "tooling", { equipment: "diamond_spade" },       1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
   diamond_spear:    recipe("Diamond Spear",    "tooling", { equipment: "diamond_spear" },       1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
+  diamond_needle:   recipe("Diamond Needle",   "tooling", { equipment: "diamond_needle" },      1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
 
   mossium_pickaxe:  recipe("Mossium Pickaxe",  "tooling", { equipment: "mossium_pickaxe" },   1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
   mossium_axe:      recipe("Mossium Axe",      "tooling", { equipment: "mossium_axe" },       1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
   mossium_spade:    recipe("Mossium Spade",    "tooling", { equipment: "mossium_spade" },     1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
   mossium_spear:    recipe("Mossium Spear",    "tooling", { equipment: "mossium_spear" },     1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
+  mossium_needle:   recipe("Mossium Needle",   "tooling", { equipment: "mossium_needle" },    1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
 
   magmite_pickaxe:  recipe("Magmite Pickaxe",  "tooling", { equipment: "magmite_pickaxe" }, 1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
   magmite_axe:      recipe("Magmite Axe",      "tooling", { equipment: "magmite_axe" },     1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
   magmite_spade:    recipe("Magmite Spade",    "tooling", { equipment: "magmite_spade" },   1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
   magmite_spear:    recipe("Magmite Spear",    "tooling", { equipment: "magmite_spear" },   1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
+  magmite_needle:   recipe("Magmite Needle",   "tooling", { equipment: "magmite_needle" },  1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
 } satisfies Record<string, RecipeDef>;
 
 export type RecipeId = keyof typeof RECIPES;

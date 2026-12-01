@@ -11,18 +11,11 @@ export function ClaimedItemsToast({ items, xp, overCapacity = false }: { items: 
 
     return (
         <View className="gap-1.5">
-            <View className="flex-row flex-wrap items-center">
-                <View
-                    className="w-fit rounded-md"
-                >
-                    <Text className="text-xs font-semibold text-textSecondary border border-border rounded-md p-1 ">
-                        {GameDataUtil.formatCompactNumber(xp)}xp
-                    </Text>
-                </View>
+            <View className="flex-row flex-wrap items-center gap-2">
                 {sorted.map((item) => (
                     <View
                         key={`${item.type}:${itemId(item)}:${item.rarity.id}`}
-                        className="flex-row items-center gap-1.5 rounded-md px-2 py-0.5"
+                        className="flex-row items-center gap-1.5 rounded-md"
                     >
                         <ItemIcon item={itemRefOf(item)} rarity={item.rarity} size={24} />
                         <Text className="text-xs font-semibold text-textSecondary">
@@ -30,6 +23,13 @@ export function ClaimedItemsToast({ items, xp, overCapacity = false }: { items: 
                         </Text>
                     </View>
                 ))}
+                <View
+                    className="w-fit rounded-md"
+                >
+                    <Text className="text-xs font-semibold text-textSecondary border border-border rounded-md p-1 ">
+                        {GameDataUtil.formatCompactNumber(xp)} xp
+                    </Text>
+                </View>
             </View>
             {overCapacity && (
                 <Text className="text-xs text-warning">Inventory over capacity: task stopped. Sell items to start another.</Text>

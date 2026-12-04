@@ -257,6 +257,8 @@ export type MarketOrder = {
     unitPrice: number
 }
 
+export type CreateListingResult = { filled: number; listed: number };
+
 export type MarketListing = {
     itemStack: ItemStack
     orderType: "buy" | "sell"
@@ -339,3 +341,5 @@ export type ActiveListing = ActiveListingBase & (
     | { type: "resource"; resource: Resource; equipment: null }
     | { type: "equipment"; equipment: Equipment; resource: null }
 );
+
+export type ListingTypeFilter = ActiveListing["orderType"] | "both";

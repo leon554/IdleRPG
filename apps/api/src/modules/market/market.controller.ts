@@ -5,16 +5,16 @@ import { cancelListingSchema, createListingSchema, fillListingSchema, priceHisto
 import * as marketService from "./market.service.js";
 
 export const getListings: RequestHandler = async (_req, res) => {
-    res.status(200).json(await marketService.getActiveListings());
+    res.status(200).json(await marketService.getActiveListings("both"));
 };
 
 export const createListing = withBody(createListingSchema, async (body, _req, res) => {
-    await marketService.createMarketListing(getAuthUser(res).id, {
+    const result = await marketService.createMarketListing(getAuthUser(res).id, {
         ...body,
         equipmentId: body.equipmentId ?? null,
         resourceId: body.resourceId ?? null,
     });
-    res.status(201).end();
+    res.status(201).json(result);
 });
 
 export const cancelMarketListing = withBody(cancelListingSchema, async (body, _req, res) => {

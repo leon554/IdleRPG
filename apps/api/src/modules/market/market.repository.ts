@@ -1,9 +1,9 @@
-import type { MarketOrder, Trade } from "@idlerpg/shared";
+import type { ListingTypeFilter, MarketOrder, OrderType, Trade } from "@idlerpg/shared";
 import type { Connection } from "../../types/db.js";
 import { db } from "../../db/index.js";
 import { equipment, marketListing, rarity, resources, trades, users } from "../../db/schema.js";
 import { equipmentColumns } from "../../db/columns.js";
-import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, eq, gt, gte, inArray, lte, ne, sql, asc, desc, type SQL } from "drizzle-orm";
 import { firstOrNull } from "../../db/helpers.js";
 import { MARKET } from "../../constants.js";
 
@@ -30,7 +30,7 @@ export async function findListing(listingId: string, conn: Connection = db){
     return firstOrNull(listing)
 }
 
-export async function getAllListings(conn: Connection = db){
+export async function getAllListings(type: ListingTypeFilter, conn: Connection = db){
     return conn
         .select({
             id: marketListing.id,
@@ -53,8 +53,40 @@ export async function getAllListings(conn: Connection = db){
         .leftJoin(equipment, eq(marketListing.equipmentId, equipment.id))
         .where(and(
             gte(marketListing.expiresAt, new Date()),
-            eq(marketListing.status, "active")
+            eq(marketListing.status, "active"),
+            type === "both" ? undefined : eq(marketListing.orderType, type),
         ))   
+}
+
+const BEST_PRICE_FIRST = {
+    sell: [asc(marketListing.unitPrice), asc(marketListing.listedAt), asc(marketListing.id)],
+    buy: [desc(marketListing.unitPrice), asc(marketListing.listedAt), asc(marketListing.id)],
+} satisfies Record<OrderType, SQL[]>;
+
+const ACCEPTABLE_PRICE = {
+    sell: (limit: number) => lte(marketListing.unitPrice, limit),
+    buy: (limit: number) => gte(marketListing.unitPrice, limit),
+} satisfies Record<OrderType, (limit: number) => SQL>;
+
+type MatchableOrder = Pick<MarketOrder, "equipmentId" | "resourceId" | "rarityId" | "unitPrice">;
+
+export async function lockMatchingListings(side: OrderType, order: MatchableOrder, excludeUserId: string, conn: Connection) {
+    return conn
+        .select({ id: marketListing.id, quantity: marketListing.quantity })
+        .from(marketListing)
+        .where(and(
+            eq(marketListing.orderType, side),
+            eq(marketListing.status, "active"),
+            gt(marketListing.expiresAt, sql`now()`),
+            order.equipmentId
+                ? eq(marketListing.equipmentId, order.equipmentId)
+                : eq(marketListing.resourceId, order.resourceId!),
+            eq(marketListing.rarityId, order.rarityId),
+            ne(marketListing.userId, excludeUserId),
+            ACCEPTABLE_PRICE[side](order.unitPrice),
+        ))
+        .orderBy(...BEST_PRICE_FIRST[side])
+        .for("update", { skipLocked: true });
 }
 
 export async function fillListing(listingId: string, quantity: number, conn: Connection = db): Promise<number | null> {

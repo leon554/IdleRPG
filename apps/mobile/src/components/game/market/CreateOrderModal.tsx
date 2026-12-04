@@ -122,8 +122,12 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
             unitPrice: price,
         };
         try {
-            await createListing(order);
-            toast.success(<Gold prefix={`${side === "buy" ? "Buy" : "Sell"} order placed: ${quantity.toLocaleString()} ${rarity.name} ${choice.name} at `} amount={price} suffix=" each" className={TOAST_TEXT} />);
+            const { filled, listed } = await createListing(order);
+            const itemLabel = `${rarity.name} ${choice.name}`;
+            const traded = `${side === "buy" ? "Bought" : "Sold"} ${filled.toLocaleString()} ${itemLabel} instantly`;
+            if (listed === 0) toast.success(traded);
+            else if (filled === 0) toast.success(<Gold prefix={`${side === "buy" ? "Buy" : "Sell"} order placed: ${listed.toLocaleString()} ${itemLabel} at `} amount={price} suffix=" each" className={TOAST_TEXT} />);
+            else toast.success(<Gold prefix={`${traded}, listed ${listed.toLocaleString()} more at `} amount={price} suffix=" each" className={TOAST_TEXT} />);
             onPlaced();
         } catch (error) {
             toast.error(errorMessage(error));

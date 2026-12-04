@@ -1,6 +1,6 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
-import type { ActiveListing, MarketOrder, PriceHistory, PriceRange } from "@idlerpg/shared";
+import type { ActiveListing, CreateListingResult, MarketOrder, PriceHistory, PriceRange } from "@idlerpg/shared";
 import type { ItemRef } from "@/components/game/item/itemImages";
 import { refresh } from "./refresh";
 
@@ -29,11 +29,12 @@ export const loadListings = async () => {
     }
 };
 
-export const createListing = async (order: MarketOrder) => {
+export const createListing = async (order: MarketOrder): Promise<CreateListingResult> => {
     marketStore.setState({ creating: true });
     try {
-        await request("/gamedata/market/listings", { method: "POST", body: JSON.stringify(order) });
+        const result = await request<CreateListingResult>("/gamedata/market/listings", { method: "POST", body: JSON.stringify(order) });
         await refresh("inventory", "market");
+        return result;
     } finally {
         marketStore.setState({ creating: false });
     }

@@ -1,40 +1,58 @@
 import { type Connection } from "../../types/db.js";
 import { db } from "../../db/index.js";
-import type { MarketOrder } from "@idlerpg/shared";
+import type { CreateListingResult, MarketOrder, OrderType } from "@idlerpg/shared";
 import * as marketRepo from "./market.repository.js"
 import * as invetoryService from "../inventory/inventory.service.js"
 import { badRequest, notFound } from "../../shared/errors.js";
 import { MARKET } from "../../constants.js";
-import type{ ActiveListing, PriceHistory, PriceRange } from "@idlerpg/shared";
+import type{ ActiveListing, ListingTypeFilter, PriceHistory, PriceRange } from "@idlerpg/shared";
 import { EQUIPMENT, listingFee as calculateListingFee, PRICE_RANGE_CONFIG, RARITIES, RESOURCES } from "@idlerpg/shared";
 import { Util } from "../../util/generalUtil/util.js";
 
 
-export async function createMarketListing(userId: string, orderInfo: MarketOrder, conn: Connection = db){
+const MATCHING_SIDE = { buy: "sell", sell: "buy" } as const satisfies Record<OrderType, OrderType>;
+
+export async function createMarketListing(userId: string, orderInfo: MarketOrder, conn: Connection = db): Promise<CreateListingResult> {
     if(!orderInfo.equipmentId && !orderInfo.resourceId) throw badRequest("equipment_and_resource_both_null");
     if(orderInfo.equipmentId && orderInfo.resourceId) throw badRequest("equipment_and_resource_both_not_null");
-    
-    await conn.transaction(async (tx) => {
-        const listingFee = calculateListingFee(orderInfo.unitPrice, orderInfo.quantity)
 
-        if(orderInfo.orderType == "sell"){
-            orderInfo.equipmentId ? 
-                await invetoryService.takeEquipment(userId, orderInfo.equipmentId, orderInfo.rarityId, orderInfo.quantity, tx)
-                : await invetoryService.takeResources(userId, [{resourceId: orderInfo.resourceId!, rarityId: orderInfo.rarityId, amount: orderInfo.quantity}], tx)
-            
-            await invetoryService.takeGold(userId, listingFee, tx)
-        }else{
-            const buyPrice = orderInfo.unitPrice * orderInfo.quantity
-            await invetoryService.takeGold(userId, buyPrice + listingFee, tx)
-        }
+    const item: ListingItem = orderInfo.equipmentId
+        ? { kind: "equipment", id: orderInfo.equipmentId }
+        : { kind: "resource", id: orderInfo.resourceId! };
 
-        await marketRepo.createMarketListing(userId, orderInfo, tx)
+    const result = await conn.transaction(async (tx) => {
+        await invetoryService.takeGold(userId, calculateListingFee(orderInfo.unitPrice, orderInfo.quantity), tx)
+
+        const filled = await autoFillListing(userId, orderInfo, tx)
+        const listed = orderInfo.quantity - filled
+        if (listed === 0) return { filled, listed }
+
+        if (orderInfo.orderType === "sell") await takeItems(userId, item, orderInfo.rarityId, listed, tx)
+        else await invetoryService.takeGold(userId, orderInfo.unitPrice * listed, tx)
+
+        await marketRepo.createMarketListing(userId, { ...orderInfo, quantity: listed }, tx)
+        return { filled, listed }
     });
 
+    if (result.filled > 0) priceHistoryCache.invalidatePrefix(priceHistoryKey(item, orderInfo.rarityId));
+    return result;
 }
 
-export async function getActiveListings(): Promise<ActiveListing[]> {
-    const rows = await marketRepo.getAllListings();
+async function autoFillListing(userId: string, order: MarketOrder, tx: Connection): Promise<number> {
+    const matches = await marketRepo.lockMatchingListings(MATCHING_SIDE[order.orderType], order, userId, tx)
+
+    let filled = 0
+    for (const listing of matches) {
+        if (filled === order.quantity) break
+        const units = Math.min(order.quantity - filled, listing.quantity)
+        await fillListing(userId, listing.id, units, tx)
+        filled += units
+    }
+    return filled
+}
+
+export async function getActiveListings(type: ListingTypeFilter): Promise<ActiveListing[]> {
+    const rows = await marketRepo.getAllListings(type);
     return rows.map(({ resource, equipment, ...base }) => {
         if (resource) return { ...base, type: "resource", resource, equipment: null };
         if (equipment) return { ...base, type: "equipment", equipment, resource: null };

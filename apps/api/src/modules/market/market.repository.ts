@@ -1,4 +1,5 @@
-import type { ListingTypeFilter, MarketOrder, OrderType, Trade } from "@idlerpg/shared";
+import type { MarketOrder, OrderType, Trade } from "@idlerpg/shared";
+import type { ListingItem } from "./market.types.js";
 import type { Connection } from "../../types/db.js";
 import { db } from "../../db/index.js";
 import { equipment, marketListing, rarity, resources, trades, users } from "../../db/schema.js";
@@ -30,7 +31,14 @@ export async function findListing(listingId: string, conn: Connection = db){
     return firstOrNull(listing)
 }
 
-export async function getAllListings(type: ListingTypeFilter, conn: Connection = db){
+const isActiveListing = and(eq(marketListing.status, "active"), gt(marketListing.expiresAt, sql`now()`));
+
+const matchesItem = (item: ListingItem) =>
+    item.kind === "equipment" ? eq(marketListing.equipmentId, item.id) : eq(marketListing.resourceId, item.id);
+
+type ActiveListingFilter = { userId?: string; item?: ListingItem; rarityId?: string };
+
+export async function findActiveListings(filter: ActiveListingFilter, conn: Connection = db){
     return conn
         .select({
             id: marketListing.id,
@@ -52,10 +60,32 @@ export async function getAllListings(type: ListingTypeFilter, conn: Connection =
         .leftJoin(resources, eq(marketListing.resourceId, resources.id))
         .leftJoin(equipment, eq(marketListing.equipmentId, equipment.id))
         .where(and(
-            gte(marketListing.expiresAt, new Date()),
-            eq(marketListing.status, "active"),
-            type === "both" ? undefined : eq(marketListing.orderType, type),
-        ))   
+            isActiveListing,
+            filter.userId ? eq(marketListing.userId, filter.userId) : undefined,
+            filter.item ? matchesItem(filter.item) : undefined,
+            filter.rarityId ? eq(marketListing.rarityId, filter.rarityId) : undefined,
+        ))
+        .orderBy(desc(marketListing.listedAt), asc(marketListing.id))
+}
+
+export async function findMarketSummaryRows(conn: Connection = db){
+    return conn
+        .select({
+            orderType: marketListing.orderType,
+            resource: { id: resources.id, name: resources.itemName },
+            equipment: { id: equipment.id, name: equipment.name },
+            rarity: rarity,
+            lowestPrice: sql<number>`min(${marketListing.unitPrice})`.mapWith(Number),
+            highestPrice: sql<number>`max(${marketListing.unitPrice})`.mapWith(Number),
+            quantity: sql<number>`sum(${marketListing.quantity})`.mapWith(Number),
+            listings: sql<number>`count(*)`.mapWith(Number),
+        })
+        .from(marketListing)
+        .innerJoin(rarity, eq(rarity.id, marketListing.rarityId))
+        .leftJoin(resources, eq(marketListing.resourceId, resources.id))
+        .leftJoin(equipment, eq(marketListing.equipmentId, equipment.id))
+        .where(isActiveListing)
+        .groupBy(marketListing.orderType, rarity.id, resources.id, equipment.id)
 }
 
 const BEST_PRICE_FIRST = {
@@ -68,19 +98,16 @@ const ACCEPTABLE_PRICE = {
     buy: (limit: number) => gte(marketListing.unitPrice, limit),
 } satisfies Record<OrderType, (limit: number) => SQL>;
 
-type MatchableOrder = Pick<MarketOrder, "equipmentId" | "resourceId" | "rarityId" | "unitPrice">;
+type MatchableOrder = Pick<MarketOrder, "rarityId" | "unitPrice">;
 
-export async function lockMatchingListings(side: OrderType, order: MatchableOrder, excludeUserId: string, conn: Connection) {
+export async function lockMatchingListings(side: OrderType, item: ListingItem, order: MatchableOrder, excludeUserId: string, conn: Connection) {
     return conn
         .select({ id: marketListing.id, quantity: marketListing.quantity })
         .from(marketListing)
         .where(and(
             eq(marketListing.orderType, side),
-            eq(marketListing.status, "active"),
-            gt(marketListing.expiresAt, sql`now()`),
-            order.equipmentId
-                ? eq(marketListing.equipmentId, order.equipmentId)
-                : eq(marketListing.resourceId, order.resourceId!),
+            isActiveListing,
+            matchesItem(item),
             eq(marketListing.rarityId, order.rarityId),
             ne(marketListing.userId, excludeUserId),
             ACCEPTABLE_PRICE[side](order.unitPrice),
@@ -114,7 +141,7 @@ export async function createTrade(tradeInfo: Trade, conn: Connection = db) {
 }
 
 export async function getPriceHistory(
-    item: { kind: "resource" | "equipment"; id: string },
+    item: ListingItem,
     rarityId: string,
     from: Date | null,
     bucketMs: number,

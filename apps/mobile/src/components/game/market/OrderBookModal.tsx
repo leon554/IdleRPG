@@ -1,5 +1,5 @@
 import { Text, View } from "react-native";
-import type { ActiveListing } from "@idlerpg/shared";
+import type { ActiveListing, Rarity } from "@idlerpg/shared";
 import { Modal } from "@/components/primitives/Modal";
 import { useAuth } from "@/providers/AuthProvider";
 import { GameDataUtil } from "@/util/game-data-util";
@@ -15,11 +15,16 @@ import { fillListing, marketStore } from "@/stores/market";
 import { toast } from "@/components/primitives/Toast";
 import { errorMessage } from "@/lib/api-service-layer/errors";
 import { useStore } from "@/lib/store";
+import { LoadState } from "@/components/primitives/LoadState";
+import type { ItemRef } from "../item/itemImages";
+import { useOrderBook } from "./useOrderBook";
 
 const ORDER_BOOK_TOP_OFFSET = "17.5%";
 
-export function OrderBookModal({ listings, onClose }: { listings: ActiveListing[]; onClose: () => void }) {
+export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef; rarity: Rarity; onClose: () => void }) {
     const listingStatus = useStore(marketStore, m => m.status)
+    const book = useOrderBook(item, rarity.id)
+    const listings = book.listings ?? []
     const auth = useAuth()
 
     const [tab, setTab] = useState<"buy" | "sell" | "stats">("buy")
@@ -54,17 +59,17 @@ export function OrderBookModal({ listings, onClose }: { listings: ActiveListing[
                 onChange={setTab}
             />
             <View className="shrink">
-                {tab == "buy" && 
+                {tab != "stats" && !book.listings &&
+                    <LoadState failed={book.error !== null} errorMessage={book.error ?? ""} onRetry={book.retry} />
+                }
+                {tab == "buy" && book.listings &&
                     <ListingCard listings={buyOrders} selectListing={selectListing}/>
                 }
-                {tab == "sell" && 
+                {tab == "sell" && book.listings &&
                     <ListingCard listings={sellOrders} selectListing={selectListing}/>
                 }
                 {tab == "stats" &&
-                    <PriceHistoryPanel
-                        item={listings[0].resource ? { type: "resource", id: listings[0].resource.id } : { type: "equipment", id: listings[0].equipment.id }}
-                        rarityId={listings[0].rarity.id}
-                    />
+                    <PriceHistoryPanel item={item} rarityId={rarity.id} />
                 }
             </View>
             {selectedListing && (

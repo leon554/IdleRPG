@@ -1,5 +1,5 @@
 import { View, Text, FlatList } from 'react-native'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useStore } from '@/lib/store'
 import { cancelListing, marketStore } from '@/stores/market'
 import { Card } from '@/components/primitives/Card'
@@ -8,17 +8,14 @@ import { ItemIcon } from '../item/ItemIcon'
 import { GameDataUtil } from '@/util/game-data-util'
 import { OrderBookModal } from './OrderBookModal'
 import { Gold } from '@/components/game/Gold'
-import { useAuth } from '@/providers/AuthProvider'
 import { Modal } from '@/components/primitives/Modal'
 import { Button } from '@/components/primitives/Button'
 import { toast } from '@/components/primitives/Toast'
 import { errorMessage } from '@/lib/api-service-layer/errors'
 
 export default function UserListingView() {
-    const auth = useAuth()
-
-    const listings = useStore(marketStore, s => s)
-    const userListings = useMemo(() => listings.listings.filter(l => l.userId == auth.user?.id), [listings]) 
+    const userListings = useStore(marketStore, s => s.myListings)
+    const status = useStore(marketStore, s => s.status)
 
     const [selectedListing, setSelectedListing] = useState<ActiveListing | null>(null)
 
@@ -89,7 +86,7 @@ export default function UserListingView() {
                         title='Cancel Listing'
                         size='sm'
                         fullWidth
-                        loading={listings.status == "loading"}
+                        loading={status == "loading"}
                         onPress={() => deletListing(selectedListing.id)}
                     />
                 </View>

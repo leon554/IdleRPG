@@ -77,18 +77,16 @@ function PickItemStep({ side, onSideChange, onPick }: {side: OrderType; onSideCh
 
 
 function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType; choice: OrderChoice; onBack: () => void; onPlaced: () => void;}) {
-    const listings = useStore(marketStore, (s) => s.listings);
+    const summaries = useStore(marketStore, (s) => s.summaries);
     const creating = useStore(marketStore, (s) => s.creating);
     const playerGold = useStore(inventoryStore, (s) => s.inventory?.gold ?? 0);
 
     const [rarity, setRarity] = useState<Rarity>(choice.rarities[0]);
 
     const suggestedPrice = (r: Rarity) => {
-        const book = listings.filter((l) =>
-            (l.type === "resource" ? l.resource.id : l.equipment.id) === choice.item.id && l.type === choice.item.type && l.rarity.id === r.id);
-        const opposite = book.filter((l) => l.orderType !== side).map((l) => l.unitPrice);
-        if (opposite.length > 0) return side === "buy" ? Math.min(...opposite) : Math.max(...opposite);
-        return unitSellPrice(choice.vendorPrice, r.tier);
+        const summary = summaries.find((s) => s.item.type === choice.item.type && s.item.id === choice.item.id && s.rarity.id === r.id);
+        const opposite = side === "buy" ? summary?.sell : summary?.buy;
+        return opposite?.bestPrice ?? unitSellPrice(choice.vendorPrice, r.tier);
     };
 
     const [quantityText, setQuantityText] = useState("1");

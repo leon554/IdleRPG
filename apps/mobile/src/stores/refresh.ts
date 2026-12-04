@@ -3,7 +3,7 @@ import { taskStore, loadActiveTask } from "./task";
 import { inventoryStore, loadInventory } from "./inventory";
 import { loadProgress, progressStore } from "./progress";
 import { equipmentStore, loadEquipment } from "./equipment";
-import { loadListings, marketStore } from "./market";
+import { loadMarket, marketStore } from "./market";
 import { leaderboardStore } from "./leaderboard";
 import { loadNotifications, notificationStore } from "./notifications";
 
@@ -13,7 +13,7 @@ const loaders = {
     inventory: loadInventory,
     progress: loadProgress,
     equipment: loadEquipment,
-    market: loadListings,
+    market: loadMarket,
     notifications: loadNotifications,
 } as const;
 

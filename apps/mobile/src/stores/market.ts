@@ -1,16 +1,17 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
-import type { ActiveListing, CreateListingResult, MarketOrder, PriceHistory, PriceRange } from "@idlerpg/shared";
+import type { ActiveListing, CreateListingResult, MarketOrder, MarketSummary, PriceHistory, PriceRange } from "@idlerpg/shared";
 import type { ItemRef } from "@/components/game/item/itemImages";
 import { refresh } from "./refresh";
 
 type MarketState = {
-    listings: ActiveListing[];
+    summaries: MarketSummary[];
+    myListings: ActiveListing[];
     status: "idle" | "loading" | "ready" | "error";
     creating: boolean;  
 };
 
-export const marketStore = createStore<MarketState>({ listings: [], status: "idle", creating: false });
+export const marketStore = createStore<MarketState>({ summaries: [], myListings: [], status: "idle", creating: false });
 
 const parseDates = (listing: ActiveListing): ActiveListing => ({
     ...listing,
@@ -18,11 +19,19 @@ const parseDates = (listing: ActiveListing): ActiveListing => ({
     expiresAt: new Date(listing.expiresAt),
 });
 
-export const loadListings = async () => {
+const itemParams = (item: ItemRef, rarityId: string) => ({
+    [item.type === "resource" ? "resourceId" : "equipmentId"]: item.id,
+    rarityId,
+});
+
+export const loadMarket = async () => {
     if (marketStore.getState().status !== "ready") marketStore.setState({ status: "loading" });
     try {
-        const listings = await request<ActiveListing[]>("/gamedata/market/listings");
-        marketStore.setState({ listings: listings.map(parseDates), status: "ready" });
+        const [summaries, myListings] = await Promise.all([
+            request<MarketSummary[]>("/gamedata/market/summary"),
+            request<ActiveListing[]>("/gamedata/market/my-listings"),
+        ]);
+        marketStore.setState({ summaries, myListings: myListings.map(parseDates), status: "ready" });
     } catch (error) {
         marketStore.setState({ status: "error" });
         throw error;
@@ -50,12 +59,14 @@ export const cancelListing = async (listingId: string) => {
     }
 };
 
+export const fetchOrderBook = async (item: ItemRef, rarityId: string) => {
+    const params = new URLSearchParams(itemParams(item, rarityId));
+    const listings = await request<ActiveListing[]>(`/gamedata/market/book?${params}`);
+    return listings.map(parseDates);
+};
+
 export const fetchPriceHistory = (item: ItemRef, rarityId: string, range: PriceRange) => {
-    const params = new URLSearchParams({
-        [item.type === "resource" ? "resourceId" : "equipmentId"]: item.id,
-        rarityId,
-        range,
-    });
+    const params = new URLSearchParams({ ...itemParams(item, rarityId), range });
     return request<PriceHistory>(`/gamedata/market/history?${params}`);
 };
 

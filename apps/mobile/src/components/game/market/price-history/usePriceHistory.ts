@@ -16,7 +16,7 @@ export function usePriceHistory(item: ItemRef, rarityId: string, range: PriceRan
     const [history, setHistory] = useState<PriceHistory | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const listings = useStore(marketStore, (state) => state.listings);
+    const summaries = useStore(marketStore, (state) => state.summaries);
 
     useEffect(() => {
         let isLatestRequest = true;
@@ -38,7 +38,7 @@ export function usePriceHistory(item: ItemRef, rarityId: string, range: PriceRan
         return () => {
             isLatestRequest = false;
         };
-    }, [item.type, item.id, rarityId, range, listings]);
+    }, [item.type, item.id, rarityId, range, summaries]);
 
     const isForSelectedRange = history?.range === range;
     const visibleHistory = isForSelectedRange || loading ? history : null;

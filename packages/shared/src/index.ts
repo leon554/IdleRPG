@@ -342,4 +342,11 @@ export type ActiveListing = ActiveListingBase & (
     | { type: "equipment"; equipment: Equipment; resource: null }
 );
 
-export type ListingTypeFilter = ActiveListing["orderType"] | "both";
+export type MarketSideSummary = { bestPrice: number; quantity: number; listings: number };
+
+export type MarketSummary = {
+    item: { type: "resource" | "equipment"; id: string; name: string };
+    rarity: Rarity;
+    buy: MarketSideSummary | null;
+    sell: MarketSideSummary | null;
+};

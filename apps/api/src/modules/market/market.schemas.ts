@@ -16,10 +16,14 @@ export const cancelListingSchema = {
     listingId: str(),
 } satisfies Schema;
 
-export const priceHistorySchema = {
+export const itemQuerySchema = {
     equipmentId: optional(str({ maxLength: 64 })),
     resourceId: optional(str({ maxLength: 64 })),
     rarityId: str({ maxLength: 64 }),
+} satisfies Schema;
+
+export const priceHistorySchema = {
+    ...itemQuerySchema,
     range: oneOf(...PRICE_RANGES),
 } satisfies Schema;
 

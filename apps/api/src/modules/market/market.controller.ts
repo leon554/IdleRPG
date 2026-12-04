@@ -1,11 +1,19 @@
 import type { RequestHandler } from "express";
 import { getAuthUser } from "../../middleware/requireAuth.js";
 import { withBody, withQuery } from "../../validation/validate.js";
-import { cancelListingSchema, createListingSchema, fillListingSchema, priceHistorySchema } from "./market.schemas.js";
+import { cancelListingSchema, createListingSchema, fillListingSchema, itemQuerySchema, priceHistorySchema } from "./market.schemas.js";
 import * as marketService from "./market.service.js";
 
-export const getListings: RequestHandler = async (_req, res) => {
-    res.status(200).json(await marketService.getActiveListings("both"));
+export const getSummary: RequestHandler = async (_req, res) => {
+    res.status(200).json(await marketService.getMarketSummary());
+};
+
+export const getOrderBook = withQuery(itemQuerySchema, async (query, _req, res) => {
+    res.status(200).json(await marketService.getOrderBook(query));
+});
+
+export const getMyListings: RequestHandler = async (_req, res) => {
+    res.status(200).json(await marketService.getUserListings(getAuthUser(res).id));
 };
 
 export const createListing = withBody(createListingSchema, async (body, _req, res) => {

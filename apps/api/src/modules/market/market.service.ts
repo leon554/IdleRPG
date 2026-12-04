@@ -5,7 +5,8 @@ import * as marketRepo from "./market.repository.js"
 import * as invetoryService from "../inventory/inventory.service.js"
 import { badRequest, notFound } from "../../shared/errors.js";
 import { MARKET } from "../../constants.js";
-import type{ ActiveListing, ListingTypeFilter, PriceHistory, PriceRange } from "@idlerpg/shared";
+import type{ ActiveListing, MarketSideSummary, MarketSummary, PriceHistory, PriceRange } from "@idlerpg/shared";
+import type { ListingItem } from "./market.types.js";
 import { EQUIPMENT, listingFee as calculateListingFee, PRICE_RANGE_CONFIG, RARITIES, RESOURCES } from "@idlerpg/shared";
 import { Util } from "../../util/generalUtil/util.js";
 
@@ -13,17 +14,12 @@ import { Util } from "../../util/generalUtil/util.js";
 const MATCHING_SIDE = { buy: "sell", sell: "buy" } as const satisfies Record<OrderType, OrderType>;
 
 export async function createMarketListing(userId: string, orderInfo: MarketOrder, conn: Connection = db): Promise<CreateListingResult> {
-    if(!orderInfo.equipmentId && !orderInfo.resourceId) throw badRequest("equipment_and_resource_both_null");
-    if(orderInfo.equipmentId && orderInfo.resourceId) throw badRequest("equipment_and_resource_both_not_null");
-
-    const item: ListingItem = orderInfo.equipmentId
-        ? { kind: "equipment", id: orderInfo.equipmentId }
-        : { kind: "resource", id: orderInfo.resourceId! };
+    const item = parseItem(orderInfo);
 
     const result = await conn.transaction(async (tx) => {
         await invetoryService.takeGold(userId, calculateListingFee(orderInfo.unitPrice, orderInfo.quantity), tx)
 
-        const filled = await autoFillListing(userId, orderInfo, tx)
+        const filled = await autoFillListing(userId, item, orderInfo, tx)
         const listed = orderInfo.quantity - filled
         if (listed === 0) return { filled, listed }
 
@@ -38,8 +34,8 @@ export async function createMarketListing(userId: string, orderInfo: MarketOrder
     return result;
 }
 
-async function autoFillListing(userId: string, order: MarketOrder, tx: Connection): Promise<number> {
-    const matches = await marketRepo.lockMatchingListings(MATCHING_SIDE[order.orderType], order, userId, tx)
+async function autoFillListing(userId: string, item: ListingItem, order: MarketOrder, tx: Connection): Promise<number> {
+    const matches = await marketRepo.lockMatchingListings(MATCHING_SIDE[order.orderType], item, order, userId, tx)
 
     let filled = 0
     for (const listing of matches) {
@@ -51,13 +47,59 @@ async function autoFillListing(userId: string, order: MarketOrder, tx: Connectio
     return filled
 }
 
-export async function getActiveListings(type: ListingTypeFilter): Promise<ActiveListing[]> {
-    const rows = await marketRepo.getAllListings(type);
-    return rows.map(({ resource, equipment, ...base }) => {
-        if (resource) return { ...base, type: "resource", resource, equipment: null };
-        if (equipment) return { ...base, type: "equipment", equipment, resource: null };
-        throw new Error(`Market listing ${base.id} has neither a resource nor equipment`);
-    });
+type ItemQuery = { resourceId?: string | null; equipmentId?: string | null; rarityId: string };
+
+function parseItem(query: ItemQuery): ListingItem {
+    if (!query.resourceId && !query.equipmentId) throw badRequest("equipment_and_resource_both_null");
+    if (query.resourceId && query.equipmentId) throw badRequest("equipment_and_resource_both_not_null");
+
+    const item = itemOf(query);
+    const known = item.kind === "resource" ? Object.hasOwn(RESOURCES, item.id) : Object.hasOwn(EQUIPMENT, item.id);
+    if (!known || !Object.hasOwn(RARITIES, query.rarityId)) throw notFound("item_not_found");
+    return item;
+}
+
+const itemOf = (row: { equipmentId?: string | null; resourceId?: string | null }): ListingItem =>
+    row.equipmentId ? { kind: "equipment", id: row.equipmentId } : { kind: "resource", id: row.resourceId! };
+
+type ListingRow = Awaited<ReturnType<typeof marketRepo.findActiveListings>>[number];
+
+function toActiveListing({ resource, equipment, ...base }: ListingRow): ActiveListing {
+    if (resource) return { ...base, type: "resource", resource, equipment: null };
+    if (equipment) return { ...base, type: "equipment", equipment, resource: null };
+    throw new Error(`Market listing ${base.id} has neither a resource nor equipment`);
+}
+
+export async function getOrderBook(query: ItemQuery): Promise<ActiveListing[]> {
+    const item = parseItem(query);
+    const rows = await marketRepo.findActiveListings({ item, rarityId: query.rarityId });
+    return rows.map(toActiveListing);
+}
+
+export async function getUserListings(userId: string): Promise<ActiveListing[]> {
+    const rows = await marketRepo.findActiveListings({ userId });
+    return rows.map(toActiveListing);
+}
+
+export async function getMarketSummary(): Promise<MarketSummary[]> {
+    const rows = await marketRepo.findMarketSummaryRows();
+    const summaries = new Map<string, MarketSummary>();
+
+    for (const row of rows) {
+        const source = row.resource ?? row.equipment;
+        if (!source) continue;
+        const type = row.resource ? "resource" : "equipment";
+        const key = `${type}:${source.id}:${row.rarity.id}`;
+
+        const summary = summaries.get(key) ?? { item: { type, id: source.id, name: source.name }, rarity: row.rarity, buy: null, sell: null };
+        const side: MarketSideSummary = {
+            bestPrice: row.orderType === "sell" ? row.lowestPrice : row.highestPrice,
+            quantity: row.quantity,
+            listings: row.listings,
+        };
+        summaries.set(key, { ...summary, [row.orderType]: side });
+    }
+    return [...summaries.values()];
 }
 
 export async function cancelMarketListing(userId: string, listingId: string, conn: Connection = db) {
@@ -91,7 +133,6 @@ export async function cancelMarketListing(userId: string, listingId: string, con
     });
 }
 
-type ListingItem = { kind: "resource" | "equipment"; id: string };
 async function giveItems(userId: string, item: ListingItem, rarityId: string, amount: number, tx: Connection) {
     if (item.kind === "equipment") await invetoryService.addEquipment(userId, [{ equipmentId: item.id, rarityId, amount }], tx);
     else await invetoryService.addResources(userId, [{ resourceId: item.id, rarityId, amount }], tx);
@@ -113,9 +154,7 @@ export async function fillListing(userId: string, listingId: string, amount: num
         if (listing.userId === userId) throw badRequest("cannot_fill_own_listing");
         if (amount > listing.quantity) throw badRequest("listing_does_not_have_enough_items", { available: listing.quantity });
 
-        const item: ListingItem = listing.equipmentId
-            ? { kind: "equipment", id: listing.equipmentId }
-            : { kind: "resource", id: listing.resourceId! };
+        const item = itemOf(listing);
         const total = amount * listing.unitPrice;
 
         if (listing.orderType === "sell") {
@@ -160,15 +199,7 @@ const priceHistoryKey = (item: ListingItem, rarityId: string) => `${item.kind}:$
 export async function getPriceHistory(
     query: { resourceId?: string; equipmentId?: string; rarityId: string; range: PriceRange },
 ): Promise<PriceHistory> {
-    if (!query.resourceId && !query.equipmentId) throw badRequest("equipment_and_resource_both_null");
-    if (query.resourceId && query.equipmentId) throw badRequest("equipment_and_resource_both_not_null");
-
-    const item: ListingItem = query.resourceId
-        ? { kind: "resource", id: query.resourceId }
-        : { kind: "equipment", id: query.equipmentId! };
-
-    const known = item.kind === "resource" ? Object.hasOwn(RESOURCES, item.id) : Object.hasOwn(EQUIPMENT, item.id);
-    if (!known || !Object.hasOwn(RARITIES, query.rarityId)) throw notFound("item_not_found");
+    const item = parseItem(query);
 
     const { lookbackMs, bucketMs } = PRICE_RANGE_CONFIG[query.range];
 
@@ -194,10 +225,7 @@ export async function settleExpiredListings(batchSize = 100): Promise<number> {
                 if (listing.orderType === "buy") {
                     await invetoryService.addGold(listing.userId, listing.unitPrice * listing.quantity, tx);
                 } else {
-                    const item: ListingItem = listing.equipmentId
-                        ? { kind: "equipment", id: listing.equipmentId }
-                        : { kind: "resource", id: listing.resourceId! };
-                    await giveItems(listing.userId, item, listing.rarityId, listing.quantity, tx);  
+                    await giveItems(listing.userId, itemOf(listing), listing.rarityId, listing.quantity, tx);  
                 }
             }
 

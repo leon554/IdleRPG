@@ -1,0 +1,87 @@
+import { CATEGORIES, type CategoryId } from "../categories.js";
+import type { SlotDef } from "../types.js";
+
+export const EQUIPMENT_TYPES = {
+    pickaxe: { name: "Pickaxe" },
+    axe: { name: "Axe" },
+    sickle: { name: "Sickle" },
+    spear: { name: "Spear" },
+    hammer: { name: "Hammer" },
+    saw: { name: "Saw" },
+    needle: { name: "Needle" },
+    leatherKnife: { name: "Leather Knife" },
+    lantern: { name: "Lantern" },
+    logHook: { name: "Log Hook" },
+    shears: { name: "Shears" },
+    skinningKnife: { name: "Skinning Knife" },
+    tongs: { name: "Tongs" },
+    chisel: { name: "Chisel" },
+    file: { name: "File" },
+    thimble: { name: "Thimble" },
+    awl: { name: "Awl" },
+    head: { name: "Head" },
+    torso: { name: "Torso" },
+    legs: { name: "Legs" },
+    hands: { name: "Hands" },
+    feet: { name: "Feet" },
+    jewelry: { name: "Jewelry" },
+};
+
+export type EquipmentTypeId = keyof typeof EQUIPMENT_TYPES;
+
+export const MAIN_HAND_TYPES = {
+    mining: "pickaxe",
+    logging: "axe",
+    foraging: "sickle",
+    hunting: "spear",
+    smithing: "hammer",
+    woodworking: "saw",
+    tooling: "hammer",
+    tailoring: "needle",
+    leatherworking: "leatherKnife",
+} satisfies Record<CategoryId, EquipmentTypeId>;
+
+export const SECOND_HAND_TYPES = {
+    mining: "lantern",
+    logging: "logHook",
+    foraging: "shears",
+    hunting: "skinningKnife",
+    smithing: "tongs",
+    woodworking: "chisel",
+    tooling: "file",
+    tailoring: "thimble",
+    leatherworking: "awl",
+} satisfies Record<CategoryId, EquipmentTypeId>;
+
+export const SLOT_LAYOUT = [
+    { key: "main_hand", name: "Main Hand", type: "main_hand" },
+    { key: "off_hand", name: "Second Hand", type: "off_hand" },
+    { key: "head", name: "Head", type: "head" },
+    { key: "torso", name: "Torso", type: "torso" },
+    { key: "legs", name: "Legs", type: "legs" },
+    { key: "hands", name: "Hands", type: "hands" },
+    { key: "feet", name: "Feet", type: "feet" },
+    { key: "jewelry_1", name: "Jewelry 1", type: "jewelry" },
+] as const;
+
+export type SlotId = `${CategoryId}_${(typeof SLOT_LAYOUT)[number]["key"]}`;
+
+const slotEquipmentType = (category: CategoryId, slotType: (typeof SLOT_LAYOUT)[number]["type"]): EquipmentTypeId => {
+    if (slotType === "main_hand") return MAIN_HAND_TYPES[category];
+    if (slotType === "off_hand") return SECOND_HAND_TYPES[category];
+    return slotType;
+};
+
+export const SLOTS = Object.fromEntries(
+    (Object.keys(CATEGORIES) as CategoryId[]).flatMap((category) =>
+        SLOT_LAYOUT.map((slot, i): [SlotId, SlotDef] => [`${category}_${slot.key}`, {
+            category,
+            name: slot.name,
+            equipmentType: slotEquipmentType(category, slot.type),
+            sortOrder: i,
+        }]),
+    ),
+) as Record<SlotId, SlotDef>;
+
+export const equipmentFitsCategory = (categoryIds: readonly string[], categoryId: string): boolean =>
+    categoryIds.length === 0 || categoryIds.includes(categoryId);

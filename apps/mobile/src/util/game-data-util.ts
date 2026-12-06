@@ -1,5 +1,4 @@
-import type { CategoryStats, GatheringGroup, ItemStack } from "@idlerpg/shared"
-import { CATEGORIES, unitSellPrice, type CategoryId } from "@idlerpg/shared/src/gameData"
+import { CATEGORIES, unitSellPrice, type CategoryStats, type GatheringGroup, type ItemStack, type CategoryId } from "@idlerpg/shared"
 import { itemRefOf } from "./items"
 
 export namespace GameDataUtil{

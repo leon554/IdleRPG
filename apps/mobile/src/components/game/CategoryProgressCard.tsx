@@ -3,7 +3,7 @@ import { ProgressBar } from '@/components/primitives/ProgressBar';
 import { useStore } from '@/lib/store';
 import { progressStore } from '@/stores/progress';
 import { GameDataUtil } from '@/util/game-data-util';
-import { MAX_LEVEL, xpForLevel } from '@idlerpg/shared/src/gameData';
+import { MAX_LEVEL, xpForLevel } from '@idlerpg/shared';
 
 export function CategoryProgressCard({ categoryId }: { categoryId: string }) {
     const progress = useStore(progressStore, (p) => p.progress[categoryId]) ?? { categoryId, level: 1, xp: 0 };

@@ -1,6 +1,5 @@
 import { View, Text, ScrollView } from 'react-native'
-import { RARITY_LIST } from '@idlerpg/shared/src/gameData'
-import type { RarityOdds as RarityOddsMap } from '@idlerpg/shared/src/rarityOdds'
+import { RARITY_LIST, type RarityOdds as RarityOddsMap } from '@idlerpg/shared'
 import { GameDataUtil } from '@/util/game-data-util'
 
 export function RarityOdds({ odds }: { odds: RarityOddsMap }) {

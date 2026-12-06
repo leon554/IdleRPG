@@ -1,5 +1,4 @@
-import type { Inventory, Rarity } from "@idlerpg/shared";
-import { EQUIPMENT, RARITY_LIST, RESOURCES } from "@idlerpg/shared/src/gameData";
+import { EQUIPMENT, RARITY_LIST, RESOURCES, type Inventory, type Rarity } from "@idlerpg/shared";
 import type { ItemRef } from "@/util/items";
 
 export type OrderChoice = {

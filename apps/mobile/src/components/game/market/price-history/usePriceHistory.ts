@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import type { PriceHistory } from "@idlerpg/shared";
-import type { PriceRange } from "@idlerpg/shared/src/gameData";
+import type { PriceHistory, PriceRange } from "@idlerpg/shared";
 import { fetchPriceHistory, marketStore } from "@/stores/market";
 import { useStore } from "@/lib/store";
 import { errorMessage } from "@/lib/api-service-layer/errors";

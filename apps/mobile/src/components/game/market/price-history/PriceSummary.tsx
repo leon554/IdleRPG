@@ -1,6 +1,5 @@
 import { Text, View } from "react-native";
-import type { PricePoint } from "@idlerpg/shared";
-import type { PriceRange } from "@idlerpg/shared/src/gameData";
+import type { PricePoint, PriceRange } from "@idlerpg/shared";
 import { Gold } from "@/components/game/Gold";
 import { formatPercentChange, formatRangeLabel } from "./format";
 import { getPercentChange, getTrend, type PriceTrend } from "./priceStats";

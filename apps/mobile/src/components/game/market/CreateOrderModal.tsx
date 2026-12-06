@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import type { MarketOrder, OrderType, Rarity } from "@idlerpg/shared";
-import { listingFee, unitSellPrice } from "@idlerpg/shared/src/gameData";
+import { listingFee, unitSellPrice, type MarketOrder, type OrderType, type Rarity } from "@idlerpg/shared";
 import { Modal } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";

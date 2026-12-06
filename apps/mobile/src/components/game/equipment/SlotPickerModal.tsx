@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { ScrollView, Text, View } from "react-native";
-import type { CategoryStats, EquipmentStack, EquippedSlot } from "@idlerpg/shared";
-import { equipmentFitsCategory } from "@idlerpg/shared/src/gameData";
+import { equipmentFitsCategory, type CategoryStats, type EquipmentStack, type EquippedSlot } from "@idlerpg/shared";
 import { Modal, MODAL_TOP_OFFSET } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";

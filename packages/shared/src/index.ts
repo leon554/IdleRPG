@@ -1,8 +1,7 @@
-import type { PriceRange, ResourceDef } from "./gameData.js";
+import type { PriceRange, ResourceDef } from "./gameData/index.js";
 
-export * from "./gameData.js"
+export * from "./gameData/index.js"
 export * from "./errors.js"
-export * from "./rarityOdds.js"
 
 export type HealthResponse = {
     status: 'ok' | 'error';

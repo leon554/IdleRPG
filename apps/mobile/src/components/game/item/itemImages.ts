@@ -1,5 +1,5 @@
 import type { ImageSourcePropType } from "react-native";
-import type { EquipmentId, ResourceId } from "@idlerpg/shared/src/gameData";
+import type { EquipmentId, ResourceId } from "@idlerpg/shared";
 import type { ItemRef } from "@/util/items";
 
 const RESOURCE_IMAGES = {

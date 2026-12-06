@@ -1,8 +1,7 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
 import { isApiError } from "@/lib/api-service-layer/errors";
-import type { ActiveTask, RecipeInput } from "@idlerpg/shared";
-import type { ClaimResult } from "@idlerpg/shared";
+import type { ActiveTask, RecipeInput, ClaimResult } from "@idlerpg/shared";
 import { refresh } from "./refresh";
 
 type TaskState = {

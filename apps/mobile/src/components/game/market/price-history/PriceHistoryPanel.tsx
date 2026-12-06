@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import type { PriceRange } from "@idlerpg/shared/src/gameData";
+import type { PriceRange } from "@idlerpg/shared";
 import { SegmentedControl } from "@/components/primitives/SegmentedControl";
 import type { ItemRef } from "@/util/items";
 import { usePriceHistory } from "./usePriceHistory";

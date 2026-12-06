@@ -1,4 +1,4 @@
-import type { PriceRange } from "@idlerpg/shared/src/gameData";
+import type { PriceRange } from "@idlerpg/shared";
 
 const RANGE_NAMES: Record<PriceRange, string> = {
     "24h": "24 hours",

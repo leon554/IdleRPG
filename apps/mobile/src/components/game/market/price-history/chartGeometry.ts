@@ -1,5 +1,4 @@
-import type { PriceHistory, PricePoint } from "@idlerpg/shared";
-import { PRICE_RANGE_CONFIG } from "@idlerpg/shared/src/gameData";
+import { PRICE_RANGE_CONFIG, type PriceHistory, type PricePoint } from "@idlerpg/shared";
 
 export const CHART_HEIGHT = 140;
 export const PRICE_LABEL_GUTTER = 36;

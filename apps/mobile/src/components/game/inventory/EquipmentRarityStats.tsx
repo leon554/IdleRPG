@@ -1,6 +1,5 @@
 import { ScrollView, Text, View } from "react-native";
-import type { EquipmentStack } from "@idlerpg/shared";
-import { EQUIPMENT, RARITIES, type EquipmentId, type RarityDef, type RarityId } from "@idlerpg/shared/src/gameData";
+import { EQUIPMENT, RARITIES, type EquipmentStack, type EquipmentId, type RarityDef, type RarityId } from "@idlerpg/shared";
 import { StatList } from "@/components/game/equipment/StatList";
 import { GameDataUtil } from "@/util/game-data-util";
 import { ItemIcon } from "../item/ItemIcon";

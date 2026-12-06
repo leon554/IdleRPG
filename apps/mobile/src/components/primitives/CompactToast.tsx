@@ -10,6 +10,7 @@ const DEFAULT_DURATION_MS = 2500;
 const HIDDEN_OFFSET = 8;
 const MAX_SCREEN_FRACTION = 1 / 3;
 const MIN_HANDOFF_DURATION_MS = 800;
+const FADE_OUT_MS = 150;
 
 const hosts: Host[] = [];
 let nextId = 1;
@@ -28,21 +29,25 @@ export function CompactToastHost({ active = true }: { active?: boolean } = {}) {
     const translateY = useRef(new Animated.Value(HIDDEN_OFFSET)).current;
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const showing = useRef<{ item: CompactToastItem; expiresAt: number } | null>(null);
+    const displayedId = useRef<number | null>(null);
 
     const hide = useCallback(() => {
         clearTimeout(timer.current);
         showing.current = null;
+        const hidingId = displayedId.current;
         Animated.parallel([
-            Animated.timing(opacity, { toValue: 0, duration: 150, useNativeDriver: true }),
-            Animated.timing(translateY, { toValue: HIDDEN_OFFSET, duration: 150, useNativeDriver: true }),
-        ]).start(({ finished }) => {
-            if (finished) setItem(null);
-        });
+            Animated.timing(opacity, { toValue: 0, duration: FADE_OUT_MS, useNativeDriver: true }),
+            Animated.timing(translateY, { toValue: HIDDEN_OFFSET, duration: FADE_OUT_MS, useNativeDriver: true }),
+        ]).start();
+        timer.current = setTimeout(() => {
+            setItem((current) => (current?.id === hidingId ? null : current));
+        }, FADE_OUT_MS);
     }, [opacity, translateY]);
 
     const show = useCallback((next: CompactToastItem) => {
         clearTimeout(timer.current);
         showing.current = { item: next, expiresAt: Date.now() + next.duration };
+        displayedId.current = next.id;
         setItem(next);
         opacity.setValue(0);
         translateY.setValue(HIDDEN_OFFSET);
@@ -57,6 +62,7 @@ export function CompactToastHost({ active = true }: { active?: boolean } = {}) {
         const current = showing.current;
         clearTimeout(timer.current);
         showing.current = null;
+        displayedId.current = null;
         opacity.stopAnimation();
         translateY.stopAnimation();
         opacity.setValue(0);

@@ -56,7 +56,7 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef; rarit
     const buyOrders = useMemo(() => listings.filter(l => l.orderType == "sell").sort((a, b) => a.unitPrice - b.unitPrice), [listings])
 
     return (
-        <Modal visible onClose={onClose} topOffset={MODAL_TOP_OFFSET} className="gap-3 max-h-[65%] ">
+        <Modal visible onClose={onClose} topOffset={MODAL_TOP_OFFSET} className="gap-2 max-h-[65%] ">
             <SegmentedControl
                 options={[{ value: "buy", label: "Buy" }, { value: "sell", label: "Sell" }, { value: "stats", label: "Info" }]}
                 value={tab}

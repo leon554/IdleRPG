@@ -45,8 +45,8 @@ function PickItemStep({ side, onSideChange, onPick }: {side: OrderType; onSideCh
     }, [side, inventory, search]);
 
     return (
-        <>
-            <Text className="text-textPrimary text-lg font-semibold">Create order</Text>
+        <View className="gap-2 max-h-full">
+            <Text className="text-textPrimary text-lg font-semibold">Create Order</Text>
             <SegmentedControl<OrderType>
                 options={[{ value: "sell", label: "Sell" }, { value: "buy", label: "Buy" }]}
                 value={side}
@@ -65,13 +65,13 @@ function PickItemStep({ side, onSideChange, onPick }: {side: OrderType; onSideCh
                             <ItemIcon item={c.item} rarity={c.owned !== undefined ? c.rarities[0] : undefined} size={40} />
                             <Text className="text-textSecondary text-xs text-center" numberOfLines={1}>{c.name}</Text>
                             {c.owned !== undefined && (
-                                <Text className="text-textMuted text-xs">×{GameDataUtil.formatCompactNumber(c.owned)}</Text>
+                                <Text className="text-textMuted text-[10px] font-semibold leading-none">×{GameDataUtil.formatCompactNumber(c.owned)}</Text>
                             )}
                         </Card>
                     ))}
                 </ScrollView>
             )}
-        </>
+        </View>
     );
 }
 
@@ -134,7 +134,7 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
 
     return (
         <>
-            <View className="flex-row items-center gap-3">
+            <View className="flex-row items-center gap-2">
                 <ItemIcon item={choice.item} rarity={rarity} size={44} />
                 <View className="flex-1">
                     <Text className="text-textPrimary text-lg font-semibold" numberOfLines={1}>{choice.name}</Text>

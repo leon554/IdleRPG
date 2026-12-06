@@ -53,7 +53,7 @@ export function PriceHistoryPanel({ item, rarityId }: PriceHistoryPanelProps) {
     }
 
     return (
-        <View className="gap-3">
+        <View className="gap-2">
             <SegmentedControl options={RANGE_OPTIONS} value={range} onChange={setRange} />
             {renderContent()}
         </View>

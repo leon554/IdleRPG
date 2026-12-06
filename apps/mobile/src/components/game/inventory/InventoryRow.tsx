@@ -3,8 +3,9 @@ import { GameDataUtil } from "@/util/game-data-util";
 import { ItemStack } from "@idlerpg/shared";
 import { useState } from "react";
 import { View, Text } from "react-native";
-import { InventoryItemModal, stackName } from "./InventoryItemModal";
-import { ItemIcon, itemRefOf } from "../item/ItemIcon";
+import { InventoryItemModal } from "./InventoryItemModal";
+import { ItemIcon } from "../item/ItemIcon";
+import { itemNameOf, itemRefOf } from "@/util/items";
 
 
 function RarityDots({ stacks }: { stacks: ItemStack[] }) {
@@ -33,7 +34,7 @@ export function InventoryRow({ stacks, isLast }: { stacks: ItemStack[]; isLast: 
                     <View className="flex-1 gap-1.5">
                         <View className="flex-row items-center justify-between gap-3">
                             <Text className="text-textPrimary text-md font-medium flex-1" numberOfLines={1}>
-                                {stackName(stacks[0])}
+                                {itemNameOf(stacks[0])}
                             </Text>
                         </View>
                         <RarityDots stacks={stacks} />

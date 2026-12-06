@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import type { PriceRange } from "@idlerpg/shared/src/gameData";
 import { SegmentedControl } from "@/components/primitives/SegmentedControl";
-import type { ItemRef } from "../../item/itemImages";
+import type { ItemRef } from "@/util/items";
 import { usePriceHistory } from "./usePriceHistory";
 import { PriceSummary } from "./PriceSummary";
 import { PriceLineChart } from "./PriceLineChart";

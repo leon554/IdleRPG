@@ -1,15 +1,14 @@
-import { calculateXp, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimResult, type Rarity, type Resource, type TaskActionEntry, type TaskTarget } from "@idlerpg/shared";
+import { calculateXp, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimResult, type Rarity, type Resource, type TaskTarget } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
-import { lockUser } from "../../db/helpers.js";
+import { isUniqueViolation, lockUser } from "../../db/helpers.js";
 import type { Connection } from "../../types/db.js";
-import { isUniqueViolation } from "../../errorHandler.js";
-import { badRequest, conflict, forbidden, notFound } from "../../shared/errors.js";
+import { badRequest, conflict, forbidden, notFound } from "../../http/errors.js";
 import { getStatsPerCategory } from "../stats/stats.service.js";
 import * as inventoryService from "../inventory/inventory.service.js";
 import * as progressService from "../progress/progress.service.js";
 import * as notificationService from "../notification/notification.service.js";
 import * as taskRepo from "./task.repository.js";
-import { HOUR_MS, MARKET, TASK } from "../../constants.js";
+import { TASK } from "../../constants.js";
 import type { CraftTarget, RequiredResource, TaskRequirements } from "./task.types.js";
 
 type RotationAction = Pick<Action, "progressMultiplier" | "qualityMultiplier" | "yieldMultiplier" | "gatheringPointCost">;
@@ -30,7 +29,7 @@ export async function createTask(userId: string, target: TaskTarget, actionIds: 
             const requirements = await findTaskRequirements(target, tx);
             await assertPlayerMeetsRequirements(userId, requirements, tx);
 
-            await assertRotationIsValid(userId, await findRotationTarget(target, tx), rotation, tx);
+            await assertRotationIsValid(userId, await findRotationTarget(target, tx), rotation);
 
             if (target.type === "craft") await assertCanAffordCraft(userId, target, tx);
 
@@ -322,7 +321,7 @@ async function findRotationTarget(target: TaskTarget, conn: Connection): Promise
     return recipe;
 }
 
-async function assertRotationIsValid(userId: string, target: RotationTarget, rotation: Action[], conn: Connection) {
+async function assertRotationIsValid(userId: string, target: RotationTarget, rotation: Action[]) {
     const stats = (await getStatsPerCategory(userId))[target.categoryId];
     const totals = calculateRotation(rotation, stats);
 

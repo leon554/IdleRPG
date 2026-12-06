@@ -1,5 +1,4 @@
 import { Screen } from '@/components/primitives/Screen'
-import PageHeader from '@/components/primitives/PageHeader'
 import GoToCard from '@/components/primitives/GoToCard'
 import PlayerCard from '@/components/game/PlayerCard'
 import { useStore } from '@/lib/store'

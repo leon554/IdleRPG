@@ -1,6 +1,6 @@
 import type { Inventory, Rarity } from "@idlerpg/shared";
 import { EQUIPMENT, RARITY_LIST, RESOURCES } from "@idlerpg/shared/src/gameData";
-import type { ItemRef } from "../item/itemImages";
+import type { ItemRef } from "@/util/items";
 
 export type OrderChoice = {
     key: string;
@@ -12,16 +12,14 @@ export type OrderChoice = {
 };
 
 
-export const ALL_RARITIES: Rarity[] = RARITY_LIST;
-
 
 export const BUY_CHOICES: OrderChoice[] = [
     ...Object.entries(RESOURCES).map(([id, def]): OrderChoice => ({
-        key: `resource:${id}`, item: { type: "resource", id }, name: def.itemName, vendorPrice: def.vendorPrice, rarities: ALL_RARITIES,
+        key: `resource:${id}`, item: { type: "resource", id }, name: def.itemName, vendorPrice: def.vendorPrice, rarities: RARITY_LIST,
     })),
     ...Object.entries(EQUIPMENT).map(([id, def]): OrderChoice => ({
         key: `equipment:${id}`, item: { type: "equipment", id }, name: def.name, vendorPrice: def.vendorPrice,
-        rarities: ALL_RARITIES.filter((r) => r.id in def.stats),
+        rarities: RARITY_LIST.filter((r) => r.id in def.stats),
     })),
 ].sort((a, b) => a.name.localeCompare(b.name));
 

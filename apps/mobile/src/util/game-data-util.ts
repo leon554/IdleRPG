@@ -1,5 +1,6 @@
-import type { CategoryStats, GatheringGroup, ItemStack, ResourceStack } from "@idlerpg/shared"
+import type { CategoryStats, GatheringGroup, ItemStack } from "@idlerpg/shared"
 import { CATEGORIES, unitSellPrice, type CategoryId } from "@idlerpg/shared/src/gameData"
+import { itemRefOf } from "./items"
 
 export namespace GameDataUtil{
     export const CATEGORY_IDS = Object.keys(CATEGORIES) as CategoryId[]
@@ -82,15 +83,8 @@ export namespace GameDataUtil{
         const map = new Map<string, ItemStack[]>()
 
         stacks.forEach(s => {
-            if(s.type == "resource"){
-                let arr = map.get(s.resource.id) ?? []
-                arr.push(s)
-                map.set(s.resource.id, arr)
-            }else{
-                let arr = map.get(s.equipment.id) ?? []
-                arr.push(s)
-                map.set(s.equipment.id, arr)
-            }
+            const id = itemRefOf(s).id
+            map.set(id, [...(map.get(id) ?? []), s])
         })
 
         return Array.from(map.values())

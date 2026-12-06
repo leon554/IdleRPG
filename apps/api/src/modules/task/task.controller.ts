@@ -3,7 +3,6 @@ import { getAuthUser } from "../../middleware/requireAuth.js";
 import { withBody } from "../../validation/validate.js";
 import { craftTaskSchema, gatherTaskSchema } from "./task.schemas.js";
 import * as taskService from "./task.service.js";
-import type { ActiveTask } from "@idlerpg/shared";
 
 export const createGatherTask = withBody(gatherTaskSchema, async (body, _req, res) => {
     const user = getAuthUser(res);

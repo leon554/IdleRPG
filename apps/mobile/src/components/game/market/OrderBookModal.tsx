@@ -1,7 +1,6 @@
 import { Text, View } from "react-native";
 import type { ActiveListing, Rarity } from "@idlerpg/shared";
 import { Modal, MODAL_TOP_OFFSET } from "@/components/primitives/Modal";
-import { useAuth } from "@/providers/AuthProvider";
 import { GameDataUtil } from "@/util/game-data-util";
 import { ItemIcon } from "../item/ItemIcon";
 import { SegmentedControl } from "@/components/primitives/SegmentedControl";
@@ -16,15 +15,15 @@ import { toast } from "@/components/primitives/Toast";
 import { errorMessage } from "@/lib/api-service-layer/errors";
 import { useStore } from "@/lib/store";
 import { LoadState } from "@/components/primitives/LoadState";
-import type { ItemRef } from "../item/itemImages";
+import type { ItemRef } from "@/util/items";
 import { useOrderBook } from "./useOrderBook";
 import { inventoryStore, selectOwnedQuantity } from "@/stores/inventory";
+import { itemNameOf, itemRefOf } from "@/util/items"
 
 export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef; rarity: Rarity; onClose: () => void }) {
     const listingStatus = useStore(marketStore, m => m.status)
     const book = useOrderBook(item, rarity.id)
     const listings = book.listings ?? []
-    const auth = useAuth()
 
     const gold = useStore(inventoryStore, (s) => s.inventory?.gold ?? 0)
     const owned = useStore(inventoryStore, selectOwnedQuantity(item, rarity.id))
@@ -80,11 +79,11 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef; rarit
                 <Modal visible onClose={() => setSelectedListing(null)} className="gap-3">
                     <View className="flex-row gap-3 justify-between items-center">
                         <View className="flex-row gap-3 flex-1">
-                            <ItemIcon item={selectedListing.resource ? { type: "resource", id: selectedListing.resource.id} : { type: "equipment", id: selectedListing.equipment.id}} rarity={selectedListing.rarity} size={36}/>
+                            <ItemIcon item={itemRefOf(selectedListing)} rarity={selectedListing.rarity} size={36}/>
                             <View className="gap-0.5 flex-1">
                                 <View className="flex-row gap-2">
                                     <Text className="text-textPrimary font-medium shrink" numberOfLines={1}>
-                                        {selectedListing.resource ? selectedListing.resource.itemName : selectedListing.equipment.name}
+                                        {itemNameOf(selectedListing)}
                                     </Text>
                                     <Text className="text-textMuted text-xs shrink" numberOfLines={1}>
                                         {selectedListing.userName}

@@ -282,7 +282,6 @@ export const GATHERING_GROUPS = {
   bear_cave:      { name: "Bear Cave",      mainResource: "bear_hide",    levelRequirement: 70, xpRequirement: 0, secondary: { wolf_hide: 0.1, bear_claw: 0.01 } },
 } satisfies Record<string, GatheringGroupDef>;
 
-export type GatheringGroupId = keyof typeof GATHERING_GROUPS;
 
 export type SlotDef = {
   category: CategoryId;
@@ -422,7 +421,6 @@ export const ACTIONS = {
   bountiful_hit:  { name: "Bountiful Hit",  yieldMultiplier: 1, qualityMultiplier: 1,  progressMultiplier: 3, gatheringPointCost: 40, delaySeconds: 0.5 },
 } satisfies Record<string, ActionDef>;
 
-export type ActionId = keyof typeof ACTIONS;
 
 export type RecipeOutput = { resource: ResourceId } | { equipment: EquipmentId };
 
@@ -523,4 +521,3 @@ export const RECIPES = {
   magmite_needle:   recipe("Magmite Needle",   "tooling", { equipment: "magmite_needle" },  1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
 } satisfies Record<string, RecipeDef>;
 
-export type RecipeId = keyof typeof RECIPES;

@@ -105,11 +105,3 @@ export async function updateLastLoggedIn(userId: string, conn: Connection = db) 
         .where(eq(users.id, userId))
 }
 
-export async function getUserLastLoggedIn(userId: string, conn: Connection = db) {
-    const result = await conn
-        .select({lastLoggedIn: users.lastLoggedIn})
-        .from(users)
-        .where(eq(users.id, userId))
-
-    return firstOrNull(result)
-}

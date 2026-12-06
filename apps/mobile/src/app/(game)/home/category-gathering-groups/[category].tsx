@@ -1,4 +1,4 @@
-import { FlatList, Text } from 'react-native';
+import { FlatList } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { GatheringGroup } from '@idlerpg/shared';
 import { Screen } from '@/components/primitives/Screen';

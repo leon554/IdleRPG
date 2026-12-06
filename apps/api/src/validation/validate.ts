@@ -1,5 +1,5 @@
 import type { Request, Response, RequestHandler } from "express";
-import { badRequest } from "../shared/errors.js";
+import { badRequest } from "../http/errors.js";
 
 
 

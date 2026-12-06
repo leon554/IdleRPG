@@ -1,7 +1,5 @@
-import { View, Text, Pressable } from 'react-native'
-import React from 'react'
+import { Text, Pressable } from 'react-native'
 import { Card } from './Card'
-import { Button } from './Button'
 import Entypo from '@expo/vector-icons/Entypo';
 
 interface Props {

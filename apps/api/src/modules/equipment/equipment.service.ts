@@ -2,7 +2,7 @@ import type { EquippedSlot, EquipRequest, UnequipRequest } from "@idlerpg/shared
 import { equipmentFitsCategory } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { lockUser } from "../../db/helpers.js";
-import { badRequest, conflict, forbidden, notFound } from "../../shared/errors.js";
+import { badRequest, conflict, forbidden, notFound } from "../../http/errors.js";
 import type { Connection } from "../../types/db.js";
 import * as inventoryService from "../inventory/inventory.service.js";
 import * as progressService from "../progress/progress.service.js";

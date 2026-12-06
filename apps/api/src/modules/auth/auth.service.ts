@@ -1,7 +1,7 @@
 import type { AuthUser } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
-import { isUniqueViolation } from "../../errorHandler.js";
-import { conflict, notFound, tooManyRequests, unauthorized } from "../../shared/errors.js";
+import { isUniqueViolation } from "../../db/helpers.js";
+import { conflict, notFound, tooManyRequests, unauthorized } from "../../http/errors.js";
 import { Util } from "../../util/generalUtil/util.js";
 import { AUTH, EmailVerificationPurpose } from "../../constants.js";
 import {
@@ -93,10 +93,6 @@ export async function getUser(userId: string) {
 
     await authRepo.updateLastLoggedIn(userId)
     return Util.removeObjectKey(user, "passwordHash");
-}
-
-export async function getUserLastLogged(userId: string){
-    return await authRepo.getUserLastLoggedIn(userId)
 }
 
 export async function sendNewEmailCode(user: AuthUser) {

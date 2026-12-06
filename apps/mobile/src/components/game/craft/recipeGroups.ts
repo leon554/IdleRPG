@@ -1,5 +1,5 @@
 import type { Recipe } from "@idlerpg/shared";
-import type { ItemRef } from "../item/itemImages";
+import type { ItemRef } from "@/util/items";
 
 export type RecipeGroup = {
     key: string;         

@@ -1,7 +1,8 @@
 import type { ImageSourcePropType } from "react-native";
 import type { EquipmentId, ResourceId } from "@idlerpg/shared/src/gameData";
+import type { ItemRef } from "@/util/items";
 
-export const RESOURCE_IMAGES = {
+const RESOURCE_IMAGES = {
     iron: require("../../../../assets/items/resources/iron.png"),
     gold: require("../../../../assets/items/resources/gold.png"),
     diamond: require("../../../../assets/items/resources/diamond.png"),
@@ -30,7 +31,7 @@ export const RESOURCE_IMAGES = {
     redwood_planks: require("../../../../assets/items/resources/redwood_planks.png"),
 } satisfies Partial<Record<ResourceId, ImageSourcePropType>>;
 
-export const EQUIPMENT_IMAGES = {
+const EQUIPMENT_IMAGES = {
     iron_axe: require("../../../../assets/items/equipment/iron_axe.png"),
     gold_axe: require("../../../../assets/items/equipment/gold_axe.png"),
     diamond_axe: require("../../../../assets/items/equipment/diamond_axe.png"),
@@ -53,9 +54,8 @@ export const EQUIPMENT_IMAGES = {
     magmite_needle: require("../../../../assets/items/equipment/magmite_needle.png"),
 } satisfies Partial<Record<EquipmentId, ImageSourcePropType>>;
 
-export const PLACEHOLDER_IMAGE: ImageSourcePropType = require("../../../../assets/items/placeholder.png");
+const PLACEHOLDER_IMAGE: ImageSourcePropType = require("../../../../assets/items/placeholder.png");
 
-export type ItemRef = { type: "resource" | "equipment"; id: string };
 
 export function itemImage({ type, id }: ItemRef): ImageSourcePropType {
     const images: Record<string, ImageSourcePropType> = type === "resource" ? RESOURCE_IMAGES : EQUIPMENT_IMAGES;

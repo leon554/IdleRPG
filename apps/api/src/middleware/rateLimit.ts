@@ -1,9 +1,9 @@
 import type { Request, RequestHandler, Response } from "express"
-import { tooManyRequests } from "../shared/errors.js"
+import { tooManyRequests } from "../http/errors.js"
 
 type Entry = {count: number, resetAt: number}
 
-export type RateLimitOption = {
+type RateLimitOption = {
     windowMS: number,
     maxRequests: number,
     key: (req: Request, res: Response) => string | undefined

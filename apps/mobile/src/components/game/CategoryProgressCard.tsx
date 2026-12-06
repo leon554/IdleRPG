@@ -20,7 +20,7 @@ export function CategoryProgressCard({ categoryId }: { categoryId: string }) {
                 size="sm"
                 showValue
                 label={maxed ? "Max level" : `Lv ${progress.level}`}
-                formatValue={(v, m) => `${GameDataUtil.formatCompactNumber(progress.xp)} / ${GameDataUtil.formatCompactNumber(nextLevelXp)} XP`}
+                formatValue={() => `${GameDataUtil.formatCompactNumber(progress.xp)} / ${GameDataUtil.formatCompactNumber(nextLevelXp)} XP`}
             />
         </Card>
     );

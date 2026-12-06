@@ -4,7 +4,7 @@ import { Screen } from '@/components/primitives/Screen';
 import PageHeader from '@/components/primitives/PageHeader';
 import { useStore } from '@/lib/store';
 import { staticDataStore } from '@/stores/staticData';
-import { capitliseFirst } from '@/auth/util';
+import { GameDataUtil } from '@/util/game-data-util';
 import { useMemo, useState } from 'react';
 import CraftModal from '@/components/game/craft/CraftModal';
 import { CategoryProgressCard } from '@/components/game/CategoryProgressCard';
@@ -13,7 +13,7 @@ import { EquipmentTab } from '@/components/game/equipment/EquipmentTab';
 import RecipeCard from '@/components/game/craft/RecipeCard';
 import { groupRecipesByOutput, type RecipeGroup } from '@/components/game/craft/recipeGroups';
 
-export default function ReipeScreen() {
+export default function RecipeScreen() {
     const { category } = useLocalSearchParams<{ category: string }>();
     const recipes = useStore(staticDataStore, (s) => s.recipes[category])
     const groups = useMemo(() => groupRecipesByOutput(recipes ?? [])
@@ -26,7 +26,7 @@ export default function ReipeScreen() {
 
     return (
         <Screen className="gap-2">
-            <PageHeader name={capitliseFirst(category)} onPrev={() => {router.replace("/(game)/home/crafting")}}/>
+            <PageHeader name={GameDataUtil.capitalize(category)} onPrev={() => {router.replace("/(game)/home/crafting")}}/>
             <CategoryProgressCard categoryId={category} />
             <SegmentedControl
                 options={[{ value: "recipes", label: "Recipes" }, { value: "equipment", label: "Equipment" }]}

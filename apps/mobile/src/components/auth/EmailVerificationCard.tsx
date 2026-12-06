@@ -1,8 +1,7 @@
 import { View, Text } from 'react-native'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { useState } from 'react';
-import { TextBox, TextBoxRef } from '../primitives/TextBox';
-import { useRef } from 'react';
+import { TextBox } from '../primitives/TextBox';
 import { Card } from '../primitives/Card';
 import { Button } from '../primitives/Button';
 import { useAuth } from '@/providers/AuthProvider';

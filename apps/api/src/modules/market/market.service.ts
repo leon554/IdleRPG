@@ -2,8 +2,8 @@ import { type Connection } from "../../types/db.js";
 import { db } from "../../db/index.js";
 import type { CreateListingResult, MarketOrder, OrderType } from "@idlerpg/shared";
 import * as marketRepo from "./market.repository.js"
-import * as invetoryService from "../inventory/inventory.service.js"
-import { badRequest, notFound } from "../../shared/errors.js";
+import * as inventoryService from "../inventory/inventory.service.js"
+import { badRequest, notFound } from "../../http/errors.js";
 import { MARKET } from "../../constants.js";
 import type{ ActiveListing, MarketSideSummary, MarketSummary, PriceHistory, PriceRange } from "@idlerpg/shared";
 import type { ListingItem } from "./market.types.js";
@@ -17,14 +17,14 @@ export async function createMarketListing(userId: string, orderInfo: MarketOrder
     const item = parseItem(orderInfo);
 
     const result = await conn.transaction(async (tx) => {
-        await invetoryService.takeGold(userId, calculateListingFee(orderInfo.unitPrice, orderInfo.quantity), tx)
+        await inventoryService.takeGold(userId, calculateListingFee(orderInfo.unitPrice, orderInfo.quantity), tx)
 
         const filled = await autoFillListing(userId, item, orderInfo, tx)
         const listed = orderInfo.quantity - filled
         if (listed === 0) return { filled, listed }
 
         if (orderInfo.orderType === "sell") await takeItems(userId, item, orderInfo.rarityId, listed, tx)
-        else await invetoryService.takeGold(userId, orderInfo.unitPrice * listed, tx)
+        else await inventoryService.takeGold(userId, orderInfo.unitPrice * listed, tx)
 
         await marketRepo.createMarketListing(userId, { ...orderInfo, quantity: listed }, tx)
         return { filled, listed }
@@ -115,7 +115,7 @@ export async function cancelMarketListing(userId: string, listingId: string, con
 
         if(listing.orderType == "buy"){
             const goldToReturn = listing.unitPrice * listing.quantity
-            await invetoryService.addGold(userId, goldToReturn, tx)
+            await inventoryService.addGold(userId, goldToReturn, tx)
         }else{
             const itemId = listing.resourceId ? listing.resourceId : listing.equipmentId
             if(!itemId) throw notFound("equipment_and_resource_both_null")
@@ -123,9 +123,9 @@ export async function cancelMarketListing(userId: string, listingId: string, con
             const amtToReturn = listing.quantity
 
             if(listing.equipmentId){
-                await invetoryService.addEquipment(userId, [{equipmentId: itemId, rarityId: listing.rarityId, amount: amtToReturn}], tx)
+                await inventoryService.addEquipment(userId, [{equipmentId: itemId, rarityId: listing.rarityId, amount: amtToReturn}], tx)
             }else{
-                await invetoryService.addResources(userId, [{resourceId: itemId, rarityId: listing.rarityId, amount: amtToReturn}], tx)
+                await inventoryService.addResources(userId, [{resourceId: itemId, rarityId: listing.rarityId, amount: amtToReturn}], tx)
             }
         }
 
@@ -134,16 +134,16 @@ export async function cancelMarketListing(userId: string, listingId: string, con
 }
 
 async function giveItems(userId: string, item: ListingItem, rarityId: string, amount: number, tx: Connection) {
-    if (item.kind === "equipment") await invetoryService.addEquipment(userId, [{ equipmentId: item.id, rarityId, amount }], tx);
-    else await invetoryService.addResources(userId, [{ resourceId: item.id, rarityId, amount }], tx);
+    if (item.kind === "equipment") await inventoryService.addEquipment(userId, [{ equipmentId: item.id, rarityId, amount }], tx);
+    else await inventoryService.addResources(userId, [{ resourceId: item.id, rarityId, amount }], tx);
 }
 
 async function takeItems(userId: string, item: ListingItem, rarityId: string, amount: number, tx: Connection) {
-    if (item.kind === "equipment") await invetoryService.takeEquipment(userId, item.id, rarityId, amount, tx);
-    else await invetoryService.takeResources(userId, [{ resourceId: item.id, rarityId, amount }], tx);
+    if (item.kind === "equipment") await inventoryService.takeEquipment(userId, item.id, rarityId, amount, tx);
+    else await inventoryService.takeResources(userId, [{ resourceId: item.id, rarityId, amount }], tx);
 }
 
-export type FillResult = { listingId: string; filled: number; total: number; remainingQuantity: number };
+type FillResult = { listingId: string; filled: number; total: number; remainingQuantity: number };
 
 export async function fillListing(userId: string, listingId: string, amount: number, conn: Connection = db): Promise<FillResult> {
     const { result, historyKey } = await conn.transaction(async (tx) => {
@@ -158,14 +158,14 @@ export async function fillListing(userId: string, listingId: string, amount: num
         const total = amount * listing.unitPrice;
 
         if (listing.orderType === "sell") {
-            await invetoryService.assertRoomFor(userId, item.kind, item.id, tx);
-            await invetoryService.takeGold(userId, total, tx);
-            await invetoryService.addGold(listing.userId, total, tx);
+            await inventoryService.assertRoomFor(userId, item.kind, item.id, tx);
+            await inventoryService.takeGold(userId, total, tx);
+            await inventoryService.addGold(listing.userId, total, tx);
             await giveItems(userId, item, listing.rarityId, amount, tx);
         } else {
             await takeItems(userId, item, listing.rarityId, amount, tx);
             await giveItems(listing.userId, item, listing.rarityId, amount, tx);
-            await invetoryService.addGold(userId, total, tx);
+            await inventoryService.addGold(userId, total, tx);
         }
 
 
@@ -223,7 +223,7 @@ export async function settleExpiredListings(batchSize = 100): Promise<number> {
             for (const listing of expired) {
                 if (listing.quantity <= 0) continue;
                 if (listing.orderType === "buy") {
-                    await invetoryService.addGold(listing.userId, listing.unitPrice * listing.quantity, tx);
+                    await inventoryService.addGold(listing.userId, listing.unitPrice * listing.quantity, tx);
                 } else {
                     await giveItems(listing.userId, itemOf(listing), listing.rarityId, listing.quantity, tx);  
                 }

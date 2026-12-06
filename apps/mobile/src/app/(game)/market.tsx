@@ -1,5 +1,4 @@
 import { Screen } from '@/components/primitives/Screen'
-import PageHeader from '@/components/primitives/PageHeader'
 import { useState } from 'react'
 import { SegmentedControl } from '@/components/primitives/SegmentedControl'
 import MarketListingView from '@/components/game/market/MarketListingView'

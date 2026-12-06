@@ -1,9 +1,7 @@
-import { View, Text } from 'react-native'
 import { toast } from '../primitives/Toast'
 import { useAuth } from '@/providers/AuthProvider'
 import { errorMessage } from '@/lib/api-service-layer/errors'
 import { Button } from '../primitives/Button'
-import { Screen } from '../primitives/Screen'
 import { Card } from '../primitives/Card'
 
 export default function LogoutCard() {

@@ -3,7 +3,7 @@ import type { ActiveListing } from "@idlerpg/shared";
 import { fetchOrderBook, marketStore } from "@/stores/market";
 import { useStore } from "@/lib/store";
 import { errorMessage } from "@/lib/api-service-layer/errors";
-import type { ItemRef } from "../item/itemImages";
+import type { ItemRef } from "@/util/items";
 
 type OrderBookState = {
     listings: ActiveListing[] | null;

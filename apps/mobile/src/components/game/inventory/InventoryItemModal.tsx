@@ -13,11 +13,10 @@ import { inventoryStore, sellStack } from "@/stores/inventory";
 import { GameDataUtil } from "@/util/game-data-util";
 import { colors } from "@/theme";
 import { EquipmentRarityStats } from "./EquipmentRarityStats";
-import { ItemIcon, itemRefOf } from "../item/ItemIcon";
+import { ItemIcon } from "../item/ItemIcon";
+import { itemNameOf, itemRefOf } from "@/util/items";
 import { CoinIcon, Gold } from "@/components/game/Gold";
 import { TOAST_TEXT } from "@/components/primitives/Toast";
-
-export const stackName = (s: ItemStack) => (s.type === "resource" ? s.resource.itemName : s.equipment.name);
 
 const exact = (n: number) => n.toLocaleString();
 
@@ -33,7 +32,7 @@ export function InventoryItemModal({ stacks, onClose }: { stacks: ItemStack[]; o
         <Modal visible onClose={onClose} className="gap-3">
             <View className="flex-row items-center justify-between gap-3">
                 <ItemIcon item={itemRefOf(stacks[0])} size={40} />
-                <Text className="text-textPrimary text-lg font-semibold flex-1" numberOfLines={1}>{stackName(stacks[0])}</Text>
+                <Text className="text-textPrimary text-lg font-semibold flex-1" numberOfLines={1}>{itemNameOf(stacks[0])}</Text>
                 <Text className="text-textSecondary text-sm">{exact(total)} total</Text>
             </View>
 
@@ -84,7 +83,7 @@ function SellPanel({ stacks }: { stacks: ItemStack[] }) {
         if (!selected || !canSell || amount === null) return;
         try {
             const result = await sellStack(selected, amount);
-            toast.success(<Gold prefix={`Sold ${exact(amount)} ${selected.rarity.name} ${stackName(selected)} for `} amount={result.goldEarned} className={TOAST_TEXT} />);
+            toast.success(<Gold prefix={`Sold ${exact(amount)} ${selected.rarity.name} ${itemNameOf(selected)} for `} amount={result.goldEarned} className={TOAST_TEXT} />);
             if (result.remainingQuantity === 0) setSelectedRarityId(null);
             setAmountValue(null);
         } catch (error) {

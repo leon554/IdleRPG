@@ -1,7 +1,7 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
 import type { ActiveListing, CreateListingResult, MarketOrder, MarketSummary, PriceHistory, PriceRange } from "@idlerpg/shared";
-import type { ItemRef } from "@/components/game/item/itemImages";
+import type { ItemRef } from "@/util/items";
 import { refresh } from "./refresh";
 
 type MarketState = {

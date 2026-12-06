@@ -6,6 +6,7 @@ import { GameDataUtil } from '@/util/game-data-util'
 import { useAuth } from '@/providers/AuthProvider'
 import { toast } from '@/components/primitives/Toast'
 import { Gold } from "@/components/game/Gold";
+import { itemNameOf, itemRefOf } from "@/util/items"
 
 interface Props{
     listings: ActiveListing[]
@@ -34,11 +35,11 @@ export default function ListingCard({listings, selectListing}: Props) {
                     onPress={() => chooseListing(item)}
                 >
                     <View className="flex-row gap-3">
-                        <ItemIcon item={item.resource ? { type: "resource", id: item.resource.id} : { type: "equipment", id: item.equipment.id}} rarity={item.rarity} size={36}/>
+                        <ItemIcon item={itemRefOf(item)} rarity={item.rarity} size={36}/>
                         <View className="gap-1">
                             <View className='flex-row gap-2'>
                                 <Text className="text-textPrimary font-medium">
-                                    {item.resource ? item.resource.itemName : item.equipment.name}
+                                    {itemNameOf(item)}
                                 </Text>
                                 <Text className="text-textMuted text-xs font-medium">
                                     {item.userName}

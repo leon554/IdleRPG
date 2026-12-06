@@ -15,7 +15,7 @@ type Coordinate = { x: number; y: number };
 
 export type GridLine = { price: number; y: number };
 
-export type ChartGeometry = {
+type ChartGeometry = {
     averageLinePath: string;
     priceRangeBandPath: string;
     latestPoint: Coordinate;

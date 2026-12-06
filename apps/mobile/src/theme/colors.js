@@ -19,13 +19,4 @@ const colors = {
   info: "#6FB3C4",
 };
 
-const rarityColors = {
-  common: "#BDB2A0",
-  uncommon: "#8CC152",
-  rare: "#5DA9DB",
-  epic: "#B886E3",
-  legendary: "#F2C94C",
-  mythical: "#F2647A",
-};
-
-module.exports = { colors, rarityColors };
+module.exports = { colors };

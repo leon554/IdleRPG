@@ -1,7 +1,7 @@
 import { View } from 'react-native'
 import { ProgressBar } from '@/components/primitives/ProgressBar'
 
-export type RotationStat = {
+type RotationStat = {
     label: string
     value: number
     max: number

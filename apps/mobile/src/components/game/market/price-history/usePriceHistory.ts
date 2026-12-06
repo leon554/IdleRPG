@@ -4,7 +4,7 @@ import type { PriceRange } from "@idlerpg/shared/src/gameData";
 import { fetchPriceHistory, marketStore } from "@/stores/market";
 import { useStore } from "@/lib/store";
 import { errorMessage } from "@/lib/api-service-layer/errors";
-import type { ItemRef } from "../../item/itemImages";
+import type { ItemRef } from "@/util/items";
 
 type PriceHistoryState = {
     history: PriceHistory | null;

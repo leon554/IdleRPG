@@ -27,7 +27,7 @@ export const createStore = <T,>(initial: T) => {
     };
 };
 
-export type Store<T> = ReturnType<typeof createStore<T>>;
+type Store<T> = ReturnType<typeof createStore<T>>;
 
 export const useStore = <T, S>(store: Store<T>, selector: (state: T) => S): S =>
     useSyncExternalStore(store.subscribe, () => selector(store.getState()));

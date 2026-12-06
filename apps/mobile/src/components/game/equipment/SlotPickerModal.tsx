@@ -8,7 +8,7 @@ import { Button } from "@/components/primitives/Button";
 import { toast } from "@/components/primitives/Toast";
 import { useStore } from "@/lib/store";
 import { errorMessage } from "@/lib/api-service-layer/errors";
-import { capitliseFirst } from "@/auth/util";
+import { GameDataUtil } from "@/util/game-data-util";
 import { equipItem, equipmentStore, unequipItem } from "@/stores/equipment";
 import { inventoryStore } from "@/stores/inventory";
 import { progressStore } from "@/stores/progress";
@@ -35,7 +35,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
             blockedReason: !stack.stats
                 ? "Can't be equipped at this rarity"
                 : level < stack.equipment.levelRequirement
-                    ? `Requires ${capitliseFirst(slot.categoryId)} ${stack.equipment.levelRequirement}`
+                    ? `Requires ${GameDataUtil.capitalize(slot.categoryId)} ${stack.equipment.levelRequirement}`
                     : null,
         }))
         .sort((a, b) => Number(a.blockedReason !== null) - Number(b.blockedReason !== null) || statScore(b.stack.stats) - statScore(a.stack.stats)),

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Modal } from '../../primitives/Modal'
 import type { Action, Recipe, ResourceStack } from '@idlerpg/shared'
 import { Button } from '../../primitives/Button'
-import ResourceSelectionCard from './ResourceSlectionCard'
+import ResourceSelectionCard from './ResourceSelectionCard'
 import RotationSelectionCard from './RotationSelectionCard'
 import { recipeOutputName, type RecipeGroup } from './recipeGroups'
 

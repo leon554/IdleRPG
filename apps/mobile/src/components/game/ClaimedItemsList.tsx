@@ -1,19 +1,20 @@
 import { Text, View } from "react-native";
 import type { ClaimedItem } from "@idlerpg/shared";
 import { GameDataUtil } from "@/util/game-data-util";
-import { ItemIcon, itemRefOf } from "./item/ItemIcon";
+import { ItemIcon } from "./item/ItemIcon";
+import { itemRefOf } from "@/util/items";
 
 const itemName = (i: ClaimedItem) => (i.type === "equipment" ? i.equipment.name : i.resource.itemName);
 const itemId = (i: ClaimedItem) => (i.type === "equipment" ? i.equipment.id : i.resource.id);
 
-type ClaimedItemsToastProps = {
+type ClaimedItemsListProps = {
     items: ClaimedItem[];
     xp: number;
     overCapacity?: boolean;
     centered?: boolean;
 };
 
-export function ClaimedItemsToast({ items, xp, overCapacity = false, centered = false }: ClaimedItemsToastProps) {
+export function ClaimedItemsList({ items, xp, overCapacity = false, centered = false }: ClaimedItemsListProps) {
     const sorted = [...items].sort((a, b) => b.rarity.tier - a.rarity.tier || itemName(a).localeCompare(itemName(b)));
 
     return (

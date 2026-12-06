@@ -5,7 +5,7 @@ import { Card } from "../primitives/Card";
 import { TextBox, TextBoxRef } from "../primitives/TextBox";
 import { useAuth } from "@/providers/AuthProvider";
 import { toast } from "../primitives/Toast";
-import { errorMessage, isApiError } from "@/lib/api-service-layer/errors";
+import { errorMessage } from "@/lib/api-service-layer/errors";
 import { Link } from "expo-router";
 
 export function SignupCard() {
@@ -13,7 +13,6 @@ export function SignupCard() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
-    const [loading, setLoading] = useState(false)
 
     const emailRef = useRef<TextBoxRef>(null);
     const passwordRef = useRef<TextBoxRef>(null);
@@ -92,7 +91,6 @@ export function SignupCard() {
                 title="Sign up"
                 fullWidth
                 onPress={handleSignup}
-                loading={loading}
             />
 
             <Text className="text-center text-textMuted">

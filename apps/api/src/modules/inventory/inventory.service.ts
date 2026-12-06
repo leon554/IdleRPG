@@ -1,5 +1,5 @@
 import { db } from "../../db/index.js";
-import { badRequest, conflict, notFound } from "../../shared/errors.js";
+import { badRequest, conflict, notFound } from "../../http/errors.js";
 import type { Connection } from "../../types/db.js";
 import * as inventoryRepo from "./inventory.repository.js";
 import { unitSellPrice, type Inventory, type VendorSellRequest, type VendorSellResult } from "@idlerpg/shared";
@@ -7,7 +7,7 @@ import type { OwnedResource } from "./inventory.types.js";
 import { INVENTORY } from "../../constants.js";
 
 
-export async function getUserInventoryId(userId: string, conn: Connection = db): Promise<string> {
+async function getUserInventoryId(userId: string, conn: Connection = db): Promise<string> {
     const inventoryId = await inventoryRepo.findUserInventoryId(userId, conn);
     if (!inventoryId) throw notFound("inventory_not_found");
     return inventoryId

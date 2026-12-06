@@ -1,6 +1,5 @@
 import type { TaskTarget } from "@idlerpg/shared";
 
-export type GatherTarget = Extract<TaskTarget, { type: "gather" }>;
 export type CraftTarget = Extract<TaskTarget, { type: "craft" }>;
 
 export type TaskRequirements = {

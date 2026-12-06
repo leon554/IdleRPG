@@ -1,4 +1,4 @@
-import type { EquipmentDef, PriceRange, ResourceDef } from "./gameData.js";
+import type { PriceRange, ResourceDef } from "./gameData.js";
 
 export * from "./gameData.js"
 export * from "./errors.js"
@@ -9,18 +9,6 @@ export type HealthResponse = {
     db: 'up' | 'down';
     timestamp: string;
 };
-
-export type SignUpBody = {
-    email: string,
-    userName: string,
-    password: string
-}
-
-export type NumberValidationParams = {
-    upperBound?: number
-    lowerBound?: number,
-    wholeNumber?: boolean
-}
 
 export type StringValidationParams = {
   minLength?: number;
@@ -260,17 +248,6 @@ export type MarketOrder = {
 
 export type CreateListingResult = { filled: number; listed: number };
 
-export type MarketListing = {
-    itemStack: ItemStack
-    orderType: "buy" | "sell"
-    unitPrice: number
-    username: string,
-    remainingQuantity: number
-    status: "active" | "filled" | "cancelled" | "expired"
-    listedAt: Date
-    expiresAt: Date
-}
-
 export type PricePoint = {
     bucket: string;
     avg: number;
@@ -322,8 +299,6 @@ export type EquipRequest = { slotId: string; equipmentId: string; rarityId: stri
 export type UnequipRequest = { slotId: string };
 
 export type OrderType = "buy" | "sell";
-export type ListingStatus = "active" | "filled" | "cancelled" | "expired";
-
 type ActiveListingBase = {
     id: string;
     userId: string;

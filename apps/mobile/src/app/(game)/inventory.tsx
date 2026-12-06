@@ -7,7 +7,7 @@ import { LoadState } from '@/components/primitives/LoadState'
 import { useStore } from '@/lib/store'
 import { inventoryStore, loadInventory, selectInventoryFull } from '@/stores/inventory'
 import { colors } from '@/theme'
-import { InventoryRow } from '@/components/game/inventory/InvetoryRow'
+import { InventoryRow } from '@/components/game/inventory/InventoryRow'
 import { GameDataUtil } from '@/util/game-data-util'
 import { Gold } from "@/components/game/Gold";
 import { useRefresh } from '@/hooks/useRefresh'

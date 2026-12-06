@@ -1,5 +1,3 @@
-import { View, Text } from 'react-native'
-import React from 'react'
 import { Screen } from '@/components/primitives/Screen'
 import LogoutCard from '@/components/game/LogoutCard'
 import PageHeader from '@/components/primitives/PageHeader'

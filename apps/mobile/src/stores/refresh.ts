@@ -19,7 +19,7 @@ const loaders = {
 
 const stores = [statsStore, taskStore, inventoryStore, progressStore, equipmentStore, marketStore, leaderboardStore, notificationStore];
 
-export type Slice = keyof typeof loaders;
+type Slice = keyof typeof loaders;
 
 export const refresh = (...slices: Slice[]) =>
     Promise.all(slices.map((slice) => loaders[slice]()));

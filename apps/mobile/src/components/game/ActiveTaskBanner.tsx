@@ -6,7 +6,7 @@ import { claimTask, stopTask } from "@/stores/task";
 import { toast } from "../primitives/Toast";
 import { compactToast } from "../primitives/CompactToast";
 import { refresh } from "@/stores/refresh";
-import { errorMessage, isApiError } from "@/lib/api-service-layer/errors";
+import { errorMessage } from "@/lib/api-service-layer/errors";
 import { View, Text } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Button } from "../primitives/Button";
@@ -15,7 +15,7 @@ import { colors } from "@/theme";
 import { GameDataUtil } from "@/util/game-data-util";
 import { staticDataStore } from "@/stores/staticData";
 import { ProgressBar } from "../primitives/ProgressBar";
-import { ClaimedItemsToast } from "./ClaimedItemsToast";
+import { ClaimedItemsList } from "./ClaimedItemsList";
 
 export function ActiveTaskBanner() {
     const taskData = useStore(taskStore, (s) => s);
@@ -42,7 +42,7 @@ export function ActiveTaskBanner() {
             const result = await claimTask();
             if (result.cyclesClaimed === 0) return compactToast.show("Nothing to claim yet");
             if (result.items.length === 0) return compactToast.show("No items this claim");
-            compactToast.show(<ClaimedItemsToast items={result.items} xp={result.xp} overCapacity={result.overCapacity} centered />)
+            compactToast.show(<ClaimedItemsList items={result.items} xp={result.xp} overCapacity={result.overCapacity} centered />)
         } catch (error) {
             refresh("task", "notifications")
             toast.error(errorMessage(error));
@@ -53,7 +53,7 @@ export function ActiveTaskBanner() {
         try {
             const result = await stopTask();
             if (!result || result.items.length === 0) return compactToast.show("Task stopped")
-            compactToast.show(<ClaimedItemsToast items={result.items} xp={result.xp} centered />)
+            compactToast.show(<ClaimedItemsList items={result.items} xp={result.xp} centered />)
         } catch (error) {
             toast.error(errorMessage(error));
         }

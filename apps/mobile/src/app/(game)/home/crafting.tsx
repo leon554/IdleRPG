@@ -7,7 +7,7 @@ import Entypo from '@expo/vector-icons/Entypo';
 import { router } from 'expo-router'
 import { useStore } from '@/lib/store'
 import { staticDataStore } from '@/stores/staticData'
-import { capitliseFirst } from '@/auth/util'
+import { GameDataUtil } from '@/util/game-data-util'
 import { levelOf, progressStore } from '@/stores/progress'
 
 export default function Crafting() {
@@ -28,7 +28,7 @@ export default function Crafting() {
                         >   
                             <View className='flex-row items-center gap-2'>
                                 <Text className='text-textPrimary'>
-                                    {capitliseFirst(item[0])}
+                                    {GameDataUtil.capitalize(item[0])}
                                 </Text>
                                 <Text className='text-textMuted text-xs'>
                                     Lv {levelOf(progress, item[1][0].categoryId)}

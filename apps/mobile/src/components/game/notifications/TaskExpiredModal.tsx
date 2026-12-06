@@ -2,7 +2,7 @@ import { Text } from "react-native";
 import type { ClaimResult } from "@idlerpg/shared";
 import { Modal } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
-import { ClaimedItemsToast } from "../ClaimedItemsToast";
+import { ClaimedItemsList } from "../ClaimedItemsList";
 
 export function TaskExpiredModal({ payout, onClose }: { payout: ClaimResult; onClose: () => void }) {
     const earnedSomething = payout.items.length > 0 || payout.xp > 0;
@@ -14,7 +14,7 @@ export function TaskExpiredModal({ payout, onClose }: { payout: ClaimResult; onC
                 Tasks stop when you've been away for too long. Yours was stopped and everything it earned was collected.
             </Text>
             {earnedSomething ? (
-                <ClaimedItemsToast items={payout.items} xp={payout.xp} overCapacity={payout.overCapacity} />
+                <ClaimedItemsList items={payout.items} xp={payout.xp} overCapacity={payout.overCapacity} />
             ) : (
                 <Text className="text-textMuted text-sm">It didn't earn anything before it stopped.</Text>
             )}

@@ -1,10 +1,7 @@
 import { Image, View } from "react-native";
-import type { ClaimedItem, ItemStack } from "@idlerpg/shared";
-import { itemImage, type ItemRef } from "./itemImages";
+import { itemImage } from "./itemImages";
+import type { ItemRef } from "@/util/items";
 import { pixelatedOnWeb, snapToPixelGrid } from "./pixelArt";
-
-export const itemRefOf = (item: ItemStack | ClaimedItem): ItemRef =>
-    item.type === "resource" ? { type: "resource", id: item.resource.id } : { type: "equipment", id: item.equipment.id };
 
 const FRAME_BORDER = 1;
 const FRAME_PADDING = 4;

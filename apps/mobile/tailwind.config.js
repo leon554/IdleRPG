@@ -1,4 +1,4 @@
-const { colors, rarityColors } = require('./src/theme/colors');
+const { colors } = require('./src/theme/colors');
 
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
@@ -6,7 +6,7 @@ module.exports = {
   darkMode: 'class',
   theme: {
     extend: {
-      colors: { ...colors, rarity: rarityColors },
+      colors,
       fontFamily: {
         mono: ["JetBrainsMono_400Regular", "monospace"],
         "mono-medium": ["JetBrainsMono_500Medium", "monospace"],

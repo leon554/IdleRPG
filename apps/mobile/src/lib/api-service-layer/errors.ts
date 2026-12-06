@@ -53,6 +53,3 @@ export function errorMessage(e: unknown): string {
 
 export const isApiError = (e: unknown, code?: ErrorCode): e is ApiError =>
     e instanceof ApiError && (code === undefined || e.code === code);
-
-export const isRetryable = (e: unknown) =>
-    e instanceof ApiError && (e.code === "network_error" || e.code === "timeout" || e.status >= 502);

@@ -1,16 +1,5 @@
-import type { NumberValidationParams, StringValidationParams} from "@idlerpg/shared";
+import type { StringValidationParams } from "@idlerpg/shared";
 import { type Schema, type Validator, validate, type Infer } from "./validate.js";
-
-export function validateNumber(num: unknown, params?: NumberValidationParams): num is number{
-    if(typeof num !== "number" || !Number.isFinite(num)) return false
-    if(!params) return true
-
-    if(params.lowerBound != undefined && params.lowerBound > num) return false
-    if(params.upperBound != undefined && params.upperBound < num) return false
-    if(params.wholeNumber && !Number.isInteger(num)) return false
-
-    return true
-}
 
 export const STRING_PATTERNS = {
     EMAIL_REGEX: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
@@ -18,7 +7,7 @@ export const STRING_PATTERNS = {
     UUID_REGEX: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
 }
 
-export function validateString(str: unknown, params?: StringValidationParams): str is string {
+function validateString(str: unknown, params?: StringValidationParams): str is string {
   if (typeof str !== "string") return false;
   if (!params) return true;
 
@@ -29,9 +18,6 @@ export function validateString(str: unknown, params?: StringValidationParams): s
   return true;
 }
 
-export const num = (params?: NumberValidationParams): Validator<number> =>
-    (value) => (validateNumber(value, params) ? value : undefined);
-
 export const str = (params: StringValidationParams = {}): Validator<string> => (value) => {
     if (typeof value !== "string") return undefined;
 
@@ -40,9 +26,6 @@ export const str = (params: StringValidationParams = {}): Validator<string> => (
 
     return validateString(s, params) ? s : undefined;
 };
-
-export const bool = (): Validator<boolean> =>
-    (v) => (typeof v === "boolean" ? v : undefined);
 
 export const oneOf = <T extends string>(...allowed: T[]): Validator<T> =>
     (v) => (typeof v === "string" && (allowed as string[]).includes(v) ? (v as T) : undefined);
@@ -61,18 +44,6 @@ export const optional = <T>(validator: Validator<T>): Validator<T> & { optional:
 export const obj = <S extends Schema>(schema: S): Validator<Infer<S>> =>
     (v) => validate(schema, v) ?? undefined;
 
-
-export const arr = <T>(item: Validator<T>, maxLength = 100): Validator<T[]> => (v) => {
-    if (!Array.isArray(v) || v.length > maxLength) return undefined;
-
-    const out: T[] = [];
-    for (const x of v) {
-        const r = item(x);
-        if (r === undefined) return undefined;
-        out.push(r);
-    }
-    return out;
-};
 
 export const int = (min: number, max: number): Validator<number> => (v) =>
     typeof v === "number" && Number.isInteger(v) && v >= min && v <= max ? v : undefined;

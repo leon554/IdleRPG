@@ -19,6 +19,8 @@ const containerStyles: Record<Variant, string> = {
 
 const TOP_ANCHORED_CONTAINER = "flex-1 items-center justify-start px-6";
 
+export const MODAL_TOP_OFFSET = "17.5%";
+
 const contentStyles: Record<Variant, string> = {
     center: "w-full max-w-md rounded-md",
     sheet: "w-full rounded-t-md pb-8",

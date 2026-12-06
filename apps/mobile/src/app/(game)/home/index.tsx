@@ -10,7 +10,7 @@ export default function Home() {
     const progress = useStore(progressStore, (p) => p.progress)
 
     return (
-        <Screen className='gap-3'>
+        <Screen className='gap-2'>
             <PlayerCard/>
             <GoToCard name='Gathering' route='/home/gathering' label={`Lv ${totalLevel(progress, GameDataUtil.GATHERING_CATEGORY_IDS)}`}/>
             <GoToCard name='Crafting' route='/home/crafting' label={`Lv ${totalLevel(progress, GameDataUtil.CRAFTING_CATEGORY_IDS)}`}/>

@@ -37,7 +37,7 @@ export namespace GameDataUtil{
         ) as T;
     }
 
-    export const formatDuration = (ms: number): string => {
+    export const formatDuration = (ms: number, noSeconds?: boolean): string => {
         const totalSeconds = Math.max(0, Math.floor(ms / 1000));
 
         const hours = Math.floor(totalSeconds / 3600);
@@ -46,7 +46,7 @@ export namespace GameDataUtil{
 
         const pad = (n: number) => String(n).padStart(2, "0");
 
-        return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        return noSeconds ? `${pad(hours)}h:${pad(minutes)}m` : `${pad(hours)}h:${pad(minutes)}m:${pad(seconds)}s`;
     };
 
     export const formatDurationToHours = (ms: number): string => {

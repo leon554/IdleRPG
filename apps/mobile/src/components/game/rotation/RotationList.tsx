@@ -15,7 +15,7 @@ export function RotationList({ actions }: { actions: Action[] }) {
                     {actions.map((action, index) => (
                         <Text
                             key={`${index}-${action.id}`}
-                            className="grow text-center text-textMuted text-xs bg-surfaceRaised px-2 rounded-md"
+                            className="grow text-center py-0.5 text-textMuted text-xs bg-surfaceRaised px-2 rounded-md"
                         >
                             {index + 1}. {action.name}
                         </Text>

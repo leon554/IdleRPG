@@ -1,12 +1,12 @@
 import { Text, View } from "react-native";
 import type { ActiveListing, Rarity } from "@idlerpg/shared";
-import { Modal } from "@/components/primitives/Modal";
+import { Modal, MODAL_TOP_OFFSET } from "@/components/primitives/Modal";
 import { useAuth } from "@/providers/AuthProvider";
 import { GameDataUtil } from "@/util/game-data-util";
 import { ItemIcon } from "../item/ItemIcon";
 import { SegmentedControl } from "@/components/primitives/SegmentedControl";
 import { useMemo, useState } from "react";
-import { TextBox } from "@/components/primitives/TextBox";
+import { AmountInput } from "@/components/primitives/AmountInput";
 import { Button } from "@/components/primitives/Button";
 import ListingCard from "./ListingCard";
 import { PriceHistoryPanel } from "./price-history/PriceHistoryPanel";
@@ -18,14 +18,18 @@ import { useStore } from "@/lib/store";
 import { LoadState } from "@/components/primitives/LoadState";
 import type { ItemRef } from "../item/itemImages";
 import { useOrderBook } from "./useOrderBook";
-
-const ORDER_BOOK_TOP_OFFSET = "17.5%";
+import { inventoryStore, selectOwnedQuantity } from "@/stores/inventory";
 
 export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef; rarity: Rarity; onClose: () => void }) {
     const listingStatus = useStore(marketStore, m => m.status)
     const book = useOrderBook(item, rarity.id)
     const listings = book.listings ?? []
     const auth = useAuth()
+
+    const gold = useStore(inventoryStore, (s) => s.inventory?.gold ?? 0)
+    const owned = useStore(inventoryStore, selectOwnedQuantity(item, rarity.id))
+    const maxTradable = (listing: ActiveListing) =>
+        Math.min(listing.quantity, listing.orderType === "sell" ? Math.floor(gold / listing.unitPrice) : owned)
 
     const [tab, setTab] = useState<"buy" | "sell" | "stats">("buy")
     const [selectedListing, setSelectedListing] = useState<ActiveListing | null>(null)
@@ -52,7 +56,7 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef; rarit
     const buyOrders = useMemo(() => listings.filter(l => l.orderType == "sell").sort((a, b) => a.unitPrice - b.unitPrice), [listings])
 
     return (
-        <Modal visible onClose={onClose} topOffset={ORDER_BOOK_TOP_OFFSET} className="gap-3 max-h-[65%] ">
+        <Modal visible onClose={onClose} topOffset={MODAL_TOP_OFFSET} className="gap-3 max-h-[65%] ">
             <SegmentedControl
                 options={[{ value: "buy", label: "Buy" }, { value: "sell", label: "Sell" }, { value: "stats", label: "Info" }]}
                 value={tab}
@@ -75,14 +79,14 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef; rarit
             {selectedListing && (
                 <Modal visible onClose={() => setSelectedListing(null)} className="gap-3">
                     <View className="flex-row gap-3 justify-between items-center">
-                        <View className="flex-row gap-3">
+                        <View className="flex-row gap-3 flex-1">
                             <ItemIcon item={selectedListing.resource ? { type: "resource", id: selectedListing.resource.id} : { type: "equipment", id: selectedListing.equipment.id}} rarity={selectedListing.rarity} size={36}/>
-                            <View className="gap-0.5">
+                            <View className="gap-0.5 flex-1">
                                 <View className="flex-row gap-2">
-                                    <Text className="text-textPrimary font-medium">
+                                    <Text className="text-textPrimary font-medium shrink" numberOfLines={1}>
                                         {selectedListing.resource ? selectedListing.resource.itemName : selectedListing.equipment.name}
                                     </Text>
-                                    <Text className="text-textMuted text-xs">
+                                    <Text className="text-textMuted text-xs shrink" numberOfLines={1}>
                                         {selectedListing.userName}
                                     </Text>
                                 </View>
@@ -93,11 +97,9 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef; rarit
                         </View>
                         <Gold prefix="Unit Price: " amount={selectedListing.unitPrice} exact className="text-textMuted" />
                     </View>
-                    <TextBox
-                        label={selectedListing.orderType == "buy" ? "Sell Amount" : "Buy Amount"}
-                        numeric
-                        min={0}
-                        max={selectedListing.quantity}
+                    <AmountInput
+                        label={`${selectedListing.orderType == "buy" ? "Sell" : "Buy"} Amount (max ${GameDataUtil.formatCompactNumber(maxTradable(selectedListing))})`}
+                        max={maxTradable(selectedListing)}
                         value={amountText}
                         onChangeText={setAmountText}
                         onChangeNumber={setAmount}

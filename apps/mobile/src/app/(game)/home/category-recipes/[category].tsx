@@ -25,7 +25,7 @@ export default function ReipeScreen() {
 
 
     return (
-        <Screen className="gap-3">
+        <Screen className="gap-2">
             <PageHeader name={capitliseFirst(category)} onPrev={() => {router.replace("/(game)/home/crafting")}}/>
             <CategoryProgressCard categoryId={category} />
             <SegmentedControl
@@ -37,7 +37,7 @@ export default function ReipeScreen() {
             {tab === "recipes" && <FlatList
                 data={groups}
                 keyExtractor={(group) => group.key}
-                contentContainerStyle={{ gap: 12 }}
+                contentContainerStyle={{ gap: 8 }}
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => (
                     <RecipeCard group={item} onSelect={setSelectedGroup}/>

@@ -24,7 +24,7 @@ export default function LeaderboardScreen() {
 
     if (!leaderboard) {
         return (
-            <Screen className="gap-3">
+            <Screen className="gap-2">
                 <PageHeader name="Leaderboard" />
                 <LoadState failed={status === 'error'} errorMessage="Couldn't load the leaderboard." onRetry={onRefresh} />
             </Screen>
@@ -35,7 +35,7 @@ export default function LeaderboardScreen() {
     const meOutsideTop = me !== null && !top.some((entry) => entry.userId === me.userId)
 
     return (
-        <Screen className="gap-3">
+        <Screen className="gap-2">
             <PageHeader name="Leaderboard" />
 
             {meOutsideTop && (
@@ -44,21 +44,22 @@ export default function LeaderboardScreen() {
                 </Card>
             )}
 
-            <FlatList
-                data={top}
-                showsVerticalScrollIndicator={false}
-                keyExtractor={(entry) => entry.userId}
-                renderItem={({ item, index }) => (
-                    <LeaderboardRow entry={item} isMe={item.userId === me?.userId} isLast={index === top.length - 1} />
-                )}
-                className="grow-0 overflow-hidden rounded-md border border-border bg-surface"
-                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-                ListEmptyComponent={
-                    <View className="px-4 py-6 items-center">
-                        <Text className="text-textSecondary">No players ranked yet</Text>
-                    </View>
-                }
-            />
+            <View className="shrink overflow-hidden rounded-md border border-border bg-surface">
+                <FlatList
+                    data={top}
+                    showsVerticalScrollIndicator={false}
+                    keyExtractor={(entry) => entry.userId}
+                    renderItem={({ item, index }) => (
+                        <LeaderboardRow entry={item} isMe={item.userId === me?.userId} isLast={index === top.length - 1} />
+                    )}
+                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+                    ListEmptyComponent={
+                        <View className="px-4 py-6 items-center">
+                            <Text className="text-textSecondary">No players ranked yet</Text>
+                        </View>
+                    }
+                />
+            </View>
         </Screen>
     )
 }

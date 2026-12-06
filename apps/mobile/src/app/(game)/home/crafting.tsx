@@ -15,12 +15,12 @@ export default function Crafting() {
     const progress = useStore(progressStore, (p) => p.progress)
 
     return (
-        <Screen className="gap-3">
+        <Screen className="gap-2">
             <PageHeader name="Crafting" onPrev={() => router.replace("/(game)/home")}/>
             <FlatList
                 data={Object.entries(recipes)}
                 keyExtractor={(item) => item[0]}
-                contentContainerStyle={{ gap: 12 }}
+                contentContainerStyle={{ gap: 8 }}
                 renderItem={({ item }) => {
                     return(
                         <Card className='flex-row items-center justify-between p-3'

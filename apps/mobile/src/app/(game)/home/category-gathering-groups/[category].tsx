@@ -23,7 +23,7 @@ export default function CategoryScreen() {
     const name = ggs[0]?.category ?? "Unknown category";
 
     return (
-        <Screen className="gap-3">
+        <Screen className="gap-2">
             <PageHeader name={name} onPrev={() => {router.replace("/(game)/home/gathering")}}/>
             <SegmentedControl
                 options={[{ value: "gather", label: "Gather" }, { value: "equipment", label: "Equipment" }]}
@@ -35,7 +35,7 @@ export default function CategoryScreen() {
             {tab === "gather" && <FlatList
                 data={ggs}
                 keyExtractor={(gg) => String(gg.id)}
-                contentContainerStyle={{ gap: 12 }}
+                contentContainerStyle={{ gap: 8 }}
                 renderItem={({ item }) => (
                    <GatheringGroupCard gatheringGroup={item} setSelectedGatheringGroup={setSelectedGatheringGroup}/>
                 )}

@@ -8,6 +8,7 @@ import { compactToast } from "../primitives/CompactToast";
 import { refresh } from "@/stores/refresh";
 import { errorMessage, isApiError } from "@/lib/api-service-layer/errors";
 import { View, Text } from "react-native";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Button } from "../primitives/Button";
 import { Card } from "../primitives/Card";
 import { colors } from "@/theme";
@@ -41,7 +42,7 @@ export function ActiveTaskBanner() {
             const result = await claimTask();
             if (result.cyclesClaimed === 0) return compactToast.show("Nothing to claim yet");
             if (result.items.length === 0) return compactToast.show("No items this claim");
-            compactToast.show(<ClaimedItemsToast items={result.items} xp={result.xp} overCapacity={result.overCapacity} />)
+            compactToast.show(<ClaimedItemsToast items={result.items} xp={result.xp} overCapacity={result.overCapacity} centered />)
         } catch (error) {
             refresh("task", "notifications")
             toast.error(errorMessage(error));
@@ -52,7 +53,7 @@ export function ActiveTaskBanner() {
         try {
             const result = await stopTask();
             if (!result || result.items.length === 0) return compactToast.show("Task stopped")
-            compactToast.show(<ClaimedItemsToast items={result.items} xp={result.xp} />)
+            compactToast.show(<ClaimedItemsToast items={result.items} xp={result.xp} centered />)
         } catch (error) {
             toast.error(errorMessage(error));
         }
@@ -64,20 +65,49 @@ export function ActiveTaskBanner() {
         <View className="px-2 pb-2" style={{ backgroundColor: colors.background }}>
             <Card className="p-3">
                 <View className="flex-row justify-between items-center">
-                    <View className="gap-1  w-[80%]">
-                        <View className="flex-row items-center gap-3">
+                    <View className="gap-2 w-[80%]">
+                        <View className="flex-row items-center gap-2">
                             <Text className="text-textPrimary font-semibold">
                                 {taskName}
                             </Text>
-                            <Text className='text-textMuted text-xs'>
-                                {GameDataUtil.formatDuration(now - taskData.activeTask.startTime.getTime())}
-                            </Text>
                         </View>
-                        <ProgressBar
+                        <View className="flex-row items-center gap-3">
+                            {taskData.activeTask.taskType == "crafting" ?
+                            <>
+                                <TaskStat
+                                    icon="hammer"
+                                    label="Crafted"
+                                    value={`${GameDataUtil.formatCompactNumber(taskData.activeTask.completedCount)}/${GameDataUtil.formatCompactNumber(taskData.activeTask.craftCount ?? 0)}`}
+                                />
+                                <TaskStat
+                                    icon="clock-end"
+                                    label="Remaining time"
+                                    value={GameDataUtil.formatDuration(taskData.activeTask.cycleMs * ((taskData.activeTask.craftCount ?? 0) - taskData.activeTask.completedCount), true)}
+                                />
+                            </> :
+                            <>
+                                <TaskStat
+                                    icon="timer-outline"
+                                    label="Running for"
+                                    value={GameDataUtil.formatDuration(now - taskData.activeTask.startTime.getTime())}
+                                />
+                                <TaskStat
+                                    icon="sack"
+                                    label="Gathered"
+                                    value={GameDataUtil.formatCompactNumber(taskData.activeTask.completedCount)}
+                                />
+                            </>
+                            }
+                            <TaskStat
+                                icon="timer-sand"
+                                label="Next cycle"
+                                value={state == "loading" ? "..." : `${remainingSeconds}s`}
+                            />
+                        </View>
+                         <ProgressBar
                             value={Math.min(elapsedMs, taskData.activeTask.cycleMs)}
                             max={taskData.activeTask.cycleMs}
                             size="sm"
-                            label={`Next Cycle: ${state == "loading" ? "loading..." : `${remainingSeconds}s`}`}
                         />
                     </View>
                     <Button
@@ -88,6 +118,17 @@ export function ActiveTaskBanner() {
                     />
                 </View>
             </Card>
+        </View>
+    );
+}
+
+type IconName = React.ComponentProps<typeof MaterialCommunityIcons>["name"];
+
+function TaskStat({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+    return (
+        <View className="flex-row items-center gap-1" accessible accessibilityLabel={`${label}: ${value}`}>
+            <MaterialCommunityIcons name={icon} size={12} color={colors.textMuted} />
+            <Text className="text-textMuted text-[10px] font-semibold leading-none">{value}</Text>
         </View>
     );
 }

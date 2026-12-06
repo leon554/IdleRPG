@@ -2,6 +2,7 @@ import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
 import { isApiError } from "@/lib/api-service-layer/errors";
 import type { Inventory, ItemStack, VendorSellRequest, VendorSellResult } from "@idlerpg/shared";
+import type { ItemRef } from "@/components/game/item/itemImages";
 
 type InventoryState = {
     inventory: Inventory | null;
@@ -44,3 +45,10 @@ export const sellStack = async (stack: ItemStack, quantity: number): Promise<Ven
 
 export const selectInventoryFull = (s: InventoryState) =>
     s.inventory !== null && s.inventory.usedSpace >= s.inventory.maxSpace;
+
+const stackItemId = (stack: ItemStack) => (stack.type === "resource" ? stack.resource.id : stack.equipment.id);
+
+export const selectOwnedQuantity = (item: ItemRef, rarityId: string) => (s: InventoryState) => {
+    const stacks: ItemStack[] = (item.type === "resource" ? s.inventory?.resources : s.inventory?.equipment) ?? [];
+    return stacks.find((stack) => stackItemId(stack) === item.id && stack.rarity.id === rarityId)?.quantity ?? 0;
+};

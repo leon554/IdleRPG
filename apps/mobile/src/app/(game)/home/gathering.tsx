@@ -14,12 +14,12 @@ export default function Gathering() {
     const progress = useStore(progressStore, (p) => p.progress)
     
     return (
-        <Screen className="gap-3">
+        <Screen className="gap-2">
             <PageHeader name="Gathering" onPrev={() => router.replace("/(game)/home")}/>
             <FlatList
                 data={Object.entries(ggPerCategory)}
                 keyExtractor={(item) => item[0]}
-                contentContainerStyle={{ gap: 12 }}
+                contentContainerStyle={{ gap: 8 }}
                 renderItem={({ item }) => {
                     return(
                         <Card className='flex-row items-center justify-between p-3'

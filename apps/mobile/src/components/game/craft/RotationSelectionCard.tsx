@@ -2,7 +2,7 @@ import { View, Text } from 'react-native'
 import { useMemo, useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
 import { Button } from '../../primitives/Button'
-import { TextBox } from '../../primitives/TextBox'
+import { AmountInput } from '../../primitives/AmountInput'
 import { toast } from '../../primitives/Toast'
 import { useStore } from '@/lib/store'
 import { inventoryStore, selectInventoryFull } from '@/stores/inventory'
@@ -100,11 +100,6 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
         }
     }
 
-    function setMaxCrafts() {
-        setCraftCount(maxCrafts)
-        setCraftCountText(String(maxCrafts))
-    }
-
     return (
         <View className='gap-0'>
             <RotationStatBars stats={[
@@ -115,29 +110,14 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
             <RarityOdds rarities={rarities} />
             <ActionList actions={actions} stats={stats} showYield={false} onSelect={useAction} />
             <RotationList actions={usedActions} />
-            <View className='gap-1.5 mt-5'>
-                <Text className="text-sm font-medium text-textSecondary">Craft count (max {maxCrafts})</Text>
-                <View className='flex-row items-stretch gap-2'>
-                    <View className='flex-1'>
-                        <TextBox
-                            numeric
-                            min={1}
-                            max={Math.max(1, maxCrafts)}
-                            value={craftCountText}
-                            onChangeText={setCraftCountText}
-                            onChangeNumber={setCraftCount}
-                        />
-                    </View>
-                    <Button
-                        title='Max'
-                        size='sm'
-                        variant="secondary"
-                        className='px-4'
-                        style={{ alignSelf: "stretch" }}
-                        disabled={maxCrafts === 0}
-                        onPress={setMaxCrafts}
-                    />
-                </View>
+            <View className='mt-5'>
+                <AmountInput
+                    label={`Craft count (max ${maxCrafts})`}
+                    max={maxCrafts}
+                    value={craftCountText}
+                    onChangeText={setCraftCountText}
+                    onChangeNumber={setCraftCount}
+                />
             </View>
             <View className='flex-row gap-3 mt-5'>
                 <Button title='Back' size='sm' variant="secondary" className='flex-1' onPress={onBack} />

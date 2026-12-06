@@ -22,7 +22,7 @@ export function StatList({ stats, compareTo }: { stats: CategoryStats; compareTo
                 const value = diff ? diff[key] : stats[key];
                 const color = !diff ? "text-textSecondary" : value > 0 ? "text-success" : "text-danger";
                 return (
-                    <Text key={key} className={`text-xs text-textMuted`}>
+                    <Text key={key} className={`text-textMuted text-[10px] font-semibold leading-none`}>
                         {STAT_LABELS[key].slice(0, 1)} {diff && value > 0 ? "+" : ""} 
                         <Text className={`font-bold ${color}`}>
                             {GameDataUtil.roundToSignificant(value, 3)}

@@ -27,9 +27,9 @@ export function EquipmentTab({ categoryId }: { categoryId: string }) {
     }, [status]);
 
     return (
-        <ScrollView className="flex-1" contentContainerClassName="gap-3 pb-4" showsVerticalScrollIndicator={false}>
+        <ScrollView className="flex-1" contentContainerClassName="gap-2 pb-4" showsVerticalScrollIndicator={false}>
             {stats && (
-                <Card className="gap-1.5 flex-row items-center justify-between p-3">
+                <Card className="gap-2 flex-row items-center justify-between p-3">
                     <Text className="text-textPrimary font-medium text-sm">Total stats</Text>
                     <StatList stats={stats} />
                 </Card>

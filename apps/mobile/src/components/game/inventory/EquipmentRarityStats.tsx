@@ -28,12 +28,16 @@ export function EquipmentRarityStats({ stacks }: { stacks: EquipmentStack[] }) {
                     >
                         <View className="flex-row items-center gap-2">
                             <ItemIcon item={{ type: "equipment", id: stacks[0].equipment.id }} rarity={rarity} size={36} />
-                            <Text className="text-textSecondary flex-1">{rarity.name}</Text>
-                            <Text className="text-textMuted text-xs">
-                                {owned ? `Owned ×${GameDataUtil.formatCompactNumber(owned)}` : "Not owned"}
-                            </Text>
+                            <View className="flex-1 gap-1.5">
+                                <View className="flex-row">
+                                    <Text className="text-textSecondary flex-1">{rarity.name}</Text>
+                                    <Text className="text-textMuted text-xs">
+                                        {owned ? `Owned ×${GameDataUtil.formatCompactNumber(owned)}` : "Not owned"}
+                                    </Text>
+                                </View>
+                                <StatList stats={stats!} />
+                            </View>
                         </View>
-                        <StatList stats={stats!} />
                     </View>
                 );
             })}

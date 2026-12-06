@@ -35,7 +35,7 @@ export default function ListingCard({listings, selectListing}: Props) {
                 >
                     <View className="flex-row gap-3">
                         <ItemIcon item={item.resource ? { type: "resource", id: item.resource.id} : { type: "equipment", id: item.equipment.id}} rarity={item.rarity} size={36}/>
-                        <View className="gap-0.5">
+                        <View className="gap-1">
                             <View className='flex-row gap-2'>
                                 <Text className="text-textPrimary font-medium">
                                     {item.resource ? item.resource.itemName : item.equipment.name}
@@ -44,12 +44,15 @@ export default function ListingCard({listings, selectListing}: Props) {
                                     {item.userName}
                                 </Text>
                             </View>
-                            <Text className="text-textMuted text-xs">
+                            <Text className="text-textMuted text-[10px] font-semibold leading-none">
                                 x{GameDataUtil.formatCompactNumber(item.quantity)}
                             </Text>
                         </View>
                     </View>
-                    <Gold prefix="Unit Price: " amount={item.unitPrice} className="text-textMuted" />
+                    <Gold 
+                        amount={item.unitPrice} 
+                        className="text-textPrimary text-xs font-semibold leading-none" 
+                    />
                 </Card>
             )}
             ListEmptyComponent={

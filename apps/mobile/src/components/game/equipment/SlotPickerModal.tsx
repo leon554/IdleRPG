@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { ScrollView, Text, View } from "react-native";
 import type { CategoryStats, EquipmentStack, EquippedSlot } from "@idlerpg/shared";
 import { equipmentFitsCategory } from "@idlerpg/shared/src/gameData";
-import { Modal } from "@/components/primitives/Modal";
+import { Modal, MODAL_TOP_OFFSET } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
 import { toast } from "@/components/primitives/Toast";
@@ -51,7 +51,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
     };
 
     return (
-        <Modal visible onClose={onClose} className="gap-3">
+        <Modal visible onClose={onClose} topOffset={MODAL_TOP_OFFSET} className="gap-2">
             <Text className="text-textPrimary text-lg font-medium">{slot.name}</Text>
 
             {equipped ? (
@@ -59,7 +59,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                     <View className="flex-row items-center justify-between">
                         <View className="flex-row items-center gap-1.5 flex-1">
                             <ItemIcon item={{ type: "equipment", id: equipped.equipment.id }} rarity={equipped.rarity} size={36} />
-                            <View>
+                            <View className="gap-1">
                                 <Text className="text-textPrimary">{equipped.equipment.name}</Text>
                                 <StatList stats={equipped.stats} />
                             </View>
@@ -109,7 +109,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                             <View className="flex-row items-center justify-between">
                                 <View className="flex-row items-center gap-2 flex-1">
                                     <ItemIcon item={{ type: "equipment", id: stack.equipment.id }} rarity={stack.rarity} size={36} />
-                                    <View className="gap-0.5">
+                                    <View className="gap-1">
                                         <View className="flex-row gap-1 items-center">
                                             <Text className="text-textPrimary">{stack.equipment.name}</Text>
                                             <Text className="text-textMuted text-xs">×{stack.quantity}</Text>

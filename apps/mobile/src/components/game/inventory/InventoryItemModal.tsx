@@ -4,7 +4,7 @@ import type { EquipmentStack, ItemStack } from "@idlerpg/shared";
 import { Modal } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
-import { TextBox } from "@/components/primitives/TextBox";
+import { AmountInput } from "@/components/primitives/AmountInput";
 import { SegmentedControl } from "@/components/primitives/SegmentedControl";
 import { toast } from "@/components/primitives/Toast";
 import { useStore } from "@/lib/store";
@@ -107,7 +107,7 @@ function SellPanel({ stacks }: { stacks: ItemStack[] }) {
                             <ItemIcon item={itemRefOf(stack)} rarity={stack.rarity} size={36} />
                             <Text className="text-textSecondary flex-1">{stack.rarity.name}</Text>
                             <Text className="text-textPrimary font-medium">{exact(stack.quantity)}</Text>
-                            <View className="w-16 items-end">
+                            <View className="items-end">
                                 <Gold amount={GameDataUtil.getVendorSellPrice(stack)} suffix=" ea" />
                             </View>
                         </Card>
@@ -117,24 +117,16 @@ function SellPanel({ stacks }: { stacks: ItemStack[] }) {
 
             {selected ? (
                 <View className="gap-2">
-                    <View className="flex-row items-stretch gap-2">
-                        <View className="flex-1">
-                            <TextBox
-                                placeholder="Amount"
-                                numeric
-                                min={1}
-                                max={selected.quantity}
-                                value={amountText}
-                                onChangeText={setAmountText}
-                                onChangeNumber={setAmount}
-                            />
-                        </View>
-                        <Button title="Max" size="sm" variant="secondary" className="px-4" style={{ alignSelf: "stretch" }}
-                            onPress={() => setAmountValue(selected.quantity)} />
-                    </View>
+                    <AmountInput
+                        placeholder="Amount"
+                        max={selected.quantity}
+                        value={amountText}
+                        onChangeText={setAmountText}
+                        onChangeNumber={setAmount}
+                    />
                     <Button
                         title={canSell
-                            ? `Sell ${exact(amount!)} ${selected.rarity.name} for ${GameDataUtil.formatCompactNumber(unitPrice * amount!)}`
+                            ? `Sell ${GameDataUtil.formatCompactNumber(amount)} ${selected.rarity.name} for ${GameDataUtil.formatCompactNumber(unitPrice * amount!)}`
                             : `Sell ${selected.rarity.name}`}
                         rightIcon={canSell ? <CoinIcon /> : undefined}
                         fullWidth

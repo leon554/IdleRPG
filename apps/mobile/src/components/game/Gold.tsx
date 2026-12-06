@@ -27,11 +27,11 @@ type Props = {
 
 export function Gold({ amount, exact = false, prefix, suffix, className = "text-textMuted text-xs", iconSize }: Props) {
     return (
-        <View className={`flex-row items-center flex-wrap ${className}`}>
-            {prefix && <Text className={className}>{prefix}</Text>}
-            <Text className={className}>{exact ? amount.toLocaleString() : GameDataUtil.formatCompactNumber(amount)}</Text>
-            <View className="ml-0.5"><CoinIcon size={iconSize} /></View>
-            {suffix && <Text className={className}>{suffix}</Text>}
+        <View className={`flex-row flex-nowrap items-center shrink-0 ${className}`}>
+            {prefix && <Text className={`shrink-0 ${className}`}>{prefix}</Text>}
+            <Text className={`shrink-0 ${className}`}>{exact ? amount.toLocaleString() : GameDataUtil.formatCompactNumber(amount)}</Text>
+            <View className="ml-0.5 shrink-0"><CoinIcon size={iconSize} /></View>
+            {suffix && <Text className={`shrink-0 ${className}`}>{suffix}</Text>}
         </View>
     );
 }

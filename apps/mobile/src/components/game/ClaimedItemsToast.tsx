@@ -6,12 +6,19 @@ import { ItemIcon, itemRefOf } from "./item/ItemIcon";
 const itemName = (i: ClaimedItem) => (i.type === "equipment" ? i.equipment.name : i.resource.itemName);
 const itemId = (i: ClaimedItem) => (i.type === "equipment" ? i.equipment.id : i.resource.id);
 
-export function ClaimedItemsToast({ items, xp, overCapacity = false }: { items: ClaimedItem[]; xp: number; overCapacity?: boolean }) {
+type ClaimedItemsToastProps = {
+    items: ClaimedItem[];
+    xp: number;
+    overCapacity?: boolean;
+    centered?: boolean;
+};
+
+export function ClaimedItemsToast({ items, xp, overCapacity = false, centered = false }: ClaimedItemsToastProps) {
     const sorted = [...items].sort((a, b) => b.rarity.tier - a.rarity.tier || itemName(a).localeCompare(itemName(b)));
 
     return (
         <View className="gap-1.5">
-            <View className="flex-row flex-wrap items-center gap-2">
+            <View className={`flex-row flex-wrap items-center gap-2 ${centered ? "justify-center" : ""}`}>
                 {sorted.map((item) => (
                     <View
                         key={`${item.type}:${itemId(item)}:${item.rarity.id}`}
@@ -32,7 +39,7 @@ export function ClaimedItemsToast({ items, xp, overCapacity = false }: { items: 
                 </View>
             </View>
             {overCapacity && (
-                <Text className="text-xs text-warning">Inventory over capacity: task stopped. Sell items to start another.</Text>
+                <Text className={`text-xs text-warning ${centered ? "text-center" : ""}`}>Inventory over capacity: task stopped. Sell items to start another.</Text>
             )}
         </View>
     );

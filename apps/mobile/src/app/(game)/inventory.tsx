@@ -33,7 +33,7 @@ export default function InventoryScreen() {
     const stacks = GameDataUtil.groupItemStacksByItemId([...inventory.resources, ...inventory.equipment])
 
     return (
-        <Screen className="gap-3">
+        <Screen className="gap-2">
 
             <Card className="flex-row justify-between items-center">
                 <View>

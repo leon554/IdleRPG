@@ -109,48 +109,77 @@ export const RARITY_LIST = (Object.entries(RARITIES) as [RarityId, RarityDef][])
   .sort((a, b) => a.tier - b.tier);
 
 
+export type ActionDef = {
+  name: string;
+  yieldMultiplier: number;
+  qualityMultiplier: number;
+  progressMultiplier: number;
+  gatheringPointCost: number;
+  delaySeconds: number;
+};
+
+export const ACTIONS = {
+  basic_strike:   { name: "Basic Strike",   yieldMultiplier: 1.3, qualityMultiplier: 0.6,  progressMultiplier: 2, gatheringPointCost: 20, delaySeconds: 0.5 },
+  careful_strike: { name: "Careful Strike", yieldMultiplier: 1.5, qualityMultiplier: 1.5, progressMultiplier: 1.5, gatheringPointCost: 30, delaySeconds: 0.5 },
+  bountiful_hit:  { name: "Bountiful Hit",  yieldMultiplier: 1, qualityMultiplier: 1,  progressMultiplier: 3, gatheringPointCost: 40, delaySeconds: 0.5 },
+} satisfies Record<string, ActionDef>;
+
+const REQUIREMENT_GROWTH = 1.4;
+const REFERENCE_ACTION: keyof typeof ACTIONS = "careful_strike";
+
 export const BALANCE = {
-  gather: { progress: 100, quality: 50, yield: 100, growth: 1.4 },
-  craft: { baseProgress: 40, progressPerTier: 15, baseQuality: 20, qualityPerTier: 10 },
-  toolStatsPerTier: { progress: 5, quality: 5, yield: 2, gatheringPoints: 5 },
-  rarityBonus: 0.2,
+  requirements: { progress: 100, quality: 50, yield: 100, growth: REQUIREMENT_GROWTH },
+  gear: {
+    referenceAction: REFERENCE_ACTION,
+    setStrength: { common: 0.18, uncommon: 0.23, rare: 0.32, epic: 0.48, legendary: 1 / REQUIREMENT_GROWTH, mythical: 1 } satisfies Record<RarityId, number>,
+    spareActions: 1,
+    gatheringPointsPerTier: 5,
+    gatheringPointsRarityBonus: 0.2,
+  },
   resourceVendorPrice: (tier: number) => tier + 1,
   toolVendorPrice: (tier: number) => tier * 3,
 };
 
-const gatherRequirements = (tier: number) => {
-  const scale = BALANCE.gather.growth ** (tier - 1);
+const tierRequirements = (tier: number) => {
+  const { progress, quality, yield: yieldBase, growth } = BALANCE.requirements;
+  const scale = growth ** (tier - 1);
   return {
-    progressRequirement: Math.round(BALANCE.gather.progress * scale),
-    qualityRequirement: Math.round(BALANCE.gather.quality * scale),
-    yieldRequirement: Math.round(BALANCE.gather.yield * scale),
+    progressRequirement: Math.round(progress * scale),
+    qualityRequirement: Math.round(quality * scale),
+    yieldRequirement: Math.round(yieldBase * scale),
   };
 };
 
-const craftRequirements = (tier: number) => ({
-  progressRequirement: BALANCE.craft.baseProgress + BALANCE.craft.progressPerTier * tier,
-  qualityRequirement: BALANCE.craft.baseQuality + BALANCE.craft.qualityPerTier * tier,
-});
+const ceilToTenth = (n: number) => Math.ceil(n * 10 - 1e-9) / 10;
 
+const gearStats = (tier: number, statScale: number): Record<RarityId, EquipmentStatsDef> => {
+  const { progressRequirement, qualityRequirement, yieldRequirement } = tierRequirements(tier);
+  const { referenceAction, setStrength, spareActions, gatheringPointsPerTier, gatheringPointsRarityBonus } = BALANCE.gear;
+  const action = ACTIONS[referenceAction];
+  const share = statScale / FULL_SET_STAT_UNITS;
+  const setStat = (strength: number, requirement: number, multiplier: number, base: number) =>
+    Math.max(0, (strength * requirement) / multiplier - base);
 
-const toolStats = (tier: number, statScale: number): Record<RarityId, EquipmentStatsDef> => {
-  const round1 = (n: number) => Math.round(n * 10) / 10;
-  const base = BALANCE.toolStatsPerTier;
   return Object.fromEntries(
-    (Object.entries(RARITIES) as [RarityId, RarityDef][]).map(([rarityId, rarity]) => {
-      const m = (1 + BALANCE.rarityBonus * (rarity.tier - 1)) * statScale;
-      return [rarityId, {
-        progress: round1(base.progress * tier * m),
-        quality: round1(base.quality * tier * m),
-        yield: round1(base.yield * tier * m),
-        gatheringPoints: round1(base.gatheringPoints * tier * m),
+    RARITY_LIST.map(({ id, tier: rarityTier }) => {
+      const strength = setStrength[id];
+      const actionsToMax = Math.ceil(1 / strength - 1e-9);
+      const setGatheringPoints = Math.max(
+        (actionsToMax + spareActions) * action.gatheringPointCost - baseCategoryStats.baseGatheringPoints,
+        gatheringPointsPerTier * tier * (1 + gatheringPointsRarityBonus * (rarityTier - 1)) * FULL_SET_STAT_UNITS,
+      );
+      return [id, {
+        progress: ceilToTenth(setStat(strength, progressRequirement, action.progressMultiplier, baseCategoryStats.baseProgress) * share),
+        quality: ceilToTenth(setStat(strength, qualityRequirement, action.qualityMultiplier, baseCategoryStats.baseQuality) * share),
+        yield: ceilToTenth(setStat(strength, yieldRequirement, action.yieldMultiplier, baseCategoryStats.baseYield) * share),
+        gatheringPoints: ceilToTenth(setGatheringPoints * share),
       }];
     }),
   ) as Record<RarityId, EquipmentStatsDef>;
 };
 
 const resource = (category: CategoryId, itemName: string, tier: number): ResourceDef => ({
-  category, itemName, tier, ...gatherRequirements(tier), vendorPrice: BALANCE.resourceVendorPrice(tier),
+  category, itemName, tier, ...tierRequirements(tier), vendorPrice: BALANCE.resourceVendorPrice(tier),
 });
 
 export const CATEGORIES = {
@@ -167,16 +196,23 @@ export const CATEGORIES = {
 export type CategoryId = keyof typeof CATEGORIES;
 
 export const EQUIPMENT_TYPES = {
-  pickaxe:  { name: "Pickaxe" },
-  axe:      { name: "Axe" },
-  spade:    { name: "Spade" },
-  spear:    { name: "Spear" },
-  hammer:   { name: "Hammer" },
-  saw:      { name: "Saw" },
-  tailoringNeedle:  { name: "Tailoring Needle" },
-  leatherKnife:     { name: "Leather Knife" },
-  chisel:   { name: "Chisel" },
-  off_hand: { name: "Off Hand" },
+  pickaxe:       { name: "Pickaxe" },
+  axe:           { name: "Axe" },
+  sickle:        { name: "Sickle" },
+  spear:         { name: "Spear" },
+  hammer:        { name: "Hammer" },
+  saw:           { name: "Saw" },
+  needle:        { name: "Needle" },
+  leatherKnife:  { name: "Leather Knife" },
+  lantern:       { name: "Lantern" },
+  logHook:       { name: "Log Hook" },
+  shears:        { name: "Shears" },
+  skinningKnife: { name: "Skinning Knife" },
+  tongs:         { name: "Tongs" },
+  chisel:        { name: "Chisel" },
+  file:          { name: "File" },
+  thimble:       { name: "Thimble" },
+  awl:           { name: "Awl" },
   head:     { name: "Head" },
   torso:    { name: "Torso" },
   legs:     { name: "Legs" },
@@ -299,15 +335,27 @@ export type SlotDef = {
 };
 
 export const MAIN_HAND_TYPES = {
-  mining:      "pickaxe",
-  logging:     "axe",
-  foraging:    "spade",
-  hunting:     "spear",
-  smithing:    "hammer",
-  woodworking: "saw",
-  tooling:     "chisel",
-  tailoring:   "tailoringNeedle",
+  mining:         "pickaxe",
+  logging:        "axe",
+  foraging:       "sickle",
+  hunting:        "spear",
+  smithing:       "hammer",
+  woodworking:    "saw",
+  tooling:        "hammer",
+  tailoring:      "needle",
   leatherworking: "leatherKnife",
+} satisfies Record<CategoryId, EquipmentTypeId>;
+
+export const SECOND_HAND_TYPES = {
+  mining:         "lantern",
+  logging:        "logHook",
+  foraging:       "shears",
+  hunting:        "skinningKnife",
+  smithing:       "tongs",
+  woodworking:    "chisel",
+  tooling:        "file",
+  tailoring:      "thimble",
+  leatherworking: "awl",
 } satisfies Record<CategoryId, EquipmentTypeId>;
 
 export const SLOT_LAYOUT = [
@@ -328,7 +376,9 @@ export const SLOTS = Object.fromEntries(
     SLOT_LAYOUT.map((slot, i): [SlotId, SlotDef] => [`${category}_${slot.key}`, {
       category,
       name: slot.name,
-      equipmentType: slot.type === "main_hand" ? MAIN_HAND_TYPES[category] : slot.type,
+      equipmentType: slot.type === "main_hand" ? MAIN_HAND_TYPES[category]
+        : slot.type === "off_hand" ? SECOND_HAND_TYPES[category]
+        : slot.type,
       sortOrder: i,
     }]),
   ),
@@ -350,49 +400,86 @@ export const equipmentFitsCategory = (categoryIds: readonly string[], categoryId
 const tool = (
   name: string, categories: CategoryId[], type: EquipmentTypeId, tier: number, levelRequirement: number, statScale = 1,
 ): EquipmentDef => ({
-  name, categories, type, tier, levelRequirement, vendorPrice: BALANCE.toolVendorPrice(tier), stats: toolStats(tier, statScale),
+  name, categories, type, tier, levelRequirement, vendorPrice: BALANCE.toolVendorPrice(tier), stats: gearStats(tier, statScale),
 });
 
 const CLOTHING_CATEGORIES: CategoryId[] = ["tailoring", "foraging", "hunting"];
 const LEATHER_CATEGORIES: CategoryId[] = ["mining", "logging", "smithing", "woodworking", "tooling", "leatherworking"];
 const ANY_CATEGORY: CategoryId[] = [];
 const ACCESSORY_STAT_SCALE = 0.5;
+const MAIN_HAND_STAT_SCALE = 1;
+const SECOND_HAND_STAT_SCALE = 0.5;
+const JEWELRY_STAT_SCALE = 0.5;
+const FULL_SET_STAT_UNITS =
+  MAIN_HAND_STAT_SCALE + SECOND_HAND_STAT_SCALE + ACCESSORY_STAT_SCALE + 1 + 1 + ACCESSORY_STAT_SCALE + ACCESSORY_STAT_SCALE + JEWELRY_STAT_SCALE;
+
+type ToolMaterial = "bar" | "planks" | "leather" | "gem" | "trophy" | "coal";
+
+type ToolTierDef = {
+  metal: string;
+  name: string;
+  tier: number;
+  levelRequirement: number;
+  materials: Record<ToolMaterial, ResourceId>;
+};
+
+type ToolKindDef = {
+  name: string;
+  type: EquipmentTypeId;
+  categories: CategoryId[];
+  statScale: number;
+  recipe: Partial<Record<ToolMaterial, number>>;
+};
+
+const TOOL_TIERS = [
+  { metal: "iron",    name: "Iron",    tier: 1, levelRequirement: 1,  materials: { bar: "iron_bar",    planks: "pine_planks",     leather: "rough_leather",    gem: "quartz",        trophy: "bone",      coal: "coal" } },
+  { metal: "gold",    name: "Gold",    tier: 2, levelRequirement: 10, materials: { bar: "gold_bar",    planks: "oak_planks",      leather: "soft_leather",     gem: "amethyst",      trophy: "antler",    coal: "coal" } },
+  { metal: "diamond", name: "Diamond", tier: 3, levelRequirement: 25, materials: { bar: "diamond_bar", planks: "maple_planks",    leather: "sturdy_leather",   gem: "emerald",       trophy: "tusk",      coal: "coal" } },
+  { metal: "mossium", name: "Mossium", tier: 4, levelRequirement: 45, materials: { bar: "mossium_bar", planks: "mahogany_planks", leather: "hardened_leather", gem: "ruby",          trophy: "wolf_fang", coal: "coal" } },
+  { metal: "magmite", name: "Magmite", tier: 5, levelRequirement: 75, materials: { bar: "magmite_bar", planks: "redwood_planks",  leather: "primal_leather",   gem: "diamond_shard", trophy: "bear_claw", coal: "coal" } },
+] as const satisfies readonly ToolTierDef[];
+
+const TOOL_KINDS = {
+  pickaxe:        { name: "Pickaxe",        type: "pickaxe",       categories: ["mining"],              statScale: MAIN_HAND_STAT_SCALE,   recipe: { bar: 2, planks: 2 } },
+  axe:            { name: "Axe",            type: "axe",           categories: ["logging"],             statScale: MAIN_HAND_STAT_SCALE,   recipe: { bar: 2, planks: 2 } },
+  sickle:         { name: "Sickle",         type: "sickle",        categories: ["foraging"],            statScale: MAIN_HAND_STAT_SCALE,   recipe: { bar: 2, planks: 1 } },
+  spear:          { name: "Spear",          type: "spear",         categories: ["hunting"],             statScale: MAIN_HAND_STAT_SCALE,   recipe: { bar: 1, planks: 3 } },
+  hammer:         { name: "Hammer",         type: "hammer",        categories: ["smithing", "tooling"], statScale: MAIN_HAND_STAT_SCALE,   recipe: { bar: 3, planks: 1 } },
+  saw:            { name: "Saw",            type: "saw",           categories: ["woodworking"],         statScale: MAIN_HAND_STAT_SCALE,   recipe: { bar: 2, planks: 1 } },
+  needle:         { name: "Needle",         type: "needle",        categories: ["tailoring"],           statScale: MAIN_HAND_STAT_SCALE,   recipe: { bar: 1 } },
+  leather_knife:  { name: "Leather Knife",  type: "leatherKnife",  categories: ["leatherworking"],      statScale: MAIN_HAND_STAT_SCALE,   recipe: { bar: 1, planks: 1, leather: 1 } },
+
+  lantern:        { name: "Lantern",        type: "lantern",       categories: ["mining"],              statScale: SECOND_HAND_STAT_SCALE, recipe: { bar: 1, gem: 1, coal: 1 } },
+  log_hook:       { name: "Log Hook",       type: "logHook",       categories: ["logging"],             statScale: SECOND_HAND_STAT_SCALE, recipe: { bar: 2, planks: 1 } },
+  shears:         { name: "Shears",         type: "shears",        categories: ["foraging"],            statScale: SECOND_HAND_STAT_SCALE, recipe: { bar: 2 } },
+  skinning_knife: { name: "Skinning Knife", type: "skinningKnife", categories: ["hunting"],             statScale: SECOND_HAND_STAT_SCALE, recipe: { bar: 1, trophy: 1 } },
+  tongs:          { name: "Tongs",          type: "tongs",         categories: ["smithing"],            statScale: SECOND_HAND_STAT_SCALE, recipe: { bar: 2 } },
+  chisel:         { name: "Chisel",         type: "chisel",        categories: ["woodworking"],         statScale: SECOND_HAND_STAT_SCALE, recipe: { bar: 1, planks: 1 } },
+  file:           { name: "File",           type: "file",          categories: ["tooling"],             statScale: SECOND_HAND_STAT_SCALE, recipe: { bar: 2, planks: 1 } },
+  thimble:        { name: "Thimble",        type: "thimble",       categories: ["tailoring"],           statScale: SECOND_HAND_STAT_SCALE, recipe: { bar: 1 } },
+  awl:            { name: "Awl",            type: "awl",           categories: ["leatherworking"],      statScale: SECOND_HAND_STAT_SCALE, recipe: { bar: 1, planks: 1 } },
+} satisfies Record<string, ToolKindDef>;
+
+type ToolTier = (typeof TOOL_TIERS)[number];
+type ToolKindId = keyof typeof TOOL_KINDS;
+type ToolId = `${ToolTier["metal"]}_${ToolKindId}`;
+
+const toolEntries = <T>(build: (id: ToolId, kind: ToolKindDef, tier: ToolTier) => T): Record<ToolId, T> =>
+  Object.fromEntries(
+    TOOL_TIERS.flatMap((tier) =>
+      (Object.keys(TOOL_KINDS) as ToolKindId[]).map((kindId) => {
+        const id: ToolId = `${tier.metal}_${kindId}`;
+        return [id, build(id, TOOL_KINDS[kindId], tier)];
+      }),
+    ),
+  ) as Record<ToolId, T>;
+
+const TOOLS = toolEntries((_id, kind, tier) =>
+  tool(`${tier.name} ${kind.name}`, kind.categories, kind.type, tier.tier, tier.levelRequirement, kind.statScale),
+);
 
 export const EQUIPMENT = {
-  iron_pickaxe:       tool("Iron Pickaxe",       ["mining"],          "pickaxe", 1, 1),
-  iron_axe:           tool("Iron Axe",           ["logging"],         "axe",     1, 1),
-  iron_spade:         tool("Iron Spade",         ["foraging"],        "spade",   1, 1),
-  iron_spear:         tool("Iron Spear",         ["hunting"],         "spear",   1, 1),
-  iron_needle:        tool("Iron Needle",        ["tailoring"],       "tailoringNeedle", 1, 1),
-  iron_leather_knife:    tool("Iron Leather Knife",    ["leatherworking"],  "leatherKnife", 1, 1),
-
-  gold_pickaxe:       tool("Gold Pickaxe",       ["mining"],          "pickaxe", 2, 10),
-  gold_axe:           tool("Gold Axe",           ["logging"],         "axe",     2, 10),
-  gold_spade:         tool("Gold Spade",         ["foraging"],        "spade",   2, 10),
-  gold_spear:         tool("Gold Spear",         ["hunting"],         "spear",   2, 10),
-  gold_needle:        tool("Gold Needle",        ["tailoring"],       "tailoringNeedle", 2, 10),
-  gold_leather_knife:    tool("Gold Leather Knife",    ["leatherworking"],  "leatherKnife", 2, 10),
-
-  diamond_pickaxe:    tool("Diamond Pickaxe",    ["mining"],          "pickaxe", 3, 25),
-  diamond_axe:        tool("Diamond Axe",        ["logging"],         "axe",     3, 25),
-  diamond_spade:      tool("Diamond Spade",      ["foraging"],        "spade",   3, 25),
-  diamond_spear:      tool("Diamond Spear",      ["hunting"],         "spear",   3, 25),
-  diamond_needle:     tool("Diamond Needle",     ["tailoring"],       "tailoringNeedle", 3, 25),
-  diamond_leather_knife: tool("Diamond Leather Knife", ["leatherworking"],  "leatherKnife", 3, 25),
-
-  mossium_pickaxe:    tool("Mossium Pickaxe",    ["mining"],          "pickaxe", 4, 45),
-  mossium_axe:        tool("Mossium Axe",        ["logging"],         "axe",     4, 45),
-  mossium_spade:      tool("Mossium Spade",      ["foraging"],        "spade",   4, 45),
-  mossium_spear:      tool("Mossium Spear",      ["hunting"],         "spear",   4, 45),
-  mossium_needle:     tool("Mossium Needle",     ["tailoring"],       "tailoringNeedle", 4, 45),
-  mossium_leather_knife: tool("Mossium Leather Knife", ["leatherworking"],  "leatherKnife", 4, 45),
-
-  magmite_pickaxe:    tool("Magmite Pickaxe",    ["mining"],          "pickaxe", 5, 75),
-  magmite_axe:        tool("Magmite Axe",        ["logging"],         "axe",     5, 75),
-  magmite_spade:      tool("Magmite Spade",      ["foraging"],        "spade",   5, 75),
-  magmite_spear:      tool("Magmite Spear",      ["hunting"],         "spear",   5, 75),
-  magmite_needle:     tool("Magmite Needle",     ["tailoring"],       "tailoringNeedle", 5, 75),
-  magmite_leather_knife: tool("Magmite Leather Knife", ["leatherworking"],  "leatherKnife", 5, 75),
+  ...TOOLS,
 
   jute_shirt:         tool("Jute Shirt",         CLOTHING_CATEGORIES, "torso",   1, 1),
   jute_pants:         tool("Jute Pants",         CLOTHING_CATEGORIES, "legs",    1, 1),
@@ -452,20 +539,6 @@ export const EQUIPMENT = {
 
 export type EquipmentId = keyof typeof EQUIPMENT;
 
-export type ActionDef = {
-  name: string;
-  yieldMultiplier: number;
-  qualityMultiplier: number;
-  progressMultiplier: number;
-  gatheringPointCost: number;
-  delaySeconds: number;
-};
-
-export const ACTIONS = {
-  basic_strike:   { name: "Basic Strike",   yieldMultiplier: 1.3, qualityMultiplier: 0.6,  progressMultiplier: 2, gatheringPointCost: 20, delaySeconds: 0.5 },
-  careful_strike: { name: "Careful Strike", yieldMultiplier: 1.5, qualityMultiplier: 1.5, progressMultiplier: 1.5, gatheringPointCost: 30, delaySeconds: 0.5 },
-  bountiful_hit:  { name: "Bountiful Hit",  yieldMultiplier: 1, qualityMultiplier: 1,  progressMultiplier: 3, gatheringPointCost: 40, delaySeconds: 0.5 },
-} satisfies Record<string, ActionDef>;
 
 
 export type RecipeOutput = { resource: ResourceId } | { equipment: EquipmentId };
@@ -484,7 +557,15 @@ export type RecipeDef = {
 const recipe = (
   name: string, category: CategoryId, output: RecipeOutput, outputQuantity: number,
   levelRequirement: number, tier: number, inputs: Partial<Record<ResourceId, number>>,
-): RecipeDef => ({ name, category, output, outputQuantity, levelRequirement, ...craftRequirements(tier), inputs });
+): RecipeDef => {
+  const { progressRequirement, qualityRequirement } = tierRequirements(tier);
+  return { name, category, output, outputQuantity, levelRequirement, progressRequirement, qualityRequirement, inputs };
+};
+
+const TOOL_RECIPES = toolEntries((id, kind, tier) =>
+  recipe(`${tier.name} ${kind.name}`, "tooling", { equipment: id }, 1, tier.levelRequirement, tier.tier,
+    Object.fromEntries(Object.entries(kind.recipe).map(([material, amount]) => [tier.materials[material as ToolMaterial], amount]))),
+);
 
 export const RECIPES = {
   iron_bar:         recipe("Iron Bar",         "smithing", { resource: "iron_bar" },   1, 1,  1, { iron: 2, coal: 1 }),
@@ -572,39 +653,6 @@ export const RECIPES = {
   mahogany_planks:  recipe("Mahogany Planks",  "woodworking", { resource: "mahogany_planks" }, 1, 45, 4, { mahogany_log: 2 }),
   redwood_planks:   recipe("Redwood Planks",   "woodworking", { resource: "redwood_planks" },  1, 70, 5, { redwood_log: 2 }),
 
-  iron_pickaxe:     recipe("Iron Pickaxe",     "tooling", { equipment: "iron_pickaxe" },    1, 1,  1, { iron: 2, pine_planks: 2 }),
-  iron_axe:         recipe("Iron Axe",         "tooling", { equipment: "iron_axe" },        1, 1,  1, { iron: 2, pine_planks: 2 }),
-  iron_spade:       recipe("Iron Spade",       "tooling", { equipment: "iron_spade" },      1, 1,  1, { iron: 2, pine_planks: 2 }),
-  iron_spear:       recipe("Iron Spear",       "tooling", { equipment: "iron_spear" },      1, 1,  1, { iron: 2, pine_planks: 2 }),
-  iron_needle:      recipe("Iron Needle",      "tooling", { equipment: "iron_needle" },     1, 1,  1, { iron: 2, pine_planks: 2 }),
-  iron_leather_knife:    recipe("Iron Leather Knife",    "tooling", { equipment: "iron_leather_knife" },   1, 1,  1, { iron: 2, pine_planks: 2 }),
-
-  gold_pickaxe:     recipe("Gold Pickaxe",     "tooling", { equipment: "gold_pickaxe" },   1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
-  gold_axe:         recipe("Gold Axe",         "tooling", { equipment: "gold_axe" },       1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
-  gold_spade:       recipe("Gold Spade",       "tooling", { equipment: "gold_spade" },     1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
-  gold_spear:       recipe("Gold Spear",       "tooling", { equipment: "gold_spear" },     1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
-  gold_needle:      recipe("Gold Needle",      "tooling", { equipment: "gold_needle" },    1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
-  gold_leather_knife:    recipe("Gold Leather Knife",    "tooling", { equipment: "gold_leather_knife" },  1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
-
-  diamond_pickaxe:  recipe("Diamond Pickaxe",  "tooling", { equipment: "diamond_pickaxe" },     1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
-  diamond_axe:      recipe("Diamond Axe",      "tooling", { equipment: "diamond_axe" },         1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
-  diamond_spade:    recipe("Diamond Spade",    "tooling", { equipment: "diamond_spade" },       1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
-  diamond_spear:    recipe("Diamond Spear",    "tooling", { equipment: "diamond_spear" },       1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
-  diamond_needle:   recipe("Diamond Needle",   "tooling", { equipment: "diamond_needle" },      1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
-  diamond_leather_knife: recipe("Diamond Leather Knife", "tooling", { equipment: "diamond_leather_knife" }, 1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
-
-  mossium_pickaxe:  recipe("Mossium Pickaxe",  "tooling", { equipment: "mossium_pickaxe" },   1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
-  mossium_axe:      recipe("Mossium Axe",      "tooling", { equipment: "mossium_axe" },       1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
-  mossium_spade:    recipe("Mossium Spade",    "tooling", { equipment: "mossium_spade" },     1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
-  mossium_spear:    recipe("Mossium Spear",    "tooling", { equipment: "mossium_spear" },     1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
-  mossium_needle:   recipe("Mossium Needle",   "tooling", { equipment: "mossium_needle" },    1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
-  mossium_leather_knife: recipe("Mossium Leather Knife", "tooling", { equipment: "mossium_leather_knife" }, 1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
-
-  magmite_pickaxe:  recipe("Magmite Pickaxe",  "tooling", { equipment: "magmite_pickaxe" }, 1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
-  magmite_axe:      recipe("Magmite Axe",      "tooling", { equipment: "magmite_axe" },     1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
-  magmite_spade:    recipe("Magmite Spade",    "tooling", { equipment: "magmite_spade" },   1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
-  magmite_spear:    recipe("Magmite Spear",    "tooling", { equipment: "magmite_spear" },   1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
-  magmite_needle:   recipe("Magmite Needle",   "tooling", { equipment: "magmite_needle" },  1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
-  magmite_leather_knife: recipe("Magmite Leather Knife", "tooling", { equipment: "magmite_leather_knife" }, 1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
+  ...TOOL_RECIPES,
 } satisfies Record<string, RecipeDef>;
 

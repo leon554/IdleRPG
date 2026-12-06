@@ -39,7 +39,7 @@ function StepRow({ step, progress, isNext }: StepRowProps) {
                 size={18}
                 color={done ? colors.success : isNext ? colors.primary : colors.textMuted}
             />
-            <Text className={`flex-1 text-sm ${done ? "text-textMuted line-through" : "text-textPrimary"}`}>
+            <Text className={`flex-1 text-sm ${done ? "text-textMuted line-through" : "text-textSecondary"}`}>
                 {step.name}
             </Text>
             {!done && <Text className="text-xs text-textSecondary">{count}</Text>}

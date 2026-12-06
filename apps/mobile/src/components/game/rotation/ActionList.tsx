@@ -1,6 +1,7 @@
 import { View, Text, FlatList } from 'react-native'
 import type { Action, CategoryStats } from '@idlerpg/shared'
 import { Card } from '@/components/primitives/Card'
+import { GameDataUtil } from '@/util/game-data-util'
 
 type ActionListProps = {
     actions: Action[]
@@ -11,10 +12,10 @@ type ActionListProps = {
 
 function actionSummary(action: Action, stats: CategoryStats | undefined, showYield: boolean) {
     const gain = (multiplier: number, stat: number | undefined) => multiplier * (stat ?? 0)
-    const quality = `Q ${gain(action.qualityMultiplier, stats?.quality)}`
-    const progress = `P: ${gain(action.progressMultiplier, stats?.progress)}`
+    const quality = `Q ${GameDataUtil.formatCompactNumber(gain(action.qualityMultiplier, stats?.quality))}`
+    const progress = `P: ${GameDataUtil.formatCompactNumber(gain(action.progressMultiplier, stats?.progress))}`
     return showYield
-        ? `Y ${gain(action.yieldMultiplier, stats?.yield)}, ${quality}, ${progress}`
+        ? `Y ${GameDataUtil.formatCompactNumber(gain(action.yieldMultiplier, stats?.yield))}, ${quality}, ${progress}`
         : `${quality}, ${progress}`
 }
 

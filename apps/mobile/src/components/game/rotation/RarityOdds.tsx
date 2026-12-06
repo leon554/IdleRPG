@@ -1,10 +1,9 @@
 import { View, Text, ScrollView } from 'react-native'
-import { CALCULATE_RARITIES_ODDS_SUM, type RarityDef } from '@idlerpg/shared/src/gameData'
+import { RARITY_LIST } from '@idlerpg/shared/src/gameData'
+import type { RarityOdds as RarityOddsMap } from '@idlerpg/shared/src/rarityOdds'
 import { GameDataUtil } from '@/util/game-data-util'
 
-export function RarityOdds({ rarities }: { rarities: Record<string, RarityDef> }) {
-    const oddsSum = CALCULATE_RARITIES_ODDS_SUM(rarities)
-
+export function RarityOdds({ odds }: { odds: RarityOddsMap }) {
     return (
         <View className='gap-1 mt-2'>
             <ScrollView
@@ -13,11 +12,11 @@ export function RarityOdds({ rarities }: { rarities: Record<string, RarityDef> }
                 showsVerticalScrollIndicator={false}
                 nestedScrollEnabled
             >
-                {Object.entries(rarities).map(([id, rarity]) => (
-                    <View key={id} className='flex-row items-center gap-1.5'>
+                {RARITY_LIST.filter((rarity) => rarity.id in odds).map((rarity) => (
+                    <View key={rarity.id} className='flex-row items-center gap-1.5'>
                         <View className='w-3 h-3 rounded-md' style={{ backgroundColor: rarity.color }} />
                         <Text className="text-textSecondary text-xs">
-                            {GameDataUtil.roundToSignificant(rarity.odds / oddsSum * 100)}%
+                            {GameDataUtil.roundToSignificant(odds[rarity.id] * 100)}%
                         </Text>
                     </View>
                 ))}

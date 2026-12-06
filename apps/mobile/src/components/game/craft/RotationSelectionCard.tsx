@@ -11,8 +11,8 @@ import { statsStore } from '@/stores/stats'
 import { startCraftTask, taskStore } from '@/stores/task'
 import { errorMessage } from '@/lib/api-service-layer/errors'
 import type { Action, Recipe, ResourceStack } from '@idlerpg/shared'
-import { RARITIES, craftRarityMultiplier } from '@idlerpg/shared/src/gameData'
-import { GameDataUtil } from '@/util/game-data-util'
+import { RARITY_LIST } from '@idlerpg/shared/src/gameData'
+import { craftingRarityOdds } from '@idlerpg/shared/src/rarityOdds'
 import { RotationStatBars } from '../rotation/RotationStatBars'
 import { RarityOdds } from '../rotation/RarityOdds'
 import { ActionList } from '../rotation/ActionList'
@@ -46,18 +46,15 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
     const maxGP = stats?.gatheringPoints ?? 0
     const progressMet = totals.progress >= recipe.progressRequirement
 
-    const rarities = useMemo(() => {
-        const inputs = requiredResources.map((r) => ({
+    const rarityOdds = useMemo(() => craftingRarityOdds(RARITY_LIST, {
+        quality: totals.quality,
+        requirement: recipe.qualityRequirement,
+        inputs: requiredResources.map((r) => ({
+            rarityId: selectedResources.find((s) => s.resource.id === r.resourceId)?.rarity.id ?? "common",
             amount: r.amount,
-            tier: selectedResources.find((s) => s.resource.id === r.resourceId)?.rarity.tier ?? 1,
-        }))
-        const craftableIds = new Set(selectedRecipe.stats.map((s) => s.rarityId))
-        const craftable = Object.fromEntries(Object.entries(RARITIES).filter(([id]) => craftableIds.has(id)))
-        return GameDataUtil.applyRarityMultiplier(
-            craftableIds.size > 0 ? craftable : RARITIES,
-            craftRarityMultiplier(Math.min(recipe.qualityRequirement, totals.quality) / recipe.qualityRequirement, inputs),
-        )
-    }, [requiredResources, selectedResources, selectedRecipe.stats, totals.quality, recipe.qualityRequirement])
+        })),
+        allowedRarityIds: selectedRecipe.stats.length > 0 ? selectedRecipe.stats.map((s) => s.rarityId) : undefined,
+    }), [requiredResources, selectedResources, selectedRecipe.stats, totals.quality, recipe.qualityRequirement])
 
     const maxCrafts = useMemo(() => Math.max(0, Math.min(...requiredResources.map((r) => {
         const stack = selectedResources.find((s) => s.resource.id === r.resourceId)
@@ -107,7 +104,7 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
                 { label: 'Quality', value: totals.quality, max: recipe.qualityRequirement, met: totals.quality >= recipe.qualityRequirement },
                 { label: 'Gathering Points', value: maxGP - totals.gpUsed, max: maxGP, unit: 'GP' },
             ]} />
-            <RarityOdds rarities={rarities} />
+            <RarityOdds odds={rarityOdds} />
             <ActionList actions={actions} stats={stats} showYield={false} onSelect={useAction} />
             <RotationList actions={usedActions} />
             <View className='mt-5'>

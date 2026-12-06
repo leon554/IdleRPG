@@ -51,15 +51,6 @@ export type GatheringGroupDef = {
 };
 
 
-export const CALCULATE_RARITIES_ODDS_SUM = (rarities: Record<string, RarityDef>) => Object.values(rarities).reduce((a, c) => a + c.odds, 0)
-export const CRAFT_INPUT_RARITY_BONUS = 0.5;
-
-export const craftRarityMultiplier = (qualityRatio: number, inputs: { tier: number; amount: number }[]): number => {
-  const totalAmount = inputs.reduce((sum, i) => sum + i.amount, 0);
-  const averageTier = totalAmount > 0 ? inputs.reduce((sum, i) => sum + i.tier * i.amount, 0) / totalAmount : 1;
-  return qualityRatio + (averageTier - 1) * CRAFT_INPUT_RARITY_BONUS;
-};
-
 export const MAX_LEVEL = 99;
 export const XP_CURVE = { firstLevelXp: 100, growth: 1.1 };
 
@@ -112,6 +103,10 @@ export const RARITIES = {
   mythical:  { name: "Mythical",  tier: 6, color: "#F2647A", odds: 1 },
 } satisfies Record<string, RarityDef>;
 export type RarityId = keyof typeof RARITIES;
+
+export const RARITY_LIST = (Object.entries(RARITIES) as [RarityId, RarityDef][])
+  .map(([id, def]) => ({ id, ...def }))
+  .sort((a, b) => a.tier - b.tier);
 
 
 export const BALANCE = {

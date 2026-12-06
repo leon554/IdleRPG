@@ -2,6 +2,7 @@ import type { EquipmentDef, PriceRange, ResourceDef } from "./gameData.js";
 
 export * from "./gameData.js"
 export * from "./errors.js"
+export * from "./rarityOdds.js"
 
 export type HealthResponse = {
     status: 'ok' | 'error';

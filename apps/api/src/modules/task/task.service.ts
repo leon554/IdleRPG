@@ -1,4 +1,4 @@
-import { calculateXp, craftRarityMultiplier, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimResult, type Rarity, type Resource, type TaskActionEntry, type TaskTarget } from "@idlerpg/shared";
+import { calculateXp, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimResult, type Rarity, type Resource, type TaskActionEntry, type TaskTarget } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { lockUser } from "../../db/helpers.js";
 import type { Connection } from "../../types/db.js";
@@ -8,7 +8,6 @@ import { getStatsPerCategory } from "../stats/stats.service.js";
 import * as inventoryService from "../inventory/inventory.service.js";
 import * as progressService from "../progress/progress.service.js";
 import * as notificationService from "../notification/notification.service.js";
-import { applyRarityMultiplier, getItemRarity } from "../../util/gameUtil/random.js";
 import * as taskRepo from "./task.repository.js";
 import { HOUR_MS, MARKET, TASK } from "../../constants.js";
 import type { CraftTarget, RequiredResource, TaskRequirements } from "./task.types.js";
@@ -136,23 +135,22 @@ async function claimGatherTask(userId: string, task: LockedTask, gatheringGroupI
     const succeeded = rotation.progress >= mainResource.progressRequirement;
     const successfulCycles = succeeded ? cycles : 0;
 
-    const qualityRatio = mainResource.qualityRequirement > 0 ? Math.min(rotation.quality, mainResource.qualityRequirement) / mainResource.qualityRequirement : 0;
-    const boostedRarities = Object.values(
-        applyRarityMultiplier(Object.fromEntries(rarities.map((r) => [r.id, r])), qualityRatio),
-    );
+    const rarityOdds = gatheringRarityOdds(rarities, { quality: rotation.quality, requirement: mainResource.qualityRequirement });
+    const rarityById = new Map(rarities.map((r) => [r.id, r]));
+    const rollGatheredRarity = () => rarityById.get(rollRarity(rarityOdds))!;
 
     const amountPerCycle = mainAmountPerCycle(Math.min(rotation.yield, mainResource.yieldRequirement), mainResource.yieldRequirement);
 
     const loot = new LootTally();
     let xpEarned = 0;
     for (let i = 0; i < successfulCycles; i++) {
-        const mainRarity = getItemRarity(boostedRarities);
+        const mainRarity = rollGatheredRarity();
         loot.add(mainResource, mainRarity, amountPerCycle);
         xpEarned += calculateXp(xpRate, mainResource.tier, mainRarity.tier);
 
         for (const secondary of secondaryResources) {
             if (Math.random() < secondary.dropChance) {
-                loot.add(secondary.resource, getItemRarity(boostedRarities), 1);
+                loot.add(secondary.resource, rollGatheredRarity(), 1);
             }
         }
     }
@@ -161,7 +159,6 @@ async function claimGatherTask(userId: string, task: LockedTask, gatheringGroupI
     await taskRepo.updateTaskAfterClaim(task.id, claimedUntil, task.completedCount + successfulCycles, tx);
     await progressService.addXp(userId, mainResource.categoryId, xpEarned, tx);
 
-    const rarityById = new Map(rarities.map((r) => [r.id, r]));
     const items: ClaimedItem[] = loot.entries().map(({ resource, rarity, amount }) => ({
         type: "resource",
         resource,
@@ -210,20 +207,16 @@ async function claimCraftTask(userId: string, task: LockedTask, tx: Connection):
     })), tx);
 
     const rarityById = new Map(rarities.map((r) => [r.id, r]));
-    const inputTiers = required.map((r) => ({
-        amount: r.amount,
-        tier: rarityById.get(inputRarityByResource.get(r.resourceId) ?? "")?.tier ?? 1,
-    }));
-    const qualityRatio = recipe.qualityRequirement > 0 ? Math.min(rotation.quality, recipe.qualityRequirement) / recipe.qualityRequirement : 0;
-    const craftable = output.rarityIds ? rarities.filter((r) => output.rarityIds!.has(r.id)) : rarities;
-    const boostedRarities = Object.values(applyRarityMultiplier(
-        Object.fromEntries((craftable.length > 0 ? craftable : rarities).map((r) => [r.id, r])),
-        craftRarityMultiplier(qualityRatio, inputTiers),
-    ));
+    const rarityOdds = craftingRarityOdds(rarities, {
+        quality: rotation.quality,
+        requirement: recipe.qualityRequirement,
+        inputs: required.map((r) => ({ rarityId: inputRarityByResource.get(r.resourceId)!, amount: r.amount })),
+        allowedRarityIds: output.rarityIds ? [...output.rarityIds] : undefined,
+    });
 
     const craftedByRarity = new Map<string, number>();
     for (let i = 0; i < crafts; i++) {
-        const rarityId = getItemRarity(boostedRarities).id;
+        const rarityId = rollRarity(rarityOdds);
         craftedByRarity.set(rarityId, (craftedByRarity.get(rarityId) ?? 0) + 1);
     }
 

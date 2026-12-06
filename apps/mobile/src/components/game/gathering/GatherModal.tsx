@@ -8,10 +8,10 @@ import { statsStore } from '@/stores/stats'
 import { startGatherTask, taskStore } from '@/stores/task'
 import { errorMessage } from '@/lib/api-service-layer/errors'
 import { Action, GatheringGroup} from '@idlerpg/shared'
-import { RARITIES } from '@idlerpg/shared/src/gameData'
+import { RARITY_LIST } from '@idlerpg/shared/src/gameData'
+import { gatheringRarityOdds } from '@idlerpg/shared/src/rarityOdds'
 import { Button } from '@/components/primitives/Button'
 import { toast } from '@/components/primitives/Toast'
-import { GameDataUtil } from '@/util/game-data-util'
 import { RotationStatBars } from '../rotation/RotationStatBars'
 import { RarityOdds } from '../rotation/RarityOdds'
 import { ActionList } from '../rotation/ActionList'
@@ -38,7 +38,7 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
     const resource = selectedGatheringGroup.mainResource
     const [usedGP, setUsedGP] = useState(0)
     const [usedActions, setUsedActions] = useState<Action[]>([])
-    const rarities = GameDataUtil.applyRarityMultiplier(RARITIES, (Math.min(selectedGatheringGroup.mainResource.qualityRequirement, progress.quality)/selectedGatheringGroup.mainResource.qualityRequirement))
+    const rarityOdds = gatheringRarityOdds(RARITY_LIST, { quality: progress.quality, requirement: selectedGatheringGroup.mainResource.qualityRequirement })
 
     useEffect(() => {
         if(usedGP >= stats.gatheringPoints && progress.progress < selectedGatheringGroup.mainResource.progressRequirement){
@@ -97,7 +97,7 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
                 { label: `Yield ${calculateYieldMultiplie()}x`, value: progress.yield, max: resource.yieldRequirement, met: progress.yield >= resource.yieldRequirement },
                 { label: 'Gathering Points', value: (stats?.gatheringPoints ?? 0) - usedGP, max: stats?.gatheringPoints ?? 0, unit: 'GP' },
             ]} />
-            <RarityOdds rarities={rarities} />
+            <RarityOdds odds={rarityOdds} />
             <ActionList actions={actions} stats={stats} showYield onSelect={useAction} />
             <RotationList actions={usedActions} />
             <View className='flex-row gap-3 mt-5'>

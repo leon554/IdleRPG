@@ -1,5 +1,5 @@
 import type { Inventory, Rarity } from "@idlerpg/shared";
-import { EQUIPMENT, RARITIES, RESOURCES, type RarityDef, type RarityId } from "@idlerpg/shared/src/gameData";
+import { EQUIPMENT, RARITY_LIST, RESOURCES } from "@idlerpg/shared/src/gameData";
 import type { ItemRef } from "../item/itemImages";
 
 export type OrderChoice = {
@@ -12,9 +12,7 @@ export type OrderChoice = {
 };
 
 
-export const ALL_RARITIES: Rarity[] = (Object.entries(RARITIES) as [RarityId, RarityDef][])
-    .map(([id, def]) => ({ id, ...def }))
-    .sort((a, b) => a.tier - b.tier);
+export const ALL_RARITIES: Rarity[] = RARITY_LIST;
 
 
 export const BUY_CHOICES: OrderChoice[] = [

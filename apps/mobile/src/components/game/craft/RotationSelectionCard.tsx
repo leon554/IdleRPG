@@ -55,7 +55,7 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
         const craftable = Object.fromEntries(Object.entries(RARITIES).filter(([id]) => craftableIds.has(id)))
         return GameDataUtil.applyRarityMultiplier(
             craftableIds.size > 0 ? craftable : RARITIES,
-            craftRarityMultiplier(totals.quality / recipe.qualityRequirement, inputs),
+            craftRarityMultiplier(Math.min(recipe.qualityRequirement, totals.quality) / recipe.qualityRequirement, inputs),
         )
     }, [requiredResources, selectedResources, selectedRecipe.stats, totals.quality, recipe.qualityRequirement])
 

@@ -38,7 +38,7 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
     const resource = selectedGatheringGroup.mainResource
     const [usedGP, setUsedGP] = useState(0)
     const [usedActions, setUsedActions] = useState<Action[]>([])
-    const rarities = GameDataUtil.applyRarityMultiplier(RARITIES, (progress.quality/selectedGatheringGroup.mainResource.qualityRequirement))
+    const rarities = GameDataUtil.applyRarityMultiplier(RARITIES, (Math.min(selectedGatheringGroup.mainResource.qualityRequirement, progress.quality)/selectedGatheringGroup.mainResource.qualityRequirement))
 
     useEffect(() => {
         if(usedGP >= stats.gatheringPoints && progress.progress < selectedGatheringGroup.mainResource.progressRequirement){
@@ -60,7 +60,7 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
     }
 
     function calculateYieldMultiplie(){
-        return `${Math.floor((progress.yield/selectedGatheringGroup.mainResource.yieldRequirement)/0.25)}`
+        return `${Math.floor((Math.min(selectedGatheringGroup.mainResource.yieldRequirement, progress.yield)/selectedGatheringGroup.mainResource.yieldRequirement)/0.25)}`
     }
 
     async function start(){

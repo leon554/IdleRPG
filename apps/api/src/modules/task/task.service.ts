@@ -136,12 +136,12 @@ async function claimGatherTask(userId: string, task: LockedTask, gatheringGroupI
     const succeeded = rotation.progress >= mainResource.progressRequirement;
     const successfulCycles = succeeded ? cycles : 0;
 
-    const qualityRatio = mainResource.qualityRequirement > 0 ? rotation.quality / mainResource.qualityRequirement : 0;
+    const qualityRatio = mainResource.qualityRequirement > 0 ? Math.min(rotation.quality, mainResource.qualityRequirement) / mainResource.qualityRequirement : 0;
     const boostedRarities = Object.values(
         applyRarityMultiplier(Object.fromEntries(rarities.map((r) => [r.id, r])), qualityRatio),
     );
 
-    const amountPerCycle = mainAmountPerCycle(rotation.yield, mainResource.yieldRequirement);
+    const amountPerCycle = mainAmountPerCycle(Math.min(rotation.yield, mainResource.yieldRequirement), mainResource.yieldRequirement);
 
     const loot = new LootTally();
     let xpEarned = 0;
@@ -214,7 +214,7 @@ async function claimCraftTask(userId: string, task: LockedTask, tx: Connection):
         amount: r.amount,
         tier: rarityById.get(inputRarityByResource.get(r.resourceId) ?? "")?.tier ?? 1,
     }));
-    const qualityRatio = recipe.qualityRequirement > 0 ? rotation.quality / recipe.qualityRequirement : 0;
+    const qualityRatio = recipe.qualityRequirement > 0 ? Math.min(rotation.quality, recipe.qualityRequirement) / recipe.qualityRequirement : 0;
     const craftable = output.rarityIds ? rarities.filter((r) => output.rarityIds!.has(r.id)) : rarities;
     const boostedRarities = Object.values(applyRarityMultiplier(
         Object.fromEntries((craftable.length > 0 ? craftable : rarities).map((r) => [r.id, r])),

@@ -162,6 +162,7 @@ export const CATEGORIES = {
   woodworking: { name: "Woodworking", type: "crafting",  xpRate: 15, ...baseCategoryStats },
   tooling:     { name: "Tooling",     type: "crafting",  xpRate: 15, ...baseCategoryStats },
   tailoring:   { name: "Tailoring",   type: "crafting",  xpRate: 15, ...baseCategoryStats },
+  leatherworking: { name: "Leatherworking", type: "crafting", xpRate: 15, ...baseCategoryStats },
 } satisfies Record<string, CategoryDef>;
 export type CategoryId = keyof typeof CATEGORIES;
 
@@ -173,6 +174,7 @@ export const EQUIPMENT_TYPES = {
   hammer:   { name: "Hammer" },
   saw:      { name: "Saw" },
   tailoringNeedle:  { name: "Tailoring Needle" },
+  leatherKnife:     { name: "Leather Knife" },
   chisel:   { name: "Chisel" },
   off_hand: { name: "Off Hand" },
   head:     { name: "Head" },
@@ -222,6 +224,12 @@ export const RESOURCES = {
   flax_cloth:       resource("tailoring",    "Flax Cloth",     3),
   silk_cloth:       resource("tailoring",    "Silk Cloth",     4),
   spider_silk_cloth:resource("tailoring",    "Spider Silk Cloth",5),
+
+  rough_leather:    resource("leatherworking", "Rough Leather",    1),
+  soft_leather:     resource("leatherworking", "Soft Leather",     2),
+  sturdy_leather:   resource("leatherworking", "Sturdy Leather",   3),
+  hardened_leather: resource("leatherworking", "Hardened Leather", 4),
+  primal_leather:   resource("leatherworking", "Primal Leather",   5),
 
   seeds:            resource("foraging",    "Seeds",           1),
   moss:             resource("foraging",    "Moss",            1),
@@ -298,7 +306,8 @@ export const MAIN_HAND_TYPES = {
   smithing:    "hammer",
   woodworking: "saw",
   tooling:     "chisel",
-  tailoring:   "tailoringNeedle"
+  tailoring:   "tailoringNeedle",
+  leatherworking: "leatherKnife",
 } satisfies Record<CategoryId, EquipmentTypeId>;
 
 export const SLOT_LAYOUT = [
@@ -345,6 +354,8 @@ const tool = (
 });
 
 const CLOTHING_CATEGORIES: CategoryId[] = ["tailoring", "foraging", "hunting"];
+const LEATHER_CATEGORIES: CategoryId[] = ["mining", "logging", "smithing", "woodworking", "tooling", "leatherworking"];
+const ANY_CATEGORY: CategoryId[] = [];
 const ACCESSORY_STAT_SCALE = 0.5;
 
 export const EQUIPMENT = {
@@ -353,30 +364,35 @@ export const EQUIPMENT = {
   iron_spade:         tool("Iron Spade",         ["foraging"],        "spade",   1, 1),
   iron_spear:         tool("Iron Spear",         ["hunting"],         "spear",   1, 1),
   iron_needle:        tool("Iron Needle",        ["tailoring"],       "tailoringNeedle", 1, 1),
+  iron_leather_knife:    tool("Iron Leather Knife",    ["leatherworking"],  "leatherKnife", 1, 1),
 
   gold_pickaxe:       tool("Gold Pickaxe",       ["mining"],          "pickaxe", 2, 10),
   gold_axe:           tool("Gold Axe",           ["logging"],         "axe",     2, 10),
   gold_spade:         tool("Gold Spade",         ["foraging"],        "spade",   2, 10),
   gold_spear:         tool("Gold Spear",         ["hunting"],         "spear",   2, 10),
   gold_needle:        tool("Gold Needle",        ["tailoring"],       "tailoringNeedle", 2, 10),
+  gold_leather_knife:    tool("Gold Leather Knife",    ["leatherworking"],  "leatherKnife", 2, 10),
 
   diamond_pickaxe:    tool("Diamond Pickaxe",    ["mining"],          "pickaxe", 3, 25),
   diamond_axe:        tool("Diamond Axe",        ["logging"],         "axe",     3, 25),
   diamond_spade:      tool("Diamond Spade",      ["foraging"],        "spade",   3, 25),
   diamond_spear:      tool("Diamond Spear",      ["hunting"],         "spear",   3, 25),
   diamond_needle:     tool("Diamond Needle",     ["tailoring"],       "tailoringNeedle", 3, 25),
+  diamond_leather_knife: tool("Diamond Leather Knife", ["leatherworking"],  "leatherKnife", 3, 25),
 
   mossium_pickaxe:    tool("Mossium Pickaxe",    ["mining"],          "pickaxe", 4, 45),
   mossium_axe:        tool("Mossium Axe",        ["logging"],         "axe",     4, 45),
   mossium_spade:      tool("Mossium Spade",      ["foraging"],        "spade",   4, 45),
   mossium_spear:      tool("Mossium Spear",      ["hunting"],         "spear",   4, 45),
   mossium_needle:     tool("Mossium Needle",     ["tailoring"],       "tailoringNeedle", 4, 45),
+  mossium_leather_knife: tool("Mossium Leather Knife", ["leatherworking"],  "leatherKnife", 4, 45),
 
   magmite_pickaxe:    tool("Magmite Pickaxe",    ["mining"],          "pickaxe", 5, 75),
   magmite_axe:        tool("Magmite Axe",        ["logging"],         "axe",     5, 75),
   magmite_spade:      tool("Magmite Spade",      ["foraging"],        "spade",   5, 75),
   magmite_spear:      tool("Magmite Spear",      ["hunting"],         "spear",   5, 75),
   magmite_needle:     tool("Magmite Needle",     ["tailoring"],       "tailoringNeedle", 5, 75),
+  magmite_leather_knife: tool("Magmite Leather Knife", ["leatherworking"],  "leatherKnife", 5, 75),
 
   jute_shirt:         tool("Jute Shirt",         CLOTHING_CATEGORIES, "torso",   1, 1),
   jute_pants:         tool("Jute Pants",         CLOTHING_CATEGORIES, "legs",    1, 1),
@@ -402,6 +418,36 @@ export const EQUIPMENT = {
   spider_silk_pants:  tool("Spider Silk Pants",  CLOTHING_CATEGORIES, "legs",    5, 75),
   spider_silk_gloves: tool("Spider Silk Gloves", CLOTHING_CATEGORIES, "hands",   5, 75, ACCESSORY_STAT_SCALE),
   spider_silk_hat:    tool("Spider Silk Hat",    CLOTHING_CATEGORIES, "head",    5, 75, ACCESSORY_STAT_SCALE),
+
+  rough_leather_tunic:  tool("Rough Leather Tunic",  LEATHER_CATEGORIES, "torso", 1, 1),
+  rough_leather_pants:  tool("Rough Leather Pants",  LEATHER_CATEGORIES, "legs",  1, 1),
+  rough_leather_gloves: tool("Rough Leather Gloves", LEATHER_CATEGORIES, "hands", 1, 1, ACCESSORY_STAT_SCALE),
+  rough_leather_hood:   tool("Rough Leather Hood",   LEATHER_CATEGORIES, "head",  1, 1, ACCESSORY_STAT_SCALE),
+  rough_leather_boots:  tool("Rough Leather Boots",  ANY_CATEGORY,       "feet",  1, 1, ACCESSORY_STAT_SCALE),
+
+  soft_leather_tunic:  tool("Soft Leather Tunic",  LEATHER_CATEGORIES, "torso", 2, 10),
+  soft_leather_pants:  tool("Soft Leather Pants",  LEATHER_CATEGORIES, "legs",  2, 10),
+  soft_leather_gloves: tool("Soft Leather Gloves", LEATHER_CATEGORIES, "hands", 2, 10, ACCESSORY_STAT_SCALE),
+  soft_leather_hood:   tool("Soft Leather Hood",   LEATHER_CATEGORIES, "head",  2, 10, ACCESSORY_STAT_SCALE),
+  soft_leather_boots:  tool("Soft Leather Boots",  ANY_CATEGORY,       "feet",  2, 10, ACCESSORY_STAT_SCALE),
+
+  sturdy_leather_tunic:  tool("Sturdy Leather Tunic",  LEATHER_CATEGORIES, "torso", 3, 25),
+  sturdy_leather_pants:  tool("Sturdy Leather Pants",  LEATHER_CATEGORIES, "legs",  3, 25),
+  sturdy_leather_gloves: tool("Sturdy Leather Gloves", LEATHER_CATEGORIES, "hands", 3, 25, ACCESSORY_STAT_SCALE),
+  sturdy_leather_hood:   tool("Sturdy Leather Hood",   LEATHER_CATEGORIES, "head",  3, 25, ACCESSORY_STAT_SCALE),
+  sturdy_leather_boots:  tool("Sturdy Leather Boots",  ANY_CATEGORY,       "feet",  3, 25, ACCESSORY_STAT_SCALE),
+
+  hardened_leather_tunic:  tool("Hardened Leather Tunic",  LEATHER_CATEGORIES, "torso", 4, 45),
+  hardened_leather_pants:  tool("Hardened Leather Pants",  LEATHER_CATEGORIES, "legs",  4, 45),
+  hardened_leather_gloves: tool("Hardened Leather Gloves", LEATHER_CATEGORIES, "hands", 4, 45, ACCESSORY_STAT_SCALE),
+  hardened_leather_hood:   tool("Hardened Leather Hood",   LEATHER_CATEGORIES, "head",  4, 45, ACCESSORY_STAT_SCALE),
+  hardened_leather_boots:  tool("Hardened Leather Boots",  ANY_CATEGORY,       "feet",  4, 45, ACCESSORY_STAT_SCALE),
+
+  primal_leather_tunic:  tool("Primal Leather Tunic",  LEATHER_CATEGORIES, "torso", 5, 75),
+  primal_leather_pants:  tool("Primal Leather Pants",  LEATHER_CATEGORIES, "legs",  5, 75),
+  primal_leather_gloves: tool("Primal Leather Gloves", LEATHER_CATEGORIES, "hands", 5, 75, ACCESSORY_STAT_SCALE),
+  primal_leather_hood:   tool("Primal Leather Hood",   LEATHER_CATEGORIES, "head",  5, 75, ACCESSORY_STAT_SCALE),
+  primal_leather_boots:  tool("Primal Leather Boots",  ANY_CATEGORY,       "feet",  5, 75, ACCESSORY_STAT_SCALE),
 } satisfies Record<string, EquipmentDef>;
 
 export type EquipmentId = keyof typeof EQUIPMENT;
@@ -478,6 +524,42 @@ export const RECIPES = {
   spider_silk_gloves: recipe("Spider Silk Gloves", "tailoring", { equipment: "spider_silk_gloves" }, 1, 75, 5, { spider_silk_cloth: 1 }),
   spider_silk_hat:    recipe("Spider Silk Hat",    "tailoring", { equipment: "spider_silk_hat" },    1, 75, 5, { spider_silk_cloth: 1 }),
 
+  rough_leather:     recipe("Rough Leather",     "leatherworking", { resource: "rough_leather" }, 1, 1,  1, { rabbit_hide: 2 }),
+  soft_leather:      recipe("Soft Leather",      "leatherworking", { resource: "soft_leather" }, 1, 10, 2, { deer_hide: 2 }),
+  sturdy_leather:    recipe("Sturdy Leather",    "leatherworking", { resource: "sturdy_leather" }, 1, 25, 3, { boar_hide: 2 }),
+  hardened_leather:  recipe("Hardened Leather",  "leatherworking", { resource: "hardened_leather" }, 1, 45, 4, { wolf_hide: 2 }),
+  primal_leather:    recipe("Primal Leather",    "leatherworking", { resource: "primal_leather" }, 1, 75, 5, { bear_hide: 2 }),
+
+  rough_leather_tunic:  recipe("Rough Leather Tunic",  "leatherworking", { equipment: "rough_leather_tunic" },  1, 1,  1, { rough_leather: 2 }),
+  rough_leather_pants:  recipe("Rough Leather Pants",  "leatherworking", { equipment: "rough_leather_pants" },  1, 1,  1, { rough_leather: 2 }),
+  rough_leather_gloves: recipe("Rough Leather Gloves", "leatherworking", { equipment: "rough_leather_gloves" }, 1, 1,  1, { rough_leather: 1 }),
+  rough_leather_hood:   recipe("Rough Leather Hood",   "leatherworking", { equipment: "rough_leather_hood" },    1, 1,  1, { rough_leather: 1 }),
+  rough_leather_boots:  recipe("Rough Leather Boots",  "leatherworking", { equipment: "rough_leather_boots" },  1, 1,  1, { rough_leather: 1, pine_planks: 1 }),
+
+  soft_leather_tunic:  recipe("Soft Leather Tunic",  "leatherworking", { equipment: "soft_leather_tunic" },  1, 10, 2, { soft_leather: 2 }),
+  soft_leather_pants:  recipe("Soft Leather Pants",  "leatherworking", { equipment: "soft_leather_pants" },  1, 10, 2, { soft_leather: 2 }),
+  soft_leather_gloves: recipe("Soft Leather Gloves", "leatherworking", { equipment: "soft_leather_gloves" }, 1, 10, 2, { soft_leather: 1 }),
+  soft_leather_hood:   recipe("Soft Leather Hood",   "leatherworking", { equipment: "soft_leather_hood" },    1, 10, 2, { soft_leather: 1 }),
+  soft_leather_boots:  recipe("Soft Leather Boots",  "leatherworking", { equipment: "soft_leather_boots" },  1, 10, 2, { soft_leather: 1, oak_planks: 1 }),
+
+  sturdy_leather_tunic:  recipe("Sturdy Leather Tunic",  "leatherworking", { equipment: "sturdy_leather_tunic" },  1, 25, 3, { sturdy_leather: 2 }),
+  sturdy_leather_pants:  recipe("Sturdy Leather Pants",  "leatherworking", { equipment: "sturdy_leather_pants" },  1, 25, 3, { sturdy_leather: 2 }),
+  sturdy_leather_gloves: recipe("Sturdy Leather Gloves", "leatherworking", { equipment: "sturdy_leather_gloves" }, 1, 25, 3, { sturdy_leather: 1 }),
+  sturdy_leather_hood:   recipe("Sturdy Leather Hood",   "leatherworking", { equipment: "sturdy_leather_hood" },    1, 25, 3, { sturdy_leather: 1 }),
+  sturdy_leather_boots:  recipe("Sturdy Leather Boots",  "leatherworking", { equipment: "sturdy_leather_boots" },  1, 25, 3, { sturdy_leather: 1, maple_planks: 1 }),
+
+  hardened_leather_tunic:  recipe("Hardened Leather Tunic",  "leatherworking", { equipment: "hardened_leather_tunic" },  1, 45, 4, { hardened_leather: 2 }),
+  hardened_leather_pants:  recipe("Hardened Leather Pants",  "leatherworking", { equipment: "hardened_leather_pants" },  1, 45, 4, { hardened_leather: 2 }),
+  hardened_leather_gloves: recipe("Hardened Leather Gloves", "leatherworking", { equipment: "hardened_leather_gloves" }, 1, 45, 4, { hardened_leather: 1 }),
+  hardened_leather_hood:   recipe("Hardened Leather Hood",   "leatherworking", { equipment: "hardened_leather_hood" },    1, 45, 4, { hardened_leather: 1 }),
+  hardened_leather_boots:  recipe("Hardened Leather Boots",  "leatherworking", { equipment: "hardened_leather_boots" },  1, 45, 4, { hardened_leather: 1, mahogany_planks: 1 }),
+
+  primal_leather_tunic:  recipe("Primal Leather Tunic",  "leatherworking", { equipment: "primal_leather_tunic" },  1, 75, 5, { primal_leather: 2 }),
+  primal_leather_pants:  recipe("Primal Leather Pants",  "leatherworking", { equipment: "primal_leather_pants" },  1, 75, 5, { primal_leather: 2 }),
+  primal_leather_gloves: recipe("Primal Leather Gloves", "leatherworking", { equipment: "primal_leather_gloves" }, 1, 75, 5, { primal_leather: 1 }),
+  primal_leather_hood:   recipe("Primal Leather Hood",   "leatherworking", { equipment: "primal_leather_hood" },    1, 75, 5, { primal_leather: 1 }),
+  primal_leather_boots:  recipe("Primal Leather Boots",  "leatherworking", { equipment: "primal_leather_boots" },  1, 75, 5, { primal_leather: 1, redwood_planks: 1 }),
+
   pine_coal:        recipe("Pine Coal",        "smithing", { resource: "coal" }, 1, 1,  1, { pine_log: 1 }),
   oak_coal:         recipe("Oak Coal",         "smithing", { resource: "coal" }, 2, 10, 2, { oak_log: 1 }),
   maple_coal:       recipe("Maple Coal",       "smithing", { resource: "coal" }, 3, 25, 3, { maple_log: 1 }),
@@ -495,29 +577,34 @@ export const RECIPES = {
   iron_spade:       recipe("Iron Spade",       "tooling", { equipment: "iron_spade" },      1, 1,  1, { iron: 2, pine_planks: 2 }),
   iron_spear:       recipe("Iron Spear",       "tooling", { equipment: "iron_spear" },      1, 1,  1, { iron: 2, pine_planks: 2 }),
   iron_needle:      recipe("Iron Needle",      "tooling", { equipment: "iron_needle" },     1, 1,  1, { iron: 2, pine_planks: 2 }),
+  iron_leather_knife:    recipe("Iron Leather Knife",    "tooling", { equipment: "iron_leather_knife" },   1, 1,  1, { iron: 2, pine_planks: 2 }),
 
   gold_pickaxe:     recipe("Gold Pickaxe",     "tooling", { equipment: "gold_pickaxe" },   1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
   gold_axe:         recipe("Gold Axe",         "tooling", { equipment: "gold_axe" },       1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
   gold_spade:       recipe("Gold Spade",       "tooling", { equipment: "gold_spade" },     1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
   gold_spear:       recipe("Gold Spear",       "tooling", { equipment: "gold_spear" },     1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
   gold_needle:      recipe("Gold Needle",      "tooling", { equipment: "gold_needle" },    1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
+  gold_leather_knife:    recipe("Gold Leather Knife",    "tooling", { equipment: "gold_leather_knife" },  1, 10, 2, { gold_bar: 2, oak_planks: 2 }),
 
   diamond_pickaxe:  recipe("Diamond Pickaxe",  "tooling", { equipment: "diamond_pickaxe" },     1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
   diamond_axe:      recipe("Diamond Axe",      "tooling", { equipment: "diamond_axe" },         1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
   diamond_spade:    recipe("Diamond Spade",    "tooling", { equipment: "diamond_spade" },       1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
   diamond_spear:    recipe("Diamond Spear",    "tooling", { equipment: "diamond_spear" },       1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
   diamond_needle:   recipe("Diamond Needle",   "tooling", { equipment: "diamond_needle" },      1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
+  diamond_leather_knife: recipe("Diamond Leather Knife", "tooling", { equipment: "diamond_leather_knife" }, 1, 25, 3, { diamond_bar: 2, maple_planks: 2 }),
 
   mossium_pickaxe:  recipe("Mossium Pickaxe",  "tooling", { equipment: "mossium_pickaxe" },   1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
   mossium_axe:      recipe("Mossium Axe",      "tooling", { equipment: "mossium_axe" },       1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
   mossium_spade:    recipe("Mossium Spade",    "tooling", { equipment: "mossium_spade" },     1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
   mossium_spear:    recipe("Mossium Spear",    "tooling", { equipment: "mossium_spear" },     1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
   mossium_needle:   recipe("Mossium Needle",   "tooling", { equipment: "mossium_needle" },    1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
+  mossium_leather_knife: recipe("Mossium Leather Knife", "tooling", { equipment: "mossium_leather_knife" }, 1, 45, 4, { mossium_bar: 2, mahogany_planks: 2 }),
 
   magmite_pickaxe:  recipe("Magmite Pickaxe",  "tooling", { equipment: "magmite_pickaxe" }, 1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
   magmite_axe:      recipe("Magmite Axe",      "tooling", { equipment: "magmite_axe" },     1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
   magmite_spade:    recipe("Magmite Spade",    "tooling", { equipment: "magmite_spade" },   1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
   magmite_spear:    recipe("Magmite Spear",    "tooling", { equipment: "magmite_spear" },   1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
   magmite_needle:   recipe("Magmite Needle",   "tooling", { equipment: "magmite_needle" },  1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
+  magmite_leather_knife: recipe("Magmite Leather Knife", "tooling", { equipment: "magmite_leather_knife" }, 1, 75, 5, { magmite_bar: 2, redwood_planks: 2 }),
 } satisfies Record<string, RecipeDef>;
 

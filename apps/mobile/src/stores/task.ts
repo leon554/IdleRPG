@@ -31,10 +31,10 @@ const startTask = async (path: string, body: object) => {
     taskStore.setState({ starting: true });
     try {
         await request(path, { method: "POST", body: JSON.stringify(body) });
-        await refresh("task", "inventory", "progress");
+        await refresh("task", "inventory", "progress", "quests");
     } catch (error) {
         if (isApiError(error, "task_already_active")) await loadActiveTask().catch(() => {});
-        if (isApiError(error, "inventory_full")) await refresh("task", "inventory", "progress").catch(() => {});
+        if (isApiError(error, "inventory_full")) await refresh("task", "inventory", "progress", "quests").catch(() => {});
         throw error; 
     } finally {
         taskStore.setState({ starting: false, status: "ready"});
@@ -52,7 +52,7 @@ export const claimTask = async (): Promise<ClaimResult> => {
     taskStore.setState({ status: "loading" });
     try {
         const result = await request<ClaimResult>("/gamedata/tasks/claim", { method: "POST" });
-        await refresh("task", "stats", "inventory", "progress");
+        await refresh("task", "stats", "inventory", "progress", "quests");
         return result;
     } finally {
         taskStore.setState({ status: "ready" });
@@ -63,7 +63,7 @@ export const stopTask = async (): Promise<ClaimResult | null> => {
     taskStore.setState({ status: "loading" });
     try {
         const result = await request<ClaimResult | null>("/gamedata/tasks/stop-task", { method: "POST" });
-        await refresh("task", "stats", "inventory", "progress");
+        await refresh("task", "stats", "inventory", "progress", "quests");
         return result;
     } finally {
         taskStore.setState({ status: "ready" });

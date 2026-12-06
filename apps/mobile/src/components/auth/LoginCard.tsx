@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Text, View } from "react-native";
+import { Link } from "expo-router";
 import { Button } from "../primitives/Button";
 import { Card } from "../primitives/Card";
 import { TextBox, TextBoxRef } from "../primitives/TextBox";
@@ -60,6 +61,10 @@ export function LoginCard() {
                 fullWidth
                 onPress={handleLogin}
             />
+
+            <Text className="text-center text-textMuted">
+                New here? <Link href="/signup" replace className="text-primary underline">Create an account</Link>
+            </Text>
         </Card>
     );
 }

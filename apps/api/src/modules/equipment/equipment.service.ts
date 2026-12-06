@@ -6,6 +6,7 @@ import { badRequest, conflict, forbidden, notFound } from "../../http/errors.js"
 import type { Connection } from "../../types/db.js";
 import * as inventoryService from "../inventory/inventory.service.js";
 import * as progressService from "../progress/progress.service.js";
+import * as questService from "../quest/quest.service.js";
 import * as taskService from "../task/task.service.js";
 import * as equipmentRepo from "./equipment.repository.js";
 
@@ -44,6 +45,7 @@ export async function equip(userId: string, { slotId, equipmentId, rarityId }: E
         }
 
         await equipmentRepo.upsertEquipped(userId, slotId, equipmentId, rarityId, tx);
+        await questService.recordEvents(userId, [{ type: "equip", equipmentId, amount: 1 }], tx);
         return getEquipment(userId, tx);
     });
 }

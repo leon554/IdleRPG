@@ -4,7 +4,7 @@ import { armourEntries, armourName, CLOTH_ARMOUR, LEATHER_ARMOUR, type ArmourLin
 import type { EquipmentId } from "./equipment/index.js";
 import { toolEntries, toolName, type ToolKindDef } from "./equipment/tools.js";
 import { RESOURCES, type ResourceId } from "./resources.js";
-import { materialInputs, TIERS, type Material, type MaterialAmounts, type Tier } from "./tiers.js";
+import { materialInputs, TIERS, type Material, type MaterialAmounts, type MaterialId, type Tier } from "./tiers.js";
 import type { RecipeDef, RecipeOutput } from "./types.js";
 
 const recipe = (
@@ -20,25 +20,27 @@ const recipe = (
     return { name, category, output, outputQuantity, levelRequirement, progressRequirement, qualityRequirement, inputs };
 };
 
-const processing = (
-    output: Material,
+type CharcoalId<Log> = Log extends `${infer Wood}_log` ? `${Wood}_coal` : never;
+
+const processing = <M extends Material>(
+    output: M,
     category: CategoryId,
     inputs: MaterialAmounts,
     levelRequirement = (tier: Tier) => tier.levelRequirement,
-): Record<string, RecipeDef> =>
+) =>
     Object.fromEntries(TIERS.map((tier) => {
-        const id = tier.materials[output];
+        const id: ResourceId = tier.materials[output];
         const def = recipe(RESOURCES[id].itemName, category, { resource: id }, 1, levelRequirement(tier), tier.tier, materialInputs(tier, inputs));
         return [id, def];
-    }));
+    })) as Record<MaterialId<M>, RecipeDef>;
 
-const charcoal = (): Record<string, RecipeDef> =>
+const charcoal = () =>
     Object.fromEntries(TIERS.map((tier) => {
         const log = tier.materials.log;
         const name = RESOURCES[log].itemName.replace("Log", "Coal");
         const def = recipe(name, "smithing", { resource: "coal" }, tier.tier, tier.gatheringLevelRequirement, tier.tier, { [log]: 1 });
         return [log.replace("_log", "_coal"), def];
-    }));
+    })) as Record<CharcoalId<MaterialId<"log">>, RecipeDef>;
 
 const armourRecipe = (id: EquipmentId, piece: ArmourPiece, tier: Tier, line: ArmourLine) =>
     recipe(armourName(line, piece, tier), line.craftedIn, { equipment: id }, 1, tier.levelRequirement, tier.tier, materialInputs(tier, piece.cost));

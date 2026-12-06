@@ -14,14 +14,14 @@ import RecipeCard from '@/components/game/craft/RecipeCard';
 import { groupRecipesByOutput, type RecipeGroup } from '@/components/game/craft/recipeGroups';
 
 export default function RecipeScreen() {
-    const { category } = useLocalSearchParams<{ category: string }>();
+    const { category, tab: initialTab } = useLocalSearchParams<{ category: string; tab?: string }>();
     const recipes = useStore(staticDataStore, (s) => s.recipes[category])
     const groups = useMemo(() => groupRecipesByOutput(recipes ?? [])
         .sort((a, b) => a.recipes[0].recipe.levelRequirement - b.recipes[0].recipe.levelRequirement)
     , [recipes])
 
     const [selectedGroup, setSelectedGroup] = useState<RecipeGroup | null>(null)
-    const [tab, setTab] = useState<"recipes" | "equipment">("recipes")
+    const [tab, setTab] = useState<"recipes" | "equipment">(initialTab === "equipment" ? "equipment" : "recipes")
 
 
     return (

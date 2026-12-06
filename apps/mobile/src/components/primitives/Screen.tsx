@@ -24,7 +24,7 @@ export function Screen({
                 <ScrollView
                     keyboardShouldPersistTaps="handled"
                     showsVerticalScrollIndicator={false}
-                    contentContainerClassName={`grow gap-4 ${padding} ${className}`}
+                    contentContainerClassName={`grow ${padding} ${className}`}
                     {...rest}
                 >
                     {children}

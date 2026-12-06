@@ -13,11 +13,11 @@ import { EquipmentTab } from '@/components/game/equipment/EquipmentTab';
 import GatheringGroupCard from '@/components/game/gathering/GatheringGroupCard';
 
 export default function CategoryScreen() {
-    const { category } = useLocalSearchParams<{ category: string }>();
+    const { category, tab: initialTab } = useLocalSearchParams<{ category: string; tab?: string }>();
     const ggsForCategory = useStore(staticDataStore, (s) => s.ggPerCategory[category]);
 
     const [selectedGatheringGroup, setSelectedGatheringGroup] = useState<GatheringGroup | null>(null)
-    const [tab, setTab] = useState<"gather" | "equipment">("gather")
+    const [tab, setTab] = useState<"gather" | "equipment">(initialTab === "equipment" ? "equipment" : "gather")
 
     const ggs = ggsForCategory ?? [];
     const name = ggs[0]?.category ?? "Unknown category";

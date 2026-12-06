@@ -505,3 +505,17 @@ export const notificationDismissal = pgTable(
     index("notificationDismissal_notificationId_index").on(t.notificationId),
   ],
 );
+
+export const questProgress = pgTable(
+  "questProgress",
+  {
+    userId: uuid().notNull().references(() => users.id, { onDelete: "cascade" }),
+    questId: text().notNull(),
+    progress: jsonb().$type<Record<string, number>>().notNull().default({}),
+    startedAt: timestamptz().notNull().defaultNow(),
+    claimedAt: timestamptz(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.questId] }),
+  ],
+);

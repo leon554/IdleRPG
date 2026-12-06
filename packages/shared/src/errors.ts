@@ -38,6 +38,10 @@ export const ERROR_CODES = [
   "cannot_fill_own_listing",
   "listing_not_active",
   "item_not_found",
+
+  "quest_not_found",
+  "quest_not_complete",
+  "quest_already_claimed",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

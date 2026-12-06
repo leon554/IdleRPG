@@ -15,6 +15,19 @@ export {
 } from "./equipment/slots.js";
 export { GATHERING_GROUPS } from "./gathering.js";
 export { calculateXp, levelForXp, MAX_LEVEL, XP_CURVE, xpForLevel } from "./progression.js";
+export {
+    isQuestComplete,
+    isQuestId,
+    isStepComplete,
+    objectiveMatches,
+    QUESTS,
+    stepProgress,
+    type QuestDef,
+    type QuestEvent,
+    type QuestId,
+    type QuestObjective,
+    type QuestStepDef,
+} from "./quests.js";
 export { RARITIES, RARITY_LIST, type RarityId } from "./rarities.js";
 export * from "./rarityOdds.js";
 export { RECIPES } from "./recipes.js";

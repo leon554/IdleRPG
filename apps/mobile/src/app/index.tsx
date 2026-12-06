@@ -1,13 +1,7 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
-import * as SplashScreen from "expo-splash-screen";
-SplashScreen.preventAutoHideAsync();
+import { Redirect } from 'expo-router';
+import { useAppGate } from '@/providers/useAppGate';
 
-export default function Home() {
-
-  return (
-    <SafeAreaView className="flex-1 bg-background">
-      
-      
-    </SafeAreaView>
-  );
+export default function Index() {
+    const { entryRoute } = useAppGate();
+    return <Redirect href={entryRoute} />;
 }

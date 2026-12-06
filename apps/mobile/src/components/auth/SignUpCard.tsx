@@ -94,7 +94,7 @@ export function SignupCard() {
             />
 
             <Text className="text-center text-textMuted">
-                Allready have an account? <Link href={"/login"} className="text-primary underline">Log In</Link>
+                Allready have an account? <Link href="/login" replace className="text-primary underline">Log In</Link>
             </Text>
         </Card>
     );

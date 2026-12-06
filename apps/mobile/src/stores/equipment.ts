@@ -28,7 +28,7 @@ const changeSlot = async (slotId: string, path: string, body: EquipRequest | Une
     try {
         const slots = await request<EquippedSlot[]>(path, { method: "POST", body: JSON.stringify(body) });
         equipmentStore.setState({ slots, status: "ready" });
-        await refresh("inventory", "stats");
+        await refresh("inventory", "stats", "quests");
     } catch (error) {
         if (isApiError(error, "not_enough_items") || isApiError(error, "slot_locked_by_task")) {
             await refresh("inventory", "task", "equipment").catch(() => {});

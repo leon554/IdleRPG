@@ -7,6 +7,7 @@ import { getStatsPerCategory } from "../stats/stats.service.js";
 import * as inventoryService from "../inventory/inventory.service.js";
 import * as progressService from "../progress/progress.service.js";
 import * as notificationService from "../notification/notification.service.js";
+import * as questService from "../quest/quest.service.js";
 import * as taskRepo from "./task.repository.js";
 import { TASK } from "../../constants.js";
 import type { CraftTarget, RequiredResource, TaskRequirements } from "./task.types.js";
@@ -155,6 +156,7 @@ async function claimGatherTask(userId: string, task: LockedTask, gatheringGroupI
     }
 
     await inventoryService.addResources(userId, loot.stacks(), tx);
+    await questService.recordEvents(userId, loot.stacks().map(({ resourceId, amount }) => ({ type: "gather", resourceId, amount })), tx);
     await taskRepo.updateTaskAfterClaim(task.id, claimedUntil, task.completedCount + successfulCycles, tx);
     await progressService.addXp(userId, mainResource.categoryId, xpEarned, tx);
 
@@ -227,6 +229,8 @@ async function claimCraftTask(userId: string, task: LockedTask, tx: Connection):
     } else {
         await inventoryService.addResources(userId, made.map(({ rarityId, amount }) => ({ resourceId: output.item.id, rarityId, amount })), tx);
     }
+
+    await questService.recordEvents(userId, [{ type: "craft", recipeId: recipe.id, amount: crafts }], tx);
 
     const xpEarned = made.reduce((sum, { rarityId, craftCount }) =>
         sum + calculateXp(xpRate, output.item.tier, rarityById.get(rarityId)!.tier, craftCount), 0);

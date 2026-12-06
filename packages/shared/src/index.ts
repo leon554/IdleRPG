@@ -297,6 +297,10 @@ export type EquippedSlot = { slot: Slot; equipped: EquippedItem | null };
 export type EquipRequest = { slotId: string; equipmentId: string; rarityId: string };
 export type UnequipRequest = { slotId: string };
 
+export type QuestProgress = { questId: string; progress: Record<string, number>; claimedAt: string | null };
+export type ClaimQuestRequest = { questId: string };
+export type ClaimQuestResult = { quests: QuestProgress[]; goldEarned: number; gold: number };
+
 export type OrderType = "buy" | "sell";
 type ActiveListingBase = {
     id: string;

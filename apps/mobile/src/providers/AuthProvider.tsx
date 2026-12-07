@@ -1,7 +1,7 @@
 import { clearToken, getToken, saveToken } from "@/auth/token";
 import { getAuthState } from "@/auth/util";
 import { request, setUnauthorizedHandler } from "@/lib/api-service-layer/util";
-import { AuthState, User } from "@idlerpg/shared";
+import { AuthState, User, type UpdateProfileStringRequest, type UpdateProfileStringResult } from "@idlerpg/shared";
 import {createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode,} from "react";
 
 const DEFAULT_RESEND_COOLDOWN_MS = 60 * 1000;
@@ -20,6 +20,7 @@ type AuthContextType = {
   verifyEmail: (code: string) => Promise<void>;
   resendCode: () => Promise<void>;
   logOut: () => Promise<void>;
+  updateProfileString: (profileString: string) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -94,6 +95,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
        setUser(null)
     }, []);
 
+    const updateProfileString = useCallback(async (profileString: string) => {
+        const body: UpdateProfileStringRequest = { profileString };
+        const result = await request<UpdateProfileStringResult>("/auth/profile-string", {
+            method: "PATCH",
+            body: JSON.stringify(body),
+        });
+        setUser((prev) => (prev ? { ...prev, profileString: result.profileString } : prev));
+    }, []);
+
     const value = useMemo<AuthContextType>(
         () => ({
             user,
@@ -105,8 +115,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             verifyEmail,
             resendCode,
             logOut,
+            updateProfileString,
         }),
-        [user, isLoading, authState, resendAvailableAt, signUp, login, verifyEmail, resendCode, logOut],
+        [user, isLoading, authState, resendAvailableAt, signUp, login, verifyEmail, resendCode, logOut, updateProfileString],
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

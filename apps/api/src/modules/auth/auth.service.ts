@@ -1,4 +1,4 @@
-import type { AuthUser } from "@idlerpg/shared";
+import type { AuthUser, UpdateProfileStringResult } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { isUniqueViolation } from "../../db/helpers.js";
 import { conflict, notFound, tooManyRequests, unauthorized } from "../../http/errors.js";
@@ -98,6 +98,11 @@ export async function getUser(userId: string) {
 
     await authRepo.updateLastLoggedIn(userId)
     return Util.removeObjectKey(user, "passwordHash");
+}
+
+export async function updateProfileString(userId: string, profileString: string): Promise<UpdateProfileStringResult> {
+    await authRepo.updateProfileString(userId, profileString);
+    return { profileString };
 }
 
 export async function sendNewEmailCode(user: AuthUser) {

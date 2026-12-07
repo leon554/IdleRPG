@@ -8,6 +8,10 @@ export const signUpSchema = {
     profileString,
 } satisfies Schema
 
+export const updateProfileStringSchema = {
+    profileString,
+} satisfies Schema
+
 export const emailVerificationSchema = {
     emailCode: str({minLength: 0, maxLength: 7}),
 } satisfies Schema

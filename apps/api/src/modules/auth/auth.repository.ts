@@ -105,3 +105,10 @@ export async function updateLastLoggedIn(userId: string, conn: Connection = db) 
         .where(eq(users.id, userId))
 }
 
+export async function updateProfileString(userId: string, profileString: string, conn: Connection = db) {
+    await conn
+        .update(users)
+        .set({ profileString })
+        .where(eq(users.id, userId));
+}
+

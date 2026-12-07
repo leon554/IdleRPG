@@ -42,6 +42,9 @@ export type User =  {
 
 export type AuthState = "Logged-Out" | "Signed-In-Email-Verified" | "Signed-In-Email-Not-Verified"
 
+export type UpdateProfileStringRequest = { profileString: string };
+export type UpdateProfileStringResult = { profileString: string };
+
 export type GatheringGroup = {
     id: string,
     name: string,

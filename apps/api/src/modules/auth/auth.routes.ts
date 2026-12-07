@@ -9,5 +9,6 @@ authRouter.post("/signup", signUpRateLimiter, authController.signUp);
 authRouter.post("/verify-email-code", emailIpRateLimiter, requireAuth, emailUserRateLimiter, authController.verifyEmailCode);
 authRouter.post("/login", loginRateLimiter, authController.logIn);
 authRouter.get("/get-user", requireAuth, authController.getUser);
+authRouter.patch("/profile-string", requireAuth, authController.updateProfileString);
 authRouter.post("/send-new-email-code", requireAuth, authController.sendNewEmailCode);
 authRouter.post("/logout", requireAuth, authController.logOut);

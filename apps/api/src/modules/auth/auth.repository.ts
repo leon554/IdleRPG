@@ -9,7 +9,7 @@ import type { EmailVerificationPurpose } from "../../constants.js";
 type Purpose = (typeof EmailVerificationPurpose)[keyof typeof EmailVerificationPurpose];
 
 
-export async function insertUser(values: { userName: string; email: string; passwordHash: string }, conn: Connection = db) {
+export async function insertUser(values: { userName: string; email: string; passwordHash: string; profileString: string }, conn: Connection = db) {
     const [user] = await conn.insert(users).values(values).returning({ id: users.id });
     return user
 }

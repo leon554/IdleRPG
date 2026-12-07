@@ -1,4 +1,4 @@
-import type { StringValidationParams } from "@idlerpg/shared";
+import { isValidProfileString, type StringValidationParams } from "@idlerpg/shared";
 import { type Schema, type Validator, validate, type Infer } from "./validate.js";
 
 export const STRING_PATTERNS = {
@@ -33,6 +33,9 @@ export const oneOf = <T extends string>(...allowed: T[]): Validator<T> =>
 
 
 export const email = str({ maxLength: 254, lowerCase: true, pattern: STRING_PATTERNS.EMAIL_REGEX });
+
+export const profileString: Validator<string> = (v) =>
+    typeof v === "string" && isValidProfileString(v) ? v : undefined;
 
 export const nullable = <T>(validator: Validator<T>): Validator<T | null> =>
     (v) => (v === null ? null : validator(v));

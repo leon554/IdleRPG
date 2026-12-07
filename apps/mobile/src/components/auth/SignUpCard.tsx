@@ -7,9 +7,11 @@ import { useAuth } from "@/providers/AuthProvider";
 import { toast } from "../primitives/Toast";
 import { errorMessage } from "@/lib/api-service-layer/errors";
 import { Link } from "expo-router";
+import { randomProfileString } from "@idlerpg/shared";
 import ProfileIconCard from "../game/profile/ProfileIconCard";
 
 export function SignupCard() {
+    const [profileString, setProfileString] = useState(randomProfileString);
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -23,7 +25,7 @@ export function SignupCard() {
 
     const handleSignup = async () => {
         try {
-            await authContext.signUp(username, email, password)
+            await authContext.signUp(username, email, password, profileString)
             toast.success("Signed Up, Check email for confirmation code", {duration: 2000})
         } catch (error) {
             toast.error(errorMessage(error))
@@ -35,7 +37,7 @@ export function SignupCard() {
             <View className="gap-1 items-center  o">
                 <Text className="text-2xl font-bold text-textPrimary  o">Create account</Text>
             </View>
-            <ProfileIconCard/>
+            <ProfileIconCard profileString={profileString} onChange={setProfileString}/>
             <TextBox
                 label="Username"
                 value={username}

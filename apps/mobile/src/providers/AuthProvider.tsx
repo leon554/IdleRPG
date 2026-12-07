@@ -15,7 +15,7 @@ type AuthContextType = {
   authState: AuthState;
   resendAvailableAt: number;  
 
-  signUp: (userName: string, email: string, password: string) => Promise<void>;
+  signUp: (userName: string, email: string, password: string, profileString: string) => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   verifyEmail: (code: string) => Promise<void>;
   resendCode: () => Promise<void>;
@@ -53,10 +53,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         })();
     }, [loadUser]);
 
-    const signUp = useCallback(async (userName: string, email: string, password: string) => {
+    const signUp = useCallback(async (userName: string, email: string, password: string, profileString: string) => {
         const { token } = await request<{ token: string }>("/auth/signup", {
             method: "POST",
-            body: JSON.stringify({ userName, email, password }),
+            body: JSON.stringify({ userName, email, password, profileString }),
         });
         await saveToken(token);
         await loadUser();

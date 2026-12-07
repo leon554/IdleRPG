@@ -1,7 +1,8 @@
 import Svg, { Circle, Path } from "react-native-svg";
 import { useMemo } from "react";
 import { colors } from "@/theme";
-import { profileColor, profileRows } from "@/util/avatar";
+import { profileRows } from "@idlerpg/shared";
+import { profileColor } from "@/util/avatar";
 
 const GRID_SIZE = 5;
 const PADDING = 1.5;

@@ -15,6 +15,7 @@ export const users = pgTable(
     createdAt: timestamptz().notNull().defaultNow(),
     lastLoggedIn: timestamptz().notNull().defaultNow(),
     totalXp: bigint({ mode: "number" }).notNull().default(0),
+    profileString: text().notNull(),
   },
   (t) => [
     unique("users_email_unique").on(t.email),

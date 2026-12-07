@@ -2,6 +2,7 @@ import type { PriceRange, ResourceDef } from "./gameData/index.js";
 
 export * from "./gameData/index.js"
 export * from "./errors.js"
+export * from "./avatar.js"
 
 export type HealthResponse = {
     status: 'ok' | 'error';
@@ -36,6 +37,7 @@ export type User =  {
     passwordHash: string;
     emailVerifiedAt: Date | null;
     createdAt: Date;
+    profileString: string;
 }
 
 export type AuthState = "Logged-Out" | "Signed-In-Email-Verified" | "Signed-In-Email-Not-Verified"

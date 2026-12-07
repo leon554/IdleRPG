@@ -16,14 +16,19 @@ const PURPOSE = EmailVerificationPurpose.EmailVerification;
 const DUMMY_HASH = await hashPassword("timing-safety-placeholder");
 
 
-export async function signUp(data: { userName: string; email: string; password: string }) {
+export async function signUp(data: { userName: string; email: string; password: string; profileString: string }) {
     const passwordHash = await hashPassword(data.password);
     const sessionToken = generateSessionToken();
     const emailCode = generateEmailCode();
 
     try {
         await db.transaction(async (tx) => {
-            const user = await authRepo.insertUser({ userName: data.userName, email: data.email, passwordHash }, tx);
+            const user = await authRepo.insertUser({
+                userName: data.userName,
+                email: data.email,
+                passwordHash,
+                profileString: data.profileString,
+            }, tx);
 
             await authRepo.insertSession({
                 userId: user.id,

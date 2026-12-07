@@ -1,13 +1,16 @@
 import { View, Text } from 'react-native'
-import React, { useState } from 'react'
+import React from 'react'
+import { withRandomColor, withRandomShape } from '@idlerpg/shared'
 import { PixelCircle } from '@/components/primitives/PixelCircle'
 import { Card } from '@/components/primitives/Card'
 import { Button } from '@/components/primitives/Button'
-import { randomProfileString, withRandomColor, withRandomShape } from '@/util/avatar'
 
-export default function ProfileIconCard() {
-    const [profileString, setProfileString] = useState(randomProfileString)
+type ProfileIconCardProps = {
+    profileString: string;
+    onChange: (profileString: string) => void;
+};
 
+export default function ProfileIconCard({ profileString, onChange }: ProfileIconCardProps) {
     return (
         <View className='gap-2'>
             <Text className='text-textSecondary font-semibold'>
@@ -18,13 +21,13 @@ export default function ProfileIconCard() {
                 <View className='gap-2 flex-row'>
                     <Button
                         title='New colour'
-                        onPress={() => setProfileString(withRandomColor)}
+                        onPress={() => onChange(withRandomColor(profileString))}
                         size='sm'
                         variant="secondary"
                     />
                     <Button
                         title='New shape'
-                        onPress={() => setProfileString(withRandomShape)}
+                        onPress={() => onChange(withRandomShape(profileString))}
                         size='sm'
                         variant="secondary"
                     />

@@ -204,6 +204,13 @@
       "when": 1796604404218,
       "tag": "0028_profile_string",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796608694981,
+      "tag": "0029_trades_traded_at_index",
+      "breakpoints": true
     }
   ]
 }

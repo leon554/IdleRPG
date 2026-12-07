@@ -5,6 +5,7 @@ import * as marketController from "./market.controller.js";
 export const marketRouter = Router();
 
 marketRouter.get("/market/summary", requireAuth, marketController.getSummary);
+marketRouter.get("/market/stats", requireAuth, marketController.getMarketStats);
 marketRouter.get("/market/book", requireAuth, marketController.getOrderBook);
 marketRouter.get("/market/my-listings", requireAuth, marketController.getMyListings);
 marketRouter.post("/market/listings", requireAuth, marketController.createListing);

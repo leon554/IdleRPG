@@ -1,17 +1,22 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
-import type { ActiveListing, CreateListingResult, MarketOrder, MarketSummary, PriceHistory, PriceRange } from "@idlerpg/shared";
+import type { ActiveListing, CreateListingResult, MarketOrder, MarketStats, MarketSummary, PriceHistory, PriceRange } from "@idlerpg/shared";
 import type { ItemRef } from "@/util/items";
 import { refresh } from "./refresh";
 
 type MarketState = {
     summaries: MarketSummary[];
     myListings: ActiveListing[];
+    marketStats: MarketStats | null,
     status: "idle" | "loading" | "ready" | "error";
     creating: boolean;  
 };
 
-export const marketStore = createStore<MarketState>({ summaries: [], myListings: [], status: "idle", creating: false });
+export const marketStore = createStore<MarketState>({ 
+    summaries: [], 
+    myListings: [], 
+    marketStats: null,
+    status: "idle", creating: false });
 
 const parseDates = (listing: ActiveListing): ActiveListing => ({
     ...listing,
@@ -24,7 +29,7 @@ const itemParams = (item: ItemRef, rarityId: string) => ({
     rarityId,
 });
 
-export const loadMarket = async () => {
+const loadListings = async () => {
     if (marketStore.getState().status !== "ready") marketStore.setState({ status: "loading" });
     try {
         const [summaries, myListings] = await Promise.all([
@@ -36,6 +41,15 @@ export const loadMarket = async () => {
         marketStore.setState({ status: "error" });
         throw error;
     }
+};
+
+const loadMarketStats = async () => {
+    const marketStats = await request<MarketStats>("/gamedata/market/stats").catch(() => null);
+    if (marketStats) marketStore.setState({ marketStats });
+};
+
+export const loadMarket = async () => {
+    await Promise.all([loadListings(), loadMarketStats()]);
 };
 
 export const createListing = async (order: MarketOrder): Promise<CreateListingResult> => {

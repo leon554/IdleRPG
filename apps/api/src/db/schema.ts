@@ -468,6 +468,7 @@ export const trades = pgTable(
     index("trades_listingId_index").on(t.listingId),
     index("trades_sellerId_index").on(t.sellerId),
     index("trades_buyerId_index").on(t.buyerId),
+    index("trades_tradedAt_index").on(t.tradedAt),
     index("trades_resource_history_index")
       .on(t.resourceId, t.rarityId, t.tradedAt, t.unitPrice, t.quantity)
       .where(sql`${t.resourceId} IS NOT NULL`),

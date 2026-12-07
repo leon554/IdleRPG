@@ -39,3 +39,8 @@ export const getPriceHistory = withQuery(priceHistorySchema, async (query, _req,
 export const fillListing =withBody(fillListingSchema, async (body, _req, res) => {
     res.status(200).json(await marketService.fillListing(getAuthUser(res).id, body.listingId, body.amount));
 });
+
+
+export const getMarketStats: RequestHandler = async (_req, res) => {
+    res.status(200).json(await marketService.getMarketStats());
+};

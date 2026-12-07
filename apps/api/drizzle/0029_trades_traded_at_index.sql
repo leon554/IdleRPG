@@ -1,0 +1,1 @@
+CREATE INDEX "trades_tradedAt_index" ON "trades" USING btree ("tradedAt");

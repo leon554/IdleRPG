@@ -8,6 +8,7 @@ import { ItemIcon } from '../item/ItemIcon'
 import { OrderBookModal } from './OrderBookModal'
 import { Gold } from '@/components/game/Gold'
 import { TextBox } from '@/components/primitives/TextBox'
+import MarketStatsCard from './MarketStatsCard'
 
 const summaryKey = ({ item, rarity }: MarketSummary) => `${item.type}:${item.id}:${rarity.id}`
 
@@ -35,6 +36,7 @@ export default function MarketListingView() {
                 value={search}
                 onChangeText={v => setSearch(v)}
             />
+            <MarketStatsCard/>
             <View className='shrink overflow-hidden border border-border rounded-md bg-surface'>
                 <FlatList
                     data={rows}

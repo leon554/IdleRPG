@@ -140,13 +140,7 @@ export async function createTrade(tradeInfo: Trade, conn: Connection = db) {
         })
 }
 
-export async function getPriceHistory(
-    item: ListingItem,
-    rarityId: string,
-    from: Date | null,
-    bucketMs: number,
-    conn: Connection = db,
-) {
+export async function getPriceHistory(item: ListingItem, rarityId: string, from: Date | null, bucketMs: number, conn: Connection = db,) {
     const itemColumn = item.kind === "resource" ? trades.resourceId : trades.equipmentId;
     const seconds = Math.trunc(bucketMs / 1000);
     if (!Number.isSafeInteger(seconds) || seconds <= 0) throw new Error(`Invalid price history bucket: ${bucketMs}ms`);
@@ -170,6 +164,21 @@ export async function getPriceHistory(
         .groupBy(bucket)
         .orderBy(bucket);
 }
+
+
+export async function getMarketStats(conn: Connection = db) {
+    const [stats] = await conn
+        .select({
+            goldCount: sql<number>`coalesce(sum(${trades.quantity} * ${trades.unitPrice}), 0)`.mapWith(Number),
+            itemCount: sql<number>`coalesce(sum(${trades.quantity}), 0)`.mapWith(Number),
+            tradeCount: sql<number>`count(*)`.mapWith(Number),
+        })
+        .from(trades)
+        .where(gte(trades.tradedAt, sql`now() - interval '1 day'`));
+
+    return stats;
+}
+
 
 export async function lockExpiredListings(limit: number, conn: Connection = db) {
     return conn.select().from(marketListing)

@@ -1,6 +1,6 @@
 import { type Connection } from "../../types/db.js";
 import { db } from "../../db/index.js";
-import type { CreateListingResult, MarketOrder, OrderType } from "@idlerpg/shared";
+import type { CreateListingResult, MarketOrder, MarketStats, OrderType } from "@idlerpg/shared";
 import * as marketRepo from "./market.repository.js"
 import * as inventoryService from "../inventory/inventory.service.js"
 import { badRequest, notFound } from "../../http/errors.js";
@@ -10,6 +10,9 @@ import type { ListingItem } from "./market.types.js";
 import { EQUIPMENT, listingFee as calculateListingFee, PRICE_RANGE_CONFIG, RARITIES, RESOURCES } from "@idlerpg/shared";
 import { Util } from "../../util/generalUtil/util.js";
 
+type ItemQuery = { resourceId?: string | null; equipmentId?: string | null; rarityId: string };
+type ListingRow = Awaited<ReturnType<typeof marketRepo.findActiveListings>>[number];
+type FillResult = { listingId: string; filled: number; total: number; remainingQuantity: number };
 
 const MATCHING_SIDE = { buy: "sell", sell: "buy" } as const satisfies Record<OrderType, OrderType>;
 
@@ -47,8 +50,6 @@ async function autoFillListing(userId: string, item: ListingItem, order: MarketO
     return filled
 }
 
-type ItemQuery = { resourceId?: string | null; equipmentId?: string | null; rarityId: string };
-
 function parseItem(query: ItemQuery): ListingItem {
     if (!query.resourceId && !query.equipmentId) throw badRequest("equipment_and_resource_both_null");
     if (query.resourceId && query.equipmentId) throw badRequest("equipment_and_resource_both_not_null");
@@ -61,8 +62,6 @@ function parseItem(query: ItemQuery): ListingItem {
 
 const itemOf = (row: { equipmentId?: string | null; resourceId?: string | null }): ListingItem =>
     row.equipmentId ? { kind: "equipment", id: row.equipmentId } : { kind: "resource", id: row.resourceId! };
-
-type ListingRow = Awaited<ReturnType<typeof marketRepo.findActiveListings>>[number];
 
 function toActiveListing({ resource, equipment, ...base }: ListingRow): ActiveListing {
     if (resource) return { ...base, type: "resource", resource, equipment: null };
@@ -117,16 +116,7 @@ export async function cancelMarketListing(userId: string, listingId: string, con
             const goldToReturn = listing.unitPrice * listing.quantity
             await inventoryService.addGold(userId, goldToReturn, tx)
         }else{
-            const itemId = listing.resourceId ? listing.resourceId : listing.equipmentId
-            if(!itemId) throw notFound("equipment_and_resource_both_null")
-
-            const amtToReturn = listing.quantity
-
-            if(listing.equipmentId){
-                await inventoryService.addEquipment(userId, [{equipmentId: itemId, rarityId: listing.rarityId, amount: amtToReturn}], tx)
-            }else{
-                await inventoryService.addResources(userId, [{resourceId: itemId, rarityId: listing.rarityId, amount: amtToReturn}], tx)
-            }
+            await giveItems(userId, itemOf(listing), listing.rarityId, listing.quantity, tx)
         }
 
         await marketRepo.deleteListing(listingId, tx)
@@ -142,8 +132,6 @@ async function takeItems(userId: string, item: ListingItem, rarityId: string, am
     if (item.kind === "equipment") await inventoryService.takeEquipment(userId, item.id, rarityId, amount, tx);
     else await inventoryService.takeResources(userId, [{ resourceId: item.id, rarityId, amount }], tx);
 }
-
-type FillResult = { listingId: string; filled: number; total: number; remainingQuantity: number };
 
 export async function fillListing(userId: string, listingId: string, amount: number, conn: Connection = db): Promise<FillResult> {
     const { result, historyKey } = await conn.transaction(async (tx) => {
@@ -196,9 +184,7 @@ export async function fillListing(userId: string, listingId: string, amount: num
 const priceHistoryCache = Util.createTtlCache<PriceHistory>(MARKET.PRICE_HISTORY_CACHE_TTL_MS);
 const priceHistoryKey = (item: ListingItem, rarityId: string) => `${item.kind}:${item.id}:${rarityId}:`;
 
-export async function getPriceHistory(
-    query: { resourceId?: string; equipmentId?: string; rarityId: string; range: PriceRange },
-): Promise<PriceHistory> {
+export async function getPriceHistory(query: { resourceId?: string; equipmentId?: string; rarityId: string; range: PriceRange }): Promise<PriceHistory> {
     const item = parseItem(query);
 
     const { lookbackMs, bucketMs } = PRICE_RANGE_CONFIG[query.range];
@@ -211,6 +197,16 @@ export async function getPriceHistory(
             bucketMs,
             points: rows.map((r) => ({ ...r, bucket: r.bucket.toISOString() })),
         };
+    });
+}
+
+
+const marketStatsCache = Util.createTtlCache<MarketStats>(MARKET.MARKET_STATS_CACHE_TTL_MS);
+const marketStatsKey = "market-stats"
+export async function getMarketStats(): Promise<MarketStats> {
+    return marketStatsCache.get(marketStatsKey, async () => {
+        const data = await marketRepo.getMarketStats();
+        return data
     });
 }
 

@@ -334,3 +334,9 @@ export type MarketSummary = {
     buy: MarketSideSummary | null;
     sell: MarketSideSummary | null;
 };
+
+export type MarketStats = {
+    goldCount: number;
+    itemCount: number;
+    tradeCount: number;
+}

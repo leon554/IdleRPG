@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { router } from 'expo-router'
 import { CATEGORIES, MAX_LEVEL, type CategoryId, type CategoryProgress } from '@idlerpg/shared'
 import { Card } from '../primitives/Card'
-import { Avatar } from '../primitives/Avatar'
+import { PixelCircle } from '../primitives/PixelCircle'
 import { useAuth } from '@/providers/AuthProvider'
 import { GameDataUtil } from '@/util/game-data-util'
 import { useStore } from '@/lib/store'
@@ -32,7 +32,7 @@ export default function PlayerCard() {
     return (
         <Card className='gap-3 p-3'>
             <View className='flex-row items-center gap-3'>
-                <Avatar name={name} />
+                <PixelCircle profileString={auth.user?.profileString ?? ''} size={48} />
                 <View className='flex-1 gap-0.5'>
                     <Text className='text-base font-semibold text-textPrimary' numberOfLines={1}>{name}</Text>
                     <View className='flex-row items-center gap-2'>

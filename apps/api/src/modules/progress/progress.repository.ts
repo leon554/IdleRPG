@@ -54,7 +54,13 @@ const totalLevel = sql<number>`(
     + coalesce((select sum(${categoryLevel.level} - 1) from ${categoryLevel} where ${categoryLevel.userId} = ${users.id}), 0)
 )::int`;
 
-const leaderboardColumns = { userId: users.id, userName: users.userName, totalXp: users.totalXp, totalLevel };
+const leaderboardColumns = {
+    userId: users.id,
+    userName: users.userName,
+    profileString: users.profileString,
+    totalXp: users.totalXp,
+    totalLevel,
+};
 
 export async function findTopUsersByTotalXp(limit: number, conn: Connection = db) {
     return conn

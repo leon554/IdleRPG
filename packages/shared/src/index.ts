@@ -191,7 +191,7 @@ export type Rarity = {
 };
 export type CategoryProgress = { categoryId: string, level: number; xp: number };
 
-export type LeaderboardEntry = { rank: number; userId: string; userName: string; totalXp: number; totalLevel: number };
+export type LeaderboardEntry = { rank: number; userId: string; userName: string; profileString: string; totalXp: number; totalLevel: number };
 
 export type Leaderboard = { top: LeaderboardEntry[]; me: LeaderboardEntry | null };
 

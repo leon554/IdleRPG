@@ -16,7 +16,7 @@ export default function LogoutCard() {
     }
 
     return (
-        <Card className='gap-4 p-3 flex-row justify-between items-center'>
+        <Card className='gap-4 flex-row justify-between items-center' variant='none'>
 
             <Button
                 title="Log Out"

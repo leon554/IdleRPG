@@ -11,8 +11,11 @@ import { progressStore } from '@/stores/progress'
 
 const { CATEGORY_IDS, GATHERING_CATEGORY_IDS, CRAFTING_CATEGORY_IDS } = GameDataUtil
 const MAX_TOTAL_LEVEL = CATEGORY_IDS.length * MAX_LEVEL
+const SKILLS_PER_ROW = 2
 
-const progressFor = (all: Partial<Record<string, CategoryProgress>>, id: CategoryId) =>
+type ProgressById = Partial<Record<string, CategoryProgress>>
+
+const progressFor = (all: ProgressById, id: CategoryId) =>
     all[id] ?? { categoryId: id, level: 1, xp: 0 }
 
 export default function PlayerCard() {
@@ -48,20 +51,36 @@ export default function PlayerCard() {
                 </View>
             </View>
 
-            <View className='flex-row border-t border-border pt-3'>
-                <SkillColumn title='Gathering' ids={GATHERING_CATEGORY_IDS} progress={progress} />
-                <View className='mx-4 w-px bg-border' />
-                <SkillColumn title='Crafting' ids={CRAFTING_CATEGORY_IDS} progress={progress} />
+            <View className='border-t border-border pt-3'>
+                <SkillSection title='Gathering' ids={GATHERING_CATEGORY_IDS} progress={progress} />
+            </View>
+            <View className='border-t border-border pt-3'>
+                <SkillSection title='Crafting' ids={CRAFTING_CATEGORY_IDS} progress={progress} />
             </View>
         </Card>
     )
 }
 
-function SkillColumn({ title, ids, progress }: { title: string; ids: CategoryId[]; progress: Partial<Record<string, CategoryProgress>> }) {
+function toRows<T>(items: T[], rowSize: number): T[][] {
+    const rows: T[][] = []
+    for (let i = 0; i < items.length; i += rowSize) {
+        rows.push(items.slice(i, i + rowSize))
+    }
+    return rows
+}
+
+function SkillSection({ title, ids, progress }: { title: string; ids: CategoryId[]; progress: ProgressById }) {
+    const rows = useMemo(() => toRows(ids, SKILLS_PER_ROW), [ids])
+
     return (
-        <View className='flex-1 gap-1'>
-            <Text className='mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-textMuted'>{title}</Text>
-            {ids.map(id => <SkillLevel key={id} id={id} level={progressFor(progress, id).level} />)}
+        <View className='gap-1'>
+            <Text className='mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-textSecondary'>{title}</Text>
+            {rows.map(row => (
+                <View key={row.join()} className='flex-row gap-8'>
+                    {row.map(id => <SkillLevel key={id} id={id} level={progressFor(progress, id).level} />)}
+                    {row.length < SKILLS_PER_ROW && <View className='flex-1' />}
+                </View>
+            ))}
         </View>
     )
 }
@@ -76,14 +95,14 @@ function SkillLevel({ id, level }: { id: CategoryId; level: number }) {
 
     return (
         <Pressable
-            className='flex-row items-center justify-between py-0.5 active:opacity-60'
+            className='flex-1 flex-row items-center justify-between active:opacity-60'
             onPress={() => router.push(route)}
             accessibilityRole='button'
             accessibilityLabel={`${category.name}, level ${level}${maxed ? ', max level' : ''}`}
         >
-            <Text className={`text-sm text-textSecondary`} numberOfLines={1}>{category.name}</Text>
-            <Text className={`text-sm 'text-textMuted text-textSecondary`}>
-                Lv <Text className={`font-semibold text-textSecondary`}>{level}</Text>
+            <Text className='shrink text-sm text-textMuted' numberOfLines={1}>{category.name}</Text>
+            <Text className='text-sm text-textSecondary'>
+                Lv <Text className='font-semibold text-textSecondary'>{level}</Text>
             </Text>
         </Pressable>
     )

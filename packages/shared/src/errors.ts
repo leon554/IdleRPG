@@ -3,6 +3,7 @@ export const ERROR_CODES = [
   "unauthorized",
   "invalid_input",
   "too_many_attempts",
+  "rate_limited",
 
   "email_taken",
   "resend_cooldown",

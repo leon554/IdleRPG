@@ -18,4 +18,4 @@ export const unauthorized = (code: ErrorCode = "unauthorized", details?: ErrorDe
 export const forbidden = (code: ErrorCode, details?: ErrorDetails) => new HttpError(403, code, details);
 export const notFound = (code: ErrorCode, details?: ErrorDetails) => new HttpError(404, code, details);
 export const conflict = (code: ErrorCode, details?: ErrorDetails) => new HttpError(409, code, details);
-export const tooManyRequests = (code: ErrorCode = "too_many_attempts", details?: ErrorDetails) => new HttpError(429, code, details);
+export const tooManyRequests = (code: ErrorCode = "rate_limited", details?: ErrorDetails) => new HttpError(429, code, details);

@@ -34,8 +34,7 @@ export function rateLimit(options: RateLimitOption): RequestHandler {
         }
 
         if (entry.count >= options.maxRequests) {
-            res.set("Retry-After", String(Math.ceil((entry.resetAt - now) / 1000)));
-            throw tooManyRequests();
+            throw tooManyRequests("rate_limited", { retryAfter: Math.ceil((entry.resetAt - now) / 1000) });
         }
 
         entry.count++;

@@ -5,7 +5,8 @@ const MESSAGES = {
     internal_error: "Something went wrong on our side.",
     unauthorized: "Your session has expired. Please log in again.",
     invalid_input: "Some of the details sent were invalid.",
-    too_many_attempts: "Too many attempts for this code please generate another code",
+    too_many_attempts: "Too many incorrect codes. Request a new code.",
+    rate_limited: "You're doing that too fast. Please try again shortly.",
 
     email_taken: "Email is already in use. Log in instead.",
     resend_cooldown: "Please wait until sending a new email code",
@@ -46,8 +47,20 @@ const MESSAGES = {
 
 export type ErrorCode = ApiErrorCode | "network_error" | "timeout";
 
+const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"}`;
+
+const formatWait = (seconds: number) =>
+    seconds < 60 ? plural(seconds, "second") : plural(Math.ceil(seconds / 60), "minute");
+
+function rateLimitedMessage(e: ApiError): string {
+    const retryAfter = e.body.retryAfter;
+    if (typeof retryAfter !== "number" || retryAfter <= 0) return MESSAGES.rate_limited;
+    return `You're doing that too fast. Try again in ${formatWait(Math.ceil(retryAfter))}.`;
+}
+
 export function errorMessage(e: unknown): string {
     if (e instanceof ApiError) {
+        if (e.code === "rate_limited") return rateLimitedMessage(e);
         const known = (MESSAGES as Record<string, string>)[e.code];
         return known ?? (e.status >= 500 ? MESSAGES.internal_error : "Something went wrong.");
     }

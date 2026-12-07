@@ -1,6 +1,11 @@
 import { rateLimit } from "./rateLimit.js";
+import { getAuthUser } from "./requireAuth.js";
 import { RATE_LIMITS } from "../constants.js";
 
-export const globalIpRateLimiter = rateLimit({...RATE_LIMITS.GLOBAL_PER_IP, key: (req, _) => {
-    return `${req.ip}`
-}})
+type Limit = { windowMS: number; maxRequests: number };
+
+export const ipRateLimit = (limit: Limit) => rateLimit({ ...limit, key: (req) => req.ip });
+
+export const userRateLimit = (limit: Limit) => rateLimit({ ...limit, key: (_, res) => getAuthUser(res).id });
+
+export const globalIpRateLimiter = ipRateLimit(RATE_LIMITS.GLOBAL_PER_IP);

@@ -4,6 +4,7 @@ import { env } from './env.js';
 import { errorHandler } from './errorHandler.js';
 import { db } from './db/index.js'; 
 import { startJobs } from './jobs/index.js';
+import { globalIpRateLimiter } from './middleware/rateLimits.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
@@ -22,6 +23,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/api/health", healthRouter);
+app.use("/api", globalIpRateLimiter);
 app.use("/api/auth", authRouter);
 app.use("/api/gamedata", catalogRouter, statsRouter, taskRouter, inventoryRouter, progressRouter, equipmentRouter, marketRouter, notificationRouter, questRouter);
 

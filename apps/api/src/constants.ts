@@ -24,11 +24,16 @@ export const AUTH = {
 } as const;
 
 export const RATE_LIMITS = {
-    GLOBAL_PER_IP: { windowMS: MINUTE_MS, maxRequests: 120 },
+    GLOBAL_PER_IP: { windowMS: MINUTE_MS, maxRequests: 600 },
     EMAIL_PER_IP: { windowMS: MINUTE_MS, maxRequests: 5 },
     EMAIL_PER_USER: { windowMS: HOUR_MS, maxRequests: 10 },
     SIGN_UP_PER_IP: { windowMS: HOUR_MS, maxRequests: 10 },
     LOGIN_PER_IP: { windowMS: HOUR_MS, maxRequests: 10 },
+    READ_PER_USER: { windowMS: MINUTE_MS, maxRequests: 240 },
+    HEAVY_READ_PER_USER: { windowMS: MINUTE_MS, maxRequests: 60 },
+    ACTION_PER_USER: { windowMS: MINUTE_MS, maxRequests: 120 },
+    MARKET_WRITE_PER_USER: { windowMS: MINUTE_MS, maxRequests: 60 },
+    PROFILE_UPDATE_PER_USER: { windowMS: HOUR_MS, maxRequests: 4 },
 } as const;
 
 export const INVENTORY = {

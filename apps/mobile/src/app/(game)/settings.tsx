@@ -7,10 +7,10 @@ import { View } from 'react-native'
 
 export default function settings() {
     return (
-       <Screen className='gap-2'>
+       <Screen edges={['top', 'left', 'right']} className='gap-2'>
             <PageHeader name='Settings'/>
             <ProfilePictureSettings/>
-            <View className='border-t border-border'></View>
+            <View className='h-px bg-border my-2' />
             <LogoutCard/>
             <DeleteAccountCard/>
        </Screen>

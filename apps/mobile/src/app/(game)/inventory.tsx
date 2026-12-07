@@ -4,6 +4,7 @@ import { Screen } from '@/components/primitives/Screen'
 import PageHeader from '@/components/primitives/PageHeader'
 import { Card } from '@/components/primitives/Card'
 import { LoadState } from '@/components/primitives/LoadState'
+import { EmptyState } from '@/components/primitives/EmptyState'
 import { useStore } from '@/lib/store'
 import { inventoryStore, loadInventory, selectInventoryFull } from '@/stores/inventory'
 import { colors } from '@/theme'
@@ -23,7 +24,7 @@ export default function InventoryScreen() {
 
     if (!inventory) {
         return (
-            <Screen className="gap-3">
+            <Screen edges={['top', 'left', 'right']} className="gap-2">
                 <PageHeader name="Inventory" />
                 <LoadState failed={status === 'error'} errorMessage="Couldn't load your inventory." onRetry={onRefresh} />
             </Screen>
@@ -33,9 +34,9 @@ export default function InventoryScreen() {
     const stacks = GameDataUtil.groupItemStacksByItemId([...inventory.resources, ...inventory.equipment])
 
     return (
-        <Screen className="gap-2">
-
-            <Card className="flex-row justify-between items-center">
+        <Screen edges={['top', 'left', 'right']} className="gap-2">
+            <PageHeader name="Inventory" />
+            <Card className="flex-row justify-between items-center p-3">
                 <View>
                     <Gold amount={inventory.gold} className="text-textMuted text-xs font-medium" />
                 </View>
@@ -54,12 +55,7 @@ export default function InventoryScreen() {
                 className="grow-0 rounded-md border border-border bg-surface"
                 refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
                 ListEmptyComponent={
-                    <View className="px-4 py-6 items-center gap-1">
-                        <Text className="text-textSecondary">Your inventory is empty</Text>
-                        <Text className="text-textMuted text-xs text-center">
-                            Start a gathering task and claim it to collect resources.
-                        </Text>
-                    </View>
+                    <EmptyState title="Your inventory is empty" hint="Start a gathering task to collect resources." />
                 }
             />
         </Screen>

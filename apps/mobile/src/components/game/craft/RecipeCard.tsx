@@ -2,7 +2,7 @@ import { View, Text, FlatList } from 'react-native'
 import { Card } from '@/components/primitives/Card'
 import { useStore } from '@/lib/store'
 import { progressStore } from '@/stores/progress'
-import { colors } from '@/theme'
+import { LevelTag } from '@/components/primitives/LevelTag'
 import { toast } from '@/components/primitives/Toast'
 import { ItemIcon } from '../item/ItemIcon'
 import { recipeOutput, recipeOutputName, recipeUnlocked, type RecipeGroup } from './recipeGroups'
@@ -18,19 +18,20 @@ export default function RecipeCard({group, onSelect}: Props) {
     const unlocked = group.recipes.some(r => recipeUnlocked(r, level))
 
     const inputs = group.recipes.length === 1
-        ? first.requiredResources.map(i => `${i.name} x${i.amount}`)
+        ? first.requiredResources.map(i => `${i.name} ×${i.amount}`)
         : [group.recipes.map(r => r.requiredResources.map(i => i.name).join(" + ")).join(" / ")]
 
     function handlePress(){
         if(!unlocked){
-            toast.warning(`Reach level ${first.recipe.levelRequirement} to start crafting`, {duration: 800})
+            toast.warning(`Reach level ${first.recipe.levelRequirement} to start crafting.`)
             return
         }
         onSelect(group)
     }
 
     return (
-        <Card className='gap-2 p-3'
+        <Card className='gap-2 p-3 active:bg-surfaceRaised'
+            variant='none'
             onPress={() => handlePress()}
         >
             <View className='gap-0'>
@@ -38,16 +39,10 @@ export default function RecipeCard({group, onSelect}: Props) {
                     <View style={{ opacity: unlocked ? 1 : 0.4 }}>
                         <ItemIcon item={recipeOutput(first)} size={32} />
                     </View>
-                    <Text className="text-textPrimary text-lg font-medium"
-                        style={{
-                            color: unlocked ? colors.textPrimary : colors.textSecondary
-                        }}
-                    >
+                    <Text className={`text-lg font-medium shrink ${unlocked ? "text-textPrimary" : "text-textMuted"}`} numberOfLines={1}>
                         {recipeOutputName(first)}
                     </Text>
-                    <Text className="text-textMuted text-xs font-medium">
-                        Lv {first.recipe.levelRequirement}
-                    </Text>
+                    <LevelTag level={first.recipe.levelRequirement} unlocked={unlocked} />
                 </View>
                 <View>
                     <FlatList

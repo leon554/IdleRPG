@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { Link } from "expo-router";
+import { AuthLink } from "./AuthLink";
 import { Button } from "../primitives/Button";
 import { Card } from "../primitives/Card";
 import { TextBox, TextBoxRef } from "../primitives/TextBox";
@@ -13,14 +13,19 @@ export function LoginCard() {
     const [password, setPassword] = useState("");
     const passwordRef = useRef<TextBoxRef>(null);
 
+    const [submitting, setSubmitting] = useState(false);
+
     const auth = useAuth()
 
     const handleLogin = async () => {
+        if (submitting) return;
+        setSubmitting(true)
         try {
             await auth.login(email, password)
-            toast.success("Success")
         } catch (error) {
             toast.error(errorMessage(error))
+        } finally {
+            setSubmitting(false)
         }
     };
 
@@ -59,12 +64,12 @@ export function LoginCard() {
             <Button
                 title="Log in"
                 fullWidth
+                loading={submitting}
+                disabled={email.trim() === "" || password === ""}
                 onPress={handleLogin}
             />
 
-            <Text className="text-center text-textMuted">
-                New here? <Link href="/signup" replace className="text-primary underline">Create an account</Link>
-            </Text>
+            <AuthLink prompt="New here?" label="Create an account" href="/signup"/>
         </Card>
     );
 }

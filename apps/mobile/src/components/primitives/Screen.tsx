@@ -1,4 +1,4 @@
-import { ScrollView, View, ViewProps } from "react-native";
+import { ScrollView, View, ViewProps, type ScrollViewProps } from "react-native";
 import { Edge, SafeAreaView } from "react-native-safe-area-context";
 
 type ScreenProps = ViewProps & {
@@ -6,6 +6,7 @@ type ScreenProps = ViewProps & {
     padded?: boolean;
     edges?: Edge[];
     className?: string;
+    refreshControl?: ScrollViewProps["refreshControl"];
 };
 
 export function Screen({
@@ -14,6 +15,7 @@ export function Screen({
     padded = true,
     edges = ["top", "bottom", "left", "right"],
     className = "",
+    refreshControl,
     ...rest
 }: ScreenProps) {
     const padding = padded ? "px-2 py-2" : "";
@@ -25,6 +27,7 @@ export function Screen({
                     keyboardShouldPersistTaps="handled"
                     showsVerticalScrollIndicator={false}
                     contentContainerClassName={`grow ${padding} ${className}`}
+                    refreshControl={refreshControl}
                     {...rest}
                 >
                     {children}

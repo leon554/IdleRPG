@@ -64,7 +64,7 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
 
     function useAction(action: Action) {
         if (totals.gpUsed + action.gatheringPointCost > maxGP) {
-            toast.warning("Not enough gathering points for this action!", { duration: 1500 })
+            toast.warning("Not enough GP for that action.")
             return
         }
         const gpLeft = maxGP - totals.gpUsed - action.gatheringPointCost
@@ -72,7 +72,7 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
         const cheapest = Math.min(...actions.map((a) => a.gatheringPointCost))
 
         if (gpLeft < cheapest && progressAfter < recipe.progressRequirement) {
-            toast.error("Failed", { duration: 1500 })
+            toast.warning("Out of GP before reaching Progress. Rotation reset.")
             setUsedActions([])
             return
         }
@@ -88,7 +88,7 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
                 usedActions.map((a) => a.id),
                 selectedResources.map((s) => ({ resourceId: s.resource.id, rarityId: s.rarity.id })),
             )
-            toast.success(`Started crafting ${recipe.name}`, { duration: 1500 })
+            toast.success(`Started crafting ${recipe.name}`)
             onStarted()
         } catch (error) {
             toast.error(errorMessage(error))
@@ -96,16 +96,16 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
     }
 
     return (
-        <View className='gap-0'>
+        <View className='gap-3'>
             <RotationStatBars stats={[
                 { label: 'Progress', value: totals.progress, max: recipe.progressRequirement, met: progressMet },
                 { label: 'Quality', value: totals.quality, max: recipe.qualityRequirement, met: totals.quality >= recipe.qualityRequirement },
-                { label: 'Gathering Points', value: maxGP - totals.gpUsed, max: maxGP, unit: 'GP' },
+                { label: 'GP left', value: maxGP - totals.gpUsed, max: maxGP },
             ]} />
             <RarityOdds odds={rarityOdds} />
             <ActionList actions={actions} stats={stats} showYield={false} onSelect={useAction} />
             <RotationList actions={usedActions} />
-            <View className='mt-5'>
+            <View>
                 <AmountInput
                     label={`Craft count (max ${maxCrafts})`}
                     max={maxCrafts}
@@ -114,7 +114,7 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
                     onChangeNumber={setCraftCount}
                 />
             </View>
-            <View className='flex-row gap-3 mt-5'>
+            <View className='flex-row gap-3 mt-2'>
                 <Button title='Back' size='sm' variant="secondary" className='flex-1' onPress={onBack} />
                 <Button title='Reset' size='sm' variant="secondary" className='flex-1' onPress={() => setUsedActions([])} />
                 <Button

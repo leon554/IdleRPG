@@ -7,6 +7,7 @@ import { Button } from '../primitives/Button';
 import { useAuth } from '@/providers/AuthProvider';
 import { toast } from '../primitives/Toast';
 import { errorMessage } from '@/lib/api-service-layer/errors';
+import { AuthLink } from './AuthLink';
 
 export default function EmailVerificationCard() {
     const [emailCode, setEmailCode] = useState("");
@@ -30,18 +31,37 @@ export default function EmailVerificationCard() {
         return () => clearInterval(id);
     }, [auth.resendAvailableAt]);
 
-    const handleLogin = async () => {
+    const [verifying, setVerifying] = useState(false);
+    const [resending, setResending] = useState(false);
+
+    const handleVerify = async () => {
+        if (verifying || emailCode.trim() === "") return;
+        setVerifying(true);
         try {
-           await auth.verifyEmail(emailCode)
-           toast.success("Email Verified")
+            await auth.verifyEmail(emailCode.trim())
+            toast.success("Email verified")
         } catch (error) {
             toast.error(errorMessage(error))
+        } finally {
+            setVerifying(false);
         }
     };
+
     const handleResend = async () => {
+        setResending(true);
         try {
-           await auth.resendCode()
-           toast.success("Sent new code to your email")
+            await auth.resendCode()
+            toast.success("New code sent to your email")
+        } catch (error) {
+            toast.error(errorMessage(error))
+        } finally {
+            setResending(false);
+        }
+    };
+
+    const handleLogOut = async () => {
+        try {
+            await auth.logOut()
         } catch (error) {
             toast.error(errorMessage(error))
         }
@@ -50,9 +70,10 @@ export default function EmailVerificationCard() {
     return (
         <Card className="gap-4 p-6 w-[80%]">
         <View className="gap-1 items-center">
-            <Text className="text-2xl font-bold text-textPrimary">Welcome back</Text>
-            <Text className="text-sm text-textSecondary">
-                Enter the code send to your email
+            <Text className="text-2xl font-bold text-textPrimary">Verify your email</Text>
+            <Text className="text-sm text-textSecondary text-center">
+                Enter the code we sent to{auth.user?.email ? "\n" : " your email"}
+                {auth.user?.email && <Text className="font-semibold text-textPrimary">{auth.user.email}</Text>}
             </Text>
         </View>
 
@@ -64,21 +85,30 @@ export default function EmailVerificationCard() {
             keyboardType="number-pad"
             autoCapitalize="none"
             autoCorrect={false}
-            returnKeyType="next"
+            autoComplete="one-time-code"
+            textContentType="oneTimeCode"
+            returnKeyType="done"
+            onSubmitEditing={handleVerify}
         />
 
         <Button
-            title="Verify Email"
+            title="Verify email"
             fullWidth
-            onPress={handleLogin}
+            loading={verifying}
+            disabled={emailCode.trim() === ""}
+            onPress={handleVerify}
         />
 
         <Button
-            title={`Resend Code ${resendTime > 0 ? `(${resendTime}s)` : ""}`}
+            title={resendTime > 0 ? `Resend code (${resendTime}s)` : "Resend code"}
             variant="secondary"
             fullWidth
+            loading={resending}
+            disabled={resendTime > 0}
             onPress={handleResend}
         />
+
+        <AuthLink prompt="Wrong account?" label="Log out" onPress={handleLogOut}/>
         </Card>
     );
     

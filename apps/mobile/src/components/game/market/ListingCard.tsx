@@ -1,6 +1,7 @@
 import { ActiveListing } from '@idlerpg/shared'
 import { View, Text, FlatList} from 'react-native'
 import { Card } from '@/components/primitives/Card'
+import { EmptyState } from '@/components/primitives/EmptyState'
 import { ItemIcon } from '../item/ItemIcon'
 import { GameDataUtil } from '@/util/game-data-util'
 import { useAuth } from '@/providers/AuthProvider'
@@ -17,7 +18,7 @@ export default function ListingCard({listings, selectListing}: Props) {
 
     function chooseListing(listing: ActiveListing){
         if(listing.userId == auth.user?.id){
-            toast.warning("Can't buy or sell your own listings")
+            toast.warning("You can't trade with your own order.")
             return
         }
         selectListing(listing)
@@ -27,11 +28,13 @@ export default function ListingCard({listings, selectListing}: Props) {
         <FlatList
             data={listings}
             showsVerticalScrollIndicator={false}
+            className="grow-0 rounded-md border border-border"
             keyExtractor={(listing) => listing.id}
-            ItemSeparatorComponent={() => <View className="h-2" />}
+            ItemSeparatorComponent={() => <View className="h-px bg-border" />}
             renderItem={({ item }) => (
                 <Card 
                     className="p-3 flex-row gap-3 justify-between items-center"
+                    variant="none"
                     onPress={() => chooseListing(item)}
                 >
                     <View className="flex-row gap-3">
@@ -46,23 +49,18 @@ export default function ListingCard({listings, selectListing}: Props) {
                                 </Text>
                             </View>
                             <Text className="text-textMuted text-[10px] font-semibold leading-none">
-                                x{GameDataUtil.formatCompactNumber(item.quantity)}
+                                ×{GameDataUtil.formatCompactNumber(item.quantity)}
                             </Text>
                         </View>
                     </View>
-                    <Gold 
-                        amount={item.unitPrice} 
-                        className="text-textPrimary text-xs font-semibold leading-none" 
+                    <Gold
+                        prefix="Each "
+                        amount={item.unitPrice}
+                        className="text-textPrimary text-xs font-semibold leading-none"
                     />
                 </Card>
             )}
-            ListEmptyComponent={
-                <Card >
-                    <Text className='text-text text-textMuted'>
-                        No active listings
-                    </Text>
-                </Card>
-            }
+            ListEmptyComponent={<EmptyState title="No orders yet" />}
         />
     )
 }

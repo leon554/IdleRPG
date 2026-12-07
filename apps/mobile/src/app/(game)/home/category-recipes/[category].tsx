@@ -1,5 +1,6 @@
-import { FlatList} from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { FlatList, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { CATEGORIES, type CategoryId } from '@idlerpg/shared';
 import { Screen } from '@/components/primitives/Screen';
 import PageHeader from '@/components/primitives/PageHeader';
 import { useStore } from '@/lib/store';
@@ -25,8 +26,8 @@ export default function RecipeScreen() {
 
 
     return (
-        <Screen className="gap-2">
-            <PageHeader name={GameDataUtil.capitalize(category)} onPrev={() => {router.replace("/(game)/home/crafting")}}/>
+        <Screen edges={['top', 'left', 'right']} className="gap-2">
+            <PageHeader name={CATEGORIES[category as CategoryId]?.name ?? GameDataUtil.capitalize(category)} backTo="/home/crafting"/>
             <CategoryProgressCard categoryId={category} />
             <SegmentedControl
                 options={[{ value: "recipes", label: "Recipes" }, { value: "equipment", label: "Equipment" }]}
@@ -37,7 +38,8 @@ export default function RecipeScreen() {
             {tab === "recipes" && <FlatList
                 data={groups}
                 keyExtractor={(group) => group.key}
-                contentContainerStyle={{ gap: 8 }}
+                className="grow-0 rounded-md border border-border bg-surface"
+                ItemSeparatorComponent={() => <View className="h-px bg-border" />}
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => (
                     <RecipeCard group={item} onSelect={setSelectedGroup}/>

@@ -1,8 +1,7 @@
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Tabs } from 'expo-router';
 import { BottomTabBar, type BottomTabBarProps } from 'expo-router/tabs';
-import { StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Platform, StyleSheet, View } from 'react-native';
 import { colors } from '@/theme';
 import type { ColorValue } from 'react-native';
 import { router } from 'expo-router';
@@ -31,8 +30,6 @@ function TabBarWithBanner(props: BottomTabBarProps) {
 }
 
 export default function GameLayout() {
-    const insets = useSafeAreaInsets();
-
     return (
         <>
         <NotificationHost />
@@ -48,12 +45,10 @@ export default function GameLayout() {
                     backgroundColor: colors.surface,
                     borderTopColor: colors.border,
                     borderTopWidth: StyleSheet.hairlineWidth,
-                    height: 88 + insets.bottom,
-                    paddingTop: 8,
-                    paddingBottom: insets.bottom > 0 ? insets.bottom : 8,
+                    ...(Platform.OS === 'web' ? { height: 64, paddingTop: 6, paddingBottom: 8 } : null),
                     elevation: 0,
                 },
-                tabBarLabelStyle: { fontSize: 12, fontWeight: '600', marginTop: 2 },
+                tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
             }}
             >
             <Tabs.Screen name="home"
@@ -69,7 +64,7 @@ export default function GameLayout() {
                 />
             <Tabs.Screen name="inventory" options={{ title: 'Inventory', tabBarIcon: tabIcon('archive') }} />
             <Tabs.Screen name="market" options={{ title: 'Market', tabBarIcon: tabIcon('shopping-cart') }} />
-            <Tabs.Screen name="leaderboard" options={{ title: 'Ranks', tabBarIcon: tabIcon('trophy') }} />
+            <Tabs.Screen name="leaderboard" options={{ title: 'Leaderboard', tabBarIcon: tabIcon('trophy') }} />
             <Tabs.Screen name="settings" options={{ title: 'Settings', tabBarIcon: tabIcon('cog') }} />
         </Tabs>
         </>

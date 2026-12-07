@@ -1,4 +1,6 @@
-import { Modal as RNModal, ModalProps as RNModalProps, Pressable, View, type DimensionValue } from "react-native";
+import { Modal as RNModal, ModalProps as RNModalProps, Pressable, Text, View, type DimensionValue } from "react-native";
+import Entypo from "@expo/vector-icons/Entypo";
+import { colors } from "@/theme";
 import { ToastHost } from "./Toast";
 
 type Variant = "center" | "sheet";
@@ -9,6 +11,8 @@ type ModalProps = Omit<RNModalProps, "visible" | "onRequestClose"> & {
     variant?: Variant;
     dismissOnBackdrop?: boolean;
     topOffset?: DimensionValue;
+    title?: string;
+    subtitle?: string;
     className?: string;
 };
 
@@ -37,6 +41,8 @@ export function Modal({
     variant = "center",
     dismissOnBackdrop = true,
     topOffset,
+    title,
+    subtitle,
     className = "",
     children,
     ...rest
@@ -64,6 +70,21 @@ export function Modal({
                 <View
                     className={`bg-surface border border-border p-4 ${contentStyles[variant]} ${className}`}
                 >
+                    <View className="flex-row items-start gap-3">
+                        <View className="flex-1">
+                            {title && <Text className="text-textPrimary text-lg font-semibold">{title}</Text>}
+                            {subtitle && <Text className="text-textMuted text-xs">{subtitle}</Text>}
+                        </View>
+                        <Pressable
+                            onPress={onClose}
+                            hitSlop={12}
+                            accessibilityRole="button"
+                            accessibilityLabel="Close"
+                            className="active:opacity-60"
+                        >
+                            <Entypo name="cross" size={22} color={colors.textMuted} />
+                        </Pressable>
+                    </View>
                     {children}
                 </View>
             </View>

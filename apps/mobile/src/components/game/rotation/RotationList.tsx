@@ -3,8 +3,8 @@ import type { Action } from '@idlerpg/shared'
 
 export function RotationList({ actions }: { actions: Action[] }) {
     return (
-        <View className='gap-1'>
-            <Text className={"text-sm font-medium text-textSecondary mt-5"}>Rotation</Text>
+        <View className='gap-1 h-24'>
+            <Text className="text-sm font-medium text-textSecondary">Rotation</Text>
             {actions.length !== 0 ? (
                 <ScrollView
                     className="max-h-20"
@@ -15,14 +15,14 @@ export function RotationList({ actions }: { actions: Action[] }) {
                     {actions.map((action, index) => (
                         <Text
                             key={`${index}-${action.id}`}
-                            className="grow text-center py-0.5 text-textMuted text-xs bg-surfaceRaised px-2 rounded-md"
+                            className="text-center py-0.5 text-textMuted text-xs bg-surfaceRaised px-2 rounded-md"
                         >
                             {index + 1}. {action.name}
                         </Text>
                     ))}
                 </ScrollView>
             ) : (
-                <Text className="text-textMuted text-xs">Select an action...</Text>
+                <Text className="text-textMuted text-xs">Tap an action to add it.</Text>
             )}
         </View>
     )

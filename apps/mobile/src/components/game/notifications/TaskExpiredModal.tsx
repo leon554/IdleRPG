@@ -8,8 +8,7 @@ export function TaskExpiredModal({ payout, onClose }: { payout: ClaimResult; onC
     const earnedSomething = payout.items.length > 0 || payout.xp > 0;
 
     return (
-        <Modal visible onClose={onClose} className="gap-3">
-            <Text className="text-textPrimary text-lg font-semibold">Task stopped while you were away</Text>
+        <Modal visible onClose={onClose} title="Task stopped while you were away" className="gap-3">
             <Text className="text-textSecondary text-sm">
                 Tasks stop when you've been away for too long. Yours was stopped and everything it earned was collected.
             </Text>

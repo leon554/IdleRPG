@@ -12,9 +12,9 @@ function RarityDots({ stacks }: { stacks: ItemStack[] }) {
     const sorted = [...stacks].sort((a, b) => a.rarity.tier - b.rarity.tier)
 
     return (
-        <View className="flex-row gap-0 rounded-lg">
+        <View className="flex-row gap-1">
             {sorted.map((s) => (
-                <View key={s.rarity.id} className="w-1.5 h-1.5 border rounded-sm" style={{ backgroundColor: s.rarity.color }} />
+                <View key={s.rarity.id} className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: s.rarity.color }} />
             ))}
         </View>
     )
@@ -40,7 +40,7 @@ export function InventoryRow({ stacks, isLast }: { stacks: ItemStack[]; isLast: 
                         <RarityDots stacks={stacks} />
                     </View>
                     <Text className="text-textSecondary text-sm">
-                        {GameDataUtil.formatCompactNumber(total)}
+                        ×{GameDataUtil.formatCompactNumber(total)}
                     </Text>
                 </View>
             </Card>

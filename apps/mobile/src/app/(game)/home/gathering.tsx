@@ -1,43 +1,33 @@
+import { ScrollView } from 'react-native'
+import { router } from 'expo-router'
+import { CATEGORIES } from '@idlerpg/shared'
 import { Screen } from '@/components/primitives/Screen'
 import PageHeader from '@/components/primitives/PageHeader'
-import { FlatList } from 'react-native'
-import { Card } from '@/components/primitives/Card'
-import { Text , View} from "react-native";
-import Entypo from '@expo/vector-icons/Entypo';
-import { router } from 'expo-router'
+import NavList from '@/components/primitives/NavList'
 import { useStore } from '@/lib/store'
 import { staticDataStore } from '@/stores/staticData'
 import { levelOf, progressStore } from '@/stores/progress'
+import { GameDataUtil } from '@/util/game-data-util'
 
 export default function Gathering() {
     const ggPerCategory = useStore(staticDataStore, (s) => s.ggPerCategory)
     const progress = useStore(progressStore, (p) => p.progress)
-    
+
+    const items = GameDataUtil.GATHERING_CATEGORY_IDS
+        .filter((id) => ggPerCategory[id]?.length)
+        .map((id) => ({
+            key: id,
+            name: CATEGORIES[id].name,
+            label: `Lv ${levelOf(progress, id)}`,
+            onPress: () => router.push(`/home/category-gathering-groups/${id}`),
+        }))
+
     return (
-        <Screen className="gap-2">
-            <PageHeader name="Gathering" onPrev={() => router.replace("/(game)/home")}/>
-            <FlatList
-                data={Object.entries(ggPerCategory)}
-                keyExtractor={(item) => item[0]}
-                contentContainerStyle={{ gap: 8 }}
-                renderItem={({ item }) => {
-                    return(
-                        <Card className='flex-row items-center justify-between p-3'
-                            onPress={() => router.push(`/home/category-gathering-groups/${item[0]}`)}
-                        >
-                            <View className='flex-row items-center gap-2'>
-                                <Text className='text-textPrimary'>
-                                    {item[1][0].category}
-                                </Text>
-                                <Text className='text-xs text-textMuted'>
-                                    Lv {levelOf(progress, item[1][0].categoryId)}
-                                </Text>
-                            </View>
-                            <Entypo name="chevron-right" size={24} className='text-textSecondary'/>
-                        </Card>
-                    )
-                }}
-            />
+        <Screen edges={['top', 'left', 'right']} className="gap-2">
+            <PageHeader name="Gathering" backTo="/home"/>
+            <ScrollView showsVerticalScrollIndicator={false}>
+                <NavList items={items}/>
+            </ScrollView>
         </Screen>
     )
 }

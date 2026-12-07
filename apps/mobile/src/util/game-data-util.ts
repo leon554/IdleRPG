@@ -35,9 +35,10 @@ export namespace GameDataUtil{
         const minutes = Math.floor((totalSeconds % 3600) / 60);
         const seconds = totalSeconds % 60;
 
-        const pad = (n: number) => String(n).padStart(2, "0");
-
-        return noSeconds ? `${pad(hours)}h:${pad(minutes)}m` : `${pad(hours)}h:${pad(minutes)}m:${pad(seconds)}s`;
+        if (hours > 0) return `${hours}h ${minutes}m`;
+        if (noSeconds) return `${minutes}m`;
+        if (minutes > 0) return `${minutes}m ${seconds}s`;
+        return `${seconds}s`;
     };
 
     export const formatDurationToHours = (ms: number): string => {
@@ -59,12 +60,12 @@ export namespace GameDataUtil{
     }
 
     const COMPACT_UNITS = [
-        { value: 1_000_000_000, suffix: "b" },
-        { value: 1_000_000, suffix: "m" },
-        { value: 1_000, suffix: "k" },
+        { value: 1_000_000_000, suffix: "B" },
+        { value: 1_000_000, suffix: "M" },
+        { value: 1_000, suffix: "K" },
     ] as const;
 
-    export function formatCompactNumber(value: number, decimals = 2): string {
+    export function formatCompactNumber(value: number, decimals = 1): string {
         if (!Number.isFinite(value)) return String(value);
 
         const sign = value < 0 ? "-" : "";

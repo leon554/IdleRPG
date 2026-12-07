@@ -27,7 +27,7 @@ export function ClaimedItemsList({ items, xp, overCapacity = false, centered = f
                     >
                         <ItemIcon item={itemRefOf(item)} rarity={item.rarity} size={24} />
                         <Text className="text-xs font-semibold text-textSecondary">
-                            x{GameDataUtil.formatCompactNumber(item.amount)}
+                            ×{GameDataUtil.formatCompactNumber(item.amount)}
                         </Text>
                     </View>
                 ))}
@@ -35,12 +35,12 @@ export function ClaimedItemsList({ items, xp, overCapacity = false, centered = f
                     className="w-fit rounded-md"
                 >
                     <Text className="text-xs font-semibold text-textSecondary border border-border rounded-md p-1 ">
-                        {GameDataUtil.formatCompactNumber(xp)} xp
+                        +{GameDataUtil.formatCompactNumber(xp)} XP
                     </Text>
                 </View>
             </View>
             {overCapacity && (
-                <Text className={`text-xs text-warning ${centered ? "text-center" : ""}`}>Inventory over capacity: task stopped. Sell items to start another.</Text>
+                <Text className={`text-xs text-warning ${centered ? "text-center" : ""}`}>Inventory full, so the task stopped. Sell items to start another.</Text>
             )}
         </View>
     );

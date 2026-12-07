@@ -1,4 +1,4 @@
-import { View, Text } from 'react-native'
+import { View } from 'react-native'
 import { useState } from 'react'
 import { Modal } from '../../primitives/Modal'
 import type { Action, Recipe, ResourceStack } from '@idlerpg/shared'
@@ -23,13 +23,13 @@ export default function CraftModal({openModal, setOpenModal, group}: Props) {
     const outputName = recipeOutputName(group.recipes[0])
 
     return (
-        <Modal visible={openModal} onClose={() => setOpenModal(false)} className='gap-3'>
-            <View>
-                <Text className="text-textPrimary text-lg font-medium">{recipe?.recipe.name ?? outputName}</Text>
-                <Text className="text-textMuted text-xs">
-                    {recipe ? `Makes ${recipe.recipe.outputQuantity} ${outputName} per craft` : "Select an input to see the output"}
-                </Text>
-            </View>
+        <Modal
+            visible={openModal}
+            onClose={() => setOpenModal(false)}
+            title={`Craft ${recipe?.recipe.name ?? outputName}`}
+            subtitle={recipe ? `Makes ${recipe.recipe.outputQuantity} ${outputName} per craft` : "Choose the materials to use"}
+            className='gap-3'
+        >
             {currentPage == "ResourceSelection" && <>
                 <ResourceSelectionCard
                     group={group}
@@ -39,10 +39,11 @@ export default function CraftModal({openModal, setOpenModal, group}: Props) {
                     setSelectedResources={setSelectedResources}
                     setEnoughResources={setEnoughResources}
                 />
-                <View className='flex-row w-full justify-end'>
+                <View className='flex-row w-full'>
                     <Button
                         title='Next'
                         size='sm'
+                        fullWidth
                         disabled={!recipe || !enoughResources}
                         onPress={() => setCurrentPage("RotationSelection")}
                     />

@@ -9,11 +9,11 @@ const MESSAGES = {
     rate_limited: "You're doing that too fast. Please try again shortly.",
 
     email_taken: "Email is already in use. Log in instead.",
-    resend_cooldown: "Please wait until sending a new email code",
-    wrong_code: "Incorrect code try again",
-    code_expired: "Email cope has expired please generate a new one",
-    invalid_credentials: "Credentials are wrong check for any spelling errors",
-    already_verified: "Email is allready verified",
+    resend_cooldown: "Please wait before requesting a new code.",
+    wrong_code: "That code is incorrect. Try again.",
+    code_expired: "That code has expired. Request a new one.",
+    invalid_credentials: "Email or password is incorrect.",
+    already_verified: "Your email is already verified.",
     wrong_password: "That password is incorrect.",
 
     task_already_active: "You already have an active task.",

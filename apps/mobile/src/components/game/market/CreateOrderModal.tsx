@@ -16,13 +16,14 @@ import { ItemIcon } from "../item/ItemIcon";
 import { BUY_CHOICES, sellChoices, type OrderChoice } from "./orderChoices";
 import { Gold } from "@/components/game/Gold";
 import { TOAST_TEXT } from "@/components/primitives/Toast";
+import { EmptyState } from "@/components/primitives/EmptyState";
 
 export function CreateOrderModal({ onClose }: { onClose: () => void }) {
     const [side, setSide] = useState<OrderType>("sell");
     const [choice, setChoice] = useState<OrderChoice | null>(null);
 
     return (
-        <Modal visible onClose={onClose} className="gap-3 max-h-[85%]">
+        <Modal visible onClose={onClose} title="Create order" className="gap-3 max-h-[85%]">
             {choice ? (
                 <OrderDetailsStep side={side} choice={choice} onBack={() => setChoice(null)} onPlaced={onClose} />
             ) : (
@@ -44,8 +45,7 @@ function PickItemStep({ side, onSideChange, onPick }: {side: OrderType; onSideCh
     }, [side, inventory, search]);
 
     return (
-        <View className="gap-2 max-h-full">
-            <Text className="text-textPrimary text-lg font-semibold">Create Order</Text>
+        <View className="gap-2 shrink min-h-0">
             <SegmentedControl<OrderType>
                 options={[{ value: "sell", label: "Sell" }, { value: "buy", label: "Buy" }]}
                 value={side}
@@ -54,18 +54,18 @@ function PickItemStep({ side, onSideChange, onPick }: {side: OrderType; onSideCh
             <TextBox placeholder="Search items" value={search} onChangeText={setSearch} />
 
             {choices.length === 0 ? (
-                <Text className="text-textMuted text-xs text-center py-4">
-                    {side === "sell" && !search ? "You have nothing to sell." : "No items match."}
-                </Text>
+                <EmptyState title={side === "sell" && !search ? "You have nothing to sell" : "No items match your search"} />
             ) : (
                 <ScrollView className="shrink" contentContainerClassName="flex-row flex-wrap gap-2" showsVerticalScrollIndicator={false}>
                     {choices.map((c) => (
-                        <Card key={c.key} className="w-[31%] items-center gap-0.5 p-2" onPress={() => onPick(c)}>
+                        <Card key={c.key} className="w-[49%] flex-row items-center gap-3 p-2" onPress={() => onPick(c)}>
                             <ItemIcon item={c.item} rarity={c.owned !== undefined ? c.rarities[0] : undefined} size={40} />
-                            <Text className="text-textSecondary text-xs text-center" numberOfLines={1}>{c.name}</Text>
-                            {c.owned !== undefined && (
-                                <Text className="text-textMuted text-[10px] font-semibold leading-none">×{GameDataUtil.formatCompactNumber(c.owned)}</Text>
-                            )}
+                            <View className="flex-1 gap-1">
+                                <Text className="text-textSecondary text-xs font-medium" numberOfLines={2}>{c.name}</Text>
+                                {c.owned !== undefined && (
+                                    <Text className="text-textMuted text-[10px] font-semibold leading-none">×{GameDataUtil.formatCompactNumber(c.owned)}</Text>
+                                )}
+                            </View>
                         </Card>
                     ))}
                 </ScrollView>
@@ -103,9 +103,9 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
     const fee = quantity && price ? listingFee(price, quantity) : 0;
     const payNow = side === "buy" && quantity && price ? quantity * price + fee : fee;
     const problem =
-        !quantity || !price ? "Enter a quantity and price"
-        : side === "sell" && quantity > (choice.owned ?? 0) ? `You have ${(choice.owned ?? 0).toLocaleString()}`
-        : payNow > playerGold ? <Gold prefix="Not enough gold (you have " amount={playerGold} suffix=")" className="text-danger text-xs" />
+        !quantity || !price ? "Enter a quantity and price."
+        : side === "sell" && quantity > (choice.owned ?? 0) ? `You only have ${(choice.owned ?? 0).toLocaleString()}.`
+        : payNow > playerGold ? <Gold prefix="Not enough gold. You have " amount={playerGold} suffix="." className="text-danger text-xs" />
         : null;
 
     const place = async () => {

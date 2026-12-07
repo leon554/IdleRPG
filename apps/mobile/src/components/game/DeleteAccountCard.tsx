@@ -34,17 +34,16 @@ export default function DeleteAccountCard() {
     return (
         <Card className='gap-4' variant='none'>
             <Button
-                title="Delete Account"
+                title="Delete account"
                 onPress={() => setOpen(true)}
                 size="sm"
                 fullWidth
                 variant="danger"
             />
 
-            <Modal visible={open} onClose={close} className='gap-3'>
-                <Text className='text-textPrimary text-lg font-semibold'>Delete account?</Text>
+            <Modal visible={open} onClose={close} title='Delete account?' className='gap-3'>
                 <Text className='text-textSecondary text-sm'>
-                    This permanently deletes your account, inventory, gear, skill levels, quests and market listings. It can't be undone.
+                    This permanently deletes your account, inventory, gear, skill levels, quests and market orders. It can't be undone.
                 </Text>
                 <TextBox
                     label='Password'

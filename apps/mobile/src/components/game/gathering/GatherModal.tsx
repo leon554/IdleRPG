@@ -36,11 +36,12 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
     const resource = selectedGatheringGroup.mainResource
     const [usedGP, setUsedGP] = useState(0)
     const [usedActions, setUsedActions] = useState<Action[]>([])
+    const progressMet = progress.progress >= resource.progressRequirement
     const rarityOdds = gatheringRarityOdds(RARITY_LIST, { quality: progress.quality, requirement: selectedGatheringGroup.mainResource.qualityRequirement })
 
     useEffect(() => {
         if(usedGP >= stats.gatheringPoints && progress.progress < selectedGatheringGroup.mainResource.progressRequirement){
-            toast.error("Failed", {duration: 1500})
+            toast.warning("Out of GP before reaching Progress. Rotation reset.")
             reset()
             return
         }
@@ -57,14 +58,14 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
         setUsedGP(0)
     }
 
-    function calculateYieldMultiplie(){
+    function calculateYieldMultiplier(){
         return `${Math.floor((Math.min(selectedGatheringGroup.mainResource.yieldRequirement, progress.yield)/selectedGatheringGroup.mainResource.yieldRequirement)/0.25)}`
     }
 
     async function start(){
         try {
             await startGatherTask(selectedGatheringGroup.id, usedActions.map((a) => a.id))
-            toast.success(`Started gathering ${selectedGatheringGroup.mainResource.itemName}`, {duration: 1500})
+            toast.success(`Started gathering ${selectedGatheringGroup.mainResource.itemName}`)
             setOpenModal(false)
         } catch (error) {
             toast.error(errorMessage(error))
@@ -73,7 +74,7 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
 
     function useAction(item: Action){
         if(usedGP + item.gatheringPointCost > stats.gatheringPoints){
-            toast.warning("Not enough gathering points for this action!", {duration: 1500})
+            toast.warning("Not enough GP for that action.")
             return
         }
         setUsedGP(p => p += item.gatheringPointCost)
@@ -87,31 +88,36 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
     
 
     return (
-        <Modal visible={openModal} onClose={() => setOpenModal(false)} className='gap-0'>
-            <Text className="text-textPrimary text-lg font-medium">Gather</Text>
+        <Modal
+            visible={openModal}
+            onClose={() => setOpenModal(false)}
+            title={`Gather ${resource.itemName}`}
+            subtitle='Build a rotation that reaches Progress'
+            className='gap-3'
+        >
             <RotationStatBars stats={[
-                { label: 'Progress', value: progress.progress, max: resource.progressRequirement, met: progress.progress >= resource.progressRequirement },
+                { label: 'Progress', value: progress.progress, max: resource.progressRequirement, met: progressMet },
                 { label: 'Quality', value: progress.quality, max: resource.qualityRequirement, met: progress.quality >= resource.qualityRequirement },
-                { label: `Yield ${calculateYieldMultiplie()}x`, value: progress.yield, max: resource.yieldRequirement, met: progress.yield >= resource.yieldRequirement },
-                { label: 'Gathering Points', value: (stats?.gatheringPoints ?? 0) - usedGP, max: stats?.gatheringPoints ?? 0, unit: 'GP' },
+                { label: `Yield ×${calculateYieldMultiplier()}`, value: progress.yield, max: resource.yieldRequirement, met: progress.yield >= resource.yieldRequirement },
+                { label: 'GP left', value: (stats?.gatheringPoints ?? 0) - usedGP, max: stats?.gatheringPoints ?? 0 },
             ]} />
             <RarityOdds odds={rarityOdds} />
             <ActionList actions={actions} stats={stats} showYield onSelect={useAction} />
             <RotationList actions={usedActions} />
-            <View className='flex-row gap-3 mt-5'>
+            <View className='flex-row gap-3 mt-2'>
                 <Button
                     title='Reset'
                     size='sm'
                     variant="secondary"
-                    className='w-[30%]'
+                    className='flex-1'
                     onPress={() => reset()}
                 />
                 <Button
                     title='Start'
                     size='sm'
-                    className='w-[67%]'
+                    className='flex-[2]'
                     loading={starting}
-                    disabled={starting || inventoryFull || usedActions.length === 0}
+                    disabled={starting || inventoryFull || !progressMet}
                     onPress={start}
                 />
             </View>

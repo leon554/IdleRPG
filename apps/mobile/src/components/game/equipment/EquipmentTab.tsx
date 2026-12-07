@@ -41,7 +41,7 @@ export function EquipmentTab({ categoryId }: { categoryId: string }) {
                         <SlotRow
                             slot={slot}
                             disabled={locked}
-                            onPress={() => locked ? toast.warning("Can't change equipment while task is running",  {duration: 800}) : setPickerSlotId(slot.slot.id)}
+                            onPress={() => locked ? toast.warning("You can't change gear while a task is running.") : setPickerSlotId(slot.slot.id)}
                         />
                     </View>
                 ))}
@@ -67,8 +67,8 @@ function SlotRow({ slot, disabled, onPress }: { slot: EquippedSlot; disabled: bo
                     Empty
                 </Text>
             )}
-            <View className="">
-                <Text className="text-textSecondary">{equipped ? equipped.equipment.name : slot.slot.name}</Text>
+            <View className="flex-1">
+                <Text className="text-textSecondary" numberOfLines={1}>{equipped ? equipped.equipment.name : slot.slot.name}</Text>
                 {equipped && <Text className="text-textMuted text-xs">Lv {slot.equipped?.equipment.levelRequirement}</Text>}
             </View>
         </Card>

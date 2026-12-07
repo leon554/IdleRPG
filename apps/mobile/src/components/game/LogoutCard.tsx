@@ -9,7 +9,7 @@ export default function LogoutCard() {
     const logOut = async () => {
         try {
             await auth.logOut()
-            toast.success("Logged Out")
+            toast.success("Logged out")
         } catch (error) {
             toast.error(errorMessage(error))
         }
@@ -19,7 +19,7 @@ export default function LogoutCard() {
         <Card className='gap-4 flex-row justify-between items-center' variant='none'>
 
             <Button
-                title="Log Out"
+                title="Log out"
                 onPress={logOut}
                 size="sm"
                 fullWidth

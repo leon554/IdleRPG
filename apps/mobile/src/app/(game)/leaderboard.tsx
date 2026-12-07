@@ -5,6 +5,7 @@ import { Screen } from '@/components/primitives/Screen'
 import PageHeader from '@/components/primitives/PageHeader'
 import { Card } from '@/components/primitives/Card'
 import { LoadState } from '@/components/primitives/LoadState'
+import { EmptyState } from '@/components/primitives/EmptyState'
 import { toast } from '@/components/primitives/Toast'
 import { LeaderboardRow } from '@/components/game/leaderboard/LeaderboardRow'
 import { useStore } from '@/lib/store'
@@ -24,7 +25,7 @@ export default function LeaderboardScreen() {
 
     if (!leaderboard) {
         return (
-            <Screen className="gap-2">
+            <Screen edges={['top', 'left', 'right']} className="gap-2">
                 <PageHeader name="Leaderboard" />
                 <LoadState failed={status === 'error'} errorMessage="Couldn't load the leaderboard." onRetry={onRefresh} />
             </Screen>
@@ -35,7 +36,7 @@ export default function LeaderboardScreen() {
     const meOutsideTop = me !== null && !top.some((entry) => entry.userId === me.userId)
 
     return (
-        <Screen className="gap-2">
+        <Screen edges={['top', 'left', 'right']} className="gap-2">
             <PageHeader name="Leaderboard" />
 
             {meOutsideTop && (
@@ -54,9 +55,7 @@ export default function LeaderboardScreen() {
                     )}
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
                     ListEmptyComponent={
-                        <View className="px-4 py-6 items-center">
-                            <Text className="text-textSecondary">No players ranked yet</Text>
-                        </View>
+                        <EmptyState title="No players ranked yet" />
                     }
                 />
             </View>

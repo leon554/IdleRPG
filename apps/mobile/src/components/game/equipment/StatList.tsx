@@ -3,9 +3,9 @@ import type { CategoryStats } from "@idlerpg/shared";
 import { GameDataUtil } from "@/util/game-data-util";
 
 const STAT_LABELS: Record<keyof CategoryStats, string> = {
-    progress: "Progress",
-    quality: "Quality",
-    yield: "Yield",
+    progress: "P",
+    quality: "Q",
+    yield: "Y",
     gatheringPoints: "GP",
 };
 const STAT_KEYS = Object.keys(STAT_LABELS) as (keyof CategoryStats)[];
@@ -17,16 +17,19 @@ export function StatList({ stats, compareTo }: { stats: CategoryStats; compareTo
     if (diff && keys.length === 0) return <Text className="text-xs text-textMuted">No change</Text>;
 
     return (
-        <View className="flex-row flex-wrap gap-1.5">
-            {keys.map((key) => {
+        <View className="flex-row flex-wrap items-center">
+            {keys.map((key, index) => {
                 const value = diff ? diff[key] : stats[key];
                 const color = !diff ? "text-textSecondary" : value > 0 ? "text-success" : "text-danger";
+                const number = (
+                    <Text className={`font-bold ${color}`}>
+                        {diff && value > 0 ? "+" : ""}{GameDataUtil.roundToSignificant(value, 3)}
+                    </Text>
+                );
                 return (
-                    <Text key={key} className={`text-textMuted text-[10px] font-semibold leading-none`}>
-                        {STAT_LABELS[key].slice(0, 1)} {diff && value > 0 ? "+" : ""} 
-                        <Text className={`font-bold ${color}`}>
-                            {GameDataUtil.roundToSignificant(value, 3)}
-                        </Text>
+                    <Text key={key} className="text-textMuted text-xs font-semibold">
+                        {index > 0 ? " · " : ""}
+                        {key === "gatheringPoints" ? <>{number} {STAT_LABELS[key]}</> : <>{STAT_LABELS[key]} {number}</>}
                     </Text>
                 );
             })}

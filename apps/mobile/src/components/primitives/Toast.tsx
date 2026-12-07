@@ -22,8 +22,15 @@ type Listener = (t: ToastItem) => void;
 const listeners: Listener[] = [];
 let nextId = 1;
 
+const DEFAULT_DURATION: Record<ToastType, number> = {
+    success: 2000,
+    info: 2000,
+    warning: 3000,
+    error: 3000,
+};
+
 function emit(type: ToastType, message: ToastMessage, opts?: ToastOptions) {
-    listeners[listeners.length - 1]?.({ id: nextId++, type, message, duration: opts?.duration ?? 3000 });
+    listeners[listeners.length - 1]?.({ id: nextId++, type, message, duration: opts?.duration ?? DEFAULT_DURATION[type] });
 }
 
 const HIDDEN_Y = -140;

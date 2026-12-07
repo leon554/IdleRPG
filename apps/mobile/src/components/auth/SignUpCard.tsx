@@ -6,7 +6,7 @@ import { TextBox, TextBoxRef } from "../primitives/TextBox";
 import { useAuth } from "@/providers/AuthProvider";
 import { toast } from "../primitives/Toast";
 import { errorMessage } from "@/lib/api-service-layer/errors";
-import { Link } from "expo-router";
+import { AuthLink } from "./AuthLink";
 import { randomProfileString } from "@idlerpg/shared";
 import ProfileIconCard from "../game/profile/ProfileIconCard";
 
@@ -21,21 +21,34 @@ export function SignupCard() {
     const passwordRef = useRef<TextBoxRef>(null);
     const confirmRef = useRef<TextBoxRef>(null);
 
+    const [submitting, setSubmitting] = useState(false);
+
     const authContext = useAuth()
 
+    const passwordsMatch = confirmPassword.length === 0 || password === confirmPassword;
+    const canSubmit = username.trim() !== "" && email.trim() !== "" && password !== "" && password === confirmPassword;
+
     const handleSignup = async () => {
+        if (submitting) return;
+        if (password !== confirmPassword) {
+            toast.error("Passwords don't match.")
+            return
+        }
+        setSubmitting(true)
         try {
             await authContext.signUp(username, email, password, profileString)
-            toast.success("Signed Up, Check email for confirmation code", {duration: 2000})
+            toast.success("Account created. Check your email for a code.")
         } catch (error) {
             toast.error(errorMessage(error))
+        } finally {
+            setSubmitting(false)
         }
     };
 
     return (
         <Card className="gap-4 p-6 w-[80%] ">
-            <View className="gap-1 items-center  o">
-                <Text className="text-2xl font-bold text-textPrimary  o">Create account</Text>
+            <View className="gap-1 items-center">
+                <Text className="text-2xl font-bold text-textPrimary">Create account</Text>
             </View>
             <ProfileIconCard profileString={profileString} onChange={setProfileString}/>
             <TextBox
@@ -88,17 +101,18 @@ export function SignupCard() {
                 autoComplete="new-password"
                 returnKeyType="done"
                 onSubmitEditing={handleSignup}
+                error={passwordsMatch ? undefined : "Passwords don't match."}
             />
 
             <Button
                 title="Sign up"
                 fullWidth
+                loading={submitting}
+                disabled={!canSubmit}
                 onPress={handleSignup}
             />
 
-            <Text className="text-center text-textMuted">
-                Allready have an account? <Link href="/login" replace className="text-primary underline">Log In</Link>
-            </Text>
+            <AuthLink prompt="Already have an account?" label="Log in" href="/login"/>
         </Card>
     );
 }

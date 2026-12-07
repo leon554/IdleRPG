@@ -1,6 +1,6 @@
 import { useStore } from "@/lib/store";
 import { useNow } from "@/hooks/useNow";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { taskStore } from "@/stores/task";
 import { claimTask, stopTask } from "@/stores/task";
 import { toast } from "../primitives/Toast";
@@ -24,6 +24,7 @@ export function ActiveTaskBanner() {
     const groupName = useStore(staticDataStore, (s) => s.gatheringGroups.find((g) => g.id === taskData.activeTask?.gatheringGroupId)?.name);
     const taskName = taskData.activeTask?.taskType === "crafting" ? taskData.activeTask.recipe.name : groupName;
     const now = useNow()
+    const [stopping, setStopping] = useState(false)
     const elapsedMs = taskData.activeTask ? now - taskData.activeTask.lastClaimedAt.getTime() : 0
     const remainingSeconds = taskData.activeTask ? Math.max(0, Math.ceil((taskData.activeTask.cycleMs - elapsedMs) / 1000)) : 0
 
@@ -50,12 +51,15 @@ export function ActiveTaskBanner() {
     };
 
     const onStop = async () => {
+        setStopping(true);
         try {
             const result = await stopTask();
             if (!result || result.items.length === 0) return compactToast.show("Task stopped")
             compactToast.show(<ClaimedItemsList items={result.items} xp={result.xp} centered />)
         } catch (error) {
             toast.error(errorMessage(error));
+        } finally {
+            setStopping(false);
         }
     };
 
@@ -65,9 +69,9 @@ export function ActiveTaskBanner() {
         <View className="px-2 pb-2" style={{ backgroundColor: colors.background }}>
             <Card className="p-3">
                 <View className="flex-row justify-between items-center">
-                    <View className="gap-2 w-[80%]">
+                    <View className="gap-2 flex-1 mr-3">
                         <View className="flex-row items-center gap-2">
-                            <Text className="text-textPrimary font-semibold">
+                            <Text className="text-textPrimary font-semibold" numberOfLines={1}>
                                 {taskName}
                             </Text>
                         </View>
@@ -77,12 +81,12 @@ export function ActiveTaskBanner() {
                                 <TaskStat
                                     icon="hammer"
                                     label="Crafted"
-                                    value={`${GameDataUtil.formatCompactNumber(taskData.activeTask.completedCount)}/${GameDataUtil.formatCompactNumber(taskData.activeTask.craftCount ?? 0)}`}
+                                    value={`${GameDataUtil.formatCompactNumber(taskData.activeTask.completedCount)} / ${GameDataUtil.formatCompactNumber(taskData.activeTask.craftCount ?? 0)}`}
                                 />
                                 <TaskStat
                                     icon="clock-end"
                                     label="Remaining time"
-                                    value={GameDataUtil.formatDuration(taskData.activeTask.cycleMs * ((taskData.activeTask.craftCount ?? 0) - taskData.activeTask.completedCount), true)}
+                                    value={GameDataUtil.formatDuration(taskData.activeTask.cycleMs * ((taskData.activeTask.craftCount ?? 0) - taskData.activeTask.completedCount))}
                                 />
                             </> :
                             <>
@@ -101,7 +105,7 @@ export function ActiveTaskBanner() {
                             <TaskStat
                                 icon="timer-sand"
                                 label="Next cycle"
-                                value={state == "loading" ? "..." : `${remainingSeconds}s`}
+                                value={state == "loading" ? "…" : GameDataUtil.formatDuration(remainingSeconds * 1000)}
                             />
                         </View>
                          <ProgressBar
@@ -113,7 +117,9 @@ export function ActiveTaskBanner() {
                     <Button
                         title='Stop'
                         size='sm'
+                        variant="secondary"
                         className="self-center"
+                        loading={stopping}
                         onPress={() => onStop()}
                     />
                 </View>

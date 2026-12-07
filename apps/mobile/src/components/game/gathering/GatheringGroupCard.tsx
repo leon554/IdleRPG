@@ -4,9 +4,10 @@ import { GatheringGroup } from '@idlerpg/shared'
 import { Dispatch, SetStateAction } from 'react'
 import { useStore } from '@/lib/store'
 import { progressStore } from '@/stores/progress'
-import { colors } from '@/theme'
+import { LevelTag } from '@/components/primitives/LevelTag'
 import { toast } from '@/components/primitives/Toast'
 import { ItemIcon } from '../item/ItemIcon'
+import { GameDataUtil } from '@/util/game-data-util'
 
 interface Props{
     gatheringGroup: GatheringGroup
@@ -21,14 +22,15 @@ export default function GatheringGroupCard({gatheringGroup, setSelectedGathering
 
     function handlePress(){
         if(!unlocked){
-            toast.warning(`Reach level ${gatheringGroup.levelRequirement} to start gathering`, {duration: 800})
+            toast.warning(`Reach level ${gatheringGroup.levelRequirement} to start gathering.`)
             return
         }
         setSelectedGatheringGroup(gatheringGroup)
     }
 
     return (
-        <Card className="gap-2 p-3"
+        <Card className="gap-2 p-3 active:bg-surfaceRaised"
+            variant="none"
             onPress={() => handlePress()}
         >
             <View className='gap-0'>
@@ -36,21 +38,15 @@ export default function GatheringGroupCard({gatheringGroup, setSelectedGathering
                     <View style={{ opacity: unlocked ? 1 : 0.4 }}>
                         <ItemIcon item={{ type: "resource", id: gatheringGroup.mainResource.id }} size={32} />
                     </View>
-                    <Text className="text-textPrimary text-lg font-medium"
-                        style={{
-                            color: unlocked ? colors.textPrimary : colors.textSecondary
-                        }}
-                    >
+                    <Text className={`text-lg font-medium shrink ${unlocked ? "text-textPrimary" : "text-textMuted"}`} numberOfLines={1}>
                         {gatheringGroup.name}
                     </Text>
-                    <Text className="text-textMuted text-xs font-medium">
-                        Lv {gatheringGroup.levelRequirement}
-                    </Text>
+                    <LevelTag level={gatheringGroup.levelRequirement} unlocked={unlocked} />
                 </View>
                 <View className='flex-row gap-2.5'>
                     <View className='flex-row gap-0.5'>
                         <Text className="text-textMuted text-xs">{gatheringGroup.mainResource.itemName}: </Text>
-                        <Text className="text-textMuted text-xs ">{100}%</Text>
+                        <Text className="text-textMuted text-xs">100%</Text>
                     </View>
                     {gatheringGroup.secondaryResources.length > 0 &&
                         <FlatList
@@ -61,7 +57,7 @@ export default function GatheringGroupCard({gatheringGroup, setSelectedGathering
                             renderItem={({ item }) => (
                                 <View className='flex-row gap-0.5'>
                                     <Text className="text-textMuted text-xs">{item.resource.itemName}: </Text>
-                                    <Text className="text-textMuted text-xs ">{item.dropChance * 100}%</Text>
+                                    <Text className="text-textMuted text-xs">{GameDataUtil.roundToSignificant(item.dropChance * 100)}%</Text>
                                 </View>
                             )}
                         />

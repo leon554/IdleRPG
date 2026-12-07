@@ -34,7 +34,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
             blockedReason: !stack.stats
                 ? "Can't be equipped at this rarity"
                 : level < stack.equipment.levelRequirement
-                    ? `Requires ${GameDataUtil.capitalize(slot.categoryId)} ${stack.equipment.levelRequirement}`
+                    ? `Requires ${GameDataUtil.categoryName(slot.categoryId)} Lv ${stack.equipment.levelRequirement}`
                     : null,
         }))
         .sort((a, b) => Number(a.blockedReason !== null) - Number(b.blockedReason !== null) || statScore(b.stack.stats) - statScore(a.stack.stats)),
@@ -50,8 +50,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
     };
 
     return (
-        <Modal visible onClose={onClose} topOffset={MODAL_TOP_OFFSET} className="gap-2">
-            <Text className="text-textPrimary text-lg font-medium">{slot.name}</Text>
+        <Modal visible onClose={onClose} topOffset={MODAL_TOP_OFFSET} title={slot.name} className="gap-2">
 
             {equipped ? (
                 <Card className="bg-surfaceRaised p-3">
@@ -74,27 +73,15 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                     </View>
                 </Card>
             ) : 
-                <Card className=" p-3 py-5">
-                    <View className="flex-row items-center justify-between">
-                        <View className="flex-row items-center gap-1.5 flex-1">
-                            <View>
-                                <Text className="text-textMuted">Empty Slot</Text>
-                            </View>
-                        </View>
-                    </View>
+                <Card className="p-3 py-5">
+                    <Text className="text-textMuted">Empty</Text>
                 </Card>
             }
 
             <Text className="text-textSecondary text-sm">Your items</Text>
             {candidates.length === 0 ? (
-                 <Card className=" p-3 py-5">
-                    <View className="flex-row items-center justify-between">
-                        <View className="flex-row items-center gap-1.5 flex-1">
-                            <View>
-                                <Text className="text-textMuted">You don't have any items that fit this slot.</Text>
-                            </View>
-                        </View>
-                    </View>
+                <Card className="p-3 py-5">
+                    <Text className="text-textMuted">You don't have any items that fit this slot.</Text>
                 </Card>
             ) : (
                 <ScrollView className="max-h-80" contentContainerClassName="gap-2" showsVerticalScrollIndicator={false}>

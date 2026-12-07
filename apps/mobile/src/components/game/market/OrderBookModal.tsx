@@ -20,7 +20,7 @@ import { useOrderBook } from "./useOrderBook";
 import { inventoryStore, selectOwnedQuantity } from "@/stores/inventory";
 import { itemNameOf, itemRefOf } from "@/util/items"
 
-export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef; rarity: Rarity; onClose: () => void }) {
+export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef & { name?: string }; rarity: Rarity; onClose: () => void }) {
     const listingStatus = useStore(marketStore, m => m.status)
     const book = useOrderBook(item, rarity.id)
     const listings = book.listings ?? []
@@ -41,10 +41,10 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef; rarit
         setSelectedListing(listing)
     }
 
-    async function actionOrder(listingId: string, amount: number){
+    async function actionOrder(listing: ActiveListing, amount: number){
         try {
-            await fillListing(listingId, amount)
-            toast.success("Success")
+            await fillListing(listing.id, amount)
+            toast.success(`${listing.orderType == "buy" ? "Sold" : "Bought"} ${amount.toLocaleString()} ${listing.rarity.name} ${itemNameOf(listing)}`)
         } catch (error) {
             toast.error(errorMessage(error))
         }
@@ -55,7 +55,7 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef; rarit
     const buyOrders = useMemo(() => listings.filter(l => l.orderType == "sell").sort((a, b) => a.unitPrice - b.unitPrice), [listings])
 
     return (
-        <Modal visible onClose={onClose} topOffset={MODAL_TOP_OFFSET} className="gap-2 max-h-[65%] ">
+        <Modal visible onClose={onClose} topOffset={MODAL_TOP_OFFSET} title={`${rarity.name} ${item.name ?? ''}`.trim()} className="gap-2 max-h-[65%]">
             <SegmentedControl
                 options={[{ value: "buy", label: "Buy" }, { value: "sell", label: "Sell" }, { value: "stats", label: "Info" }]}
                 value={tab}
@@ -76,7 +76,7 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef; rarit
                 }
             </View>
             {selectedListing && (
-                <Modal visible onClose={() => setSelectedListing(null)} className="gap-3">
+                <Modal visible onClose={() => setSelectedListing(null)} title={selectedListing.orderType == "buy" ? "Sell to order" : "Buy from order"} className="gap-3">
                     <View className="flex-row gap-3 justify-between items-center">
                         <View className="flex-row gap-3 flex-1">
                             <ItemIcon item={itemRefOf(selectedListing)} rarity={selectedListing.rarity} size={36}/>
@@ -90,14 +90,14 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef; rarit
                                     </Text>
                                 </View>
                                 <Text className="text-textMuted text-xs">
-                                    x{GameDataUtil.formatCompactNumber(selectedListing.quantity)}
+                                    ×{GameDataUtil.formatCompactNumber(selectedListing.quantity)}
                                 </Text>
                             </View>
                         </View>
-                        <Gold prefix="Unit Price: " amount={selectedListing.unitPrice} exact className="text-textMuted" />
+                        <Gold prefix="Each " amount={selectedListing.unitPrice} exact className="text-textSecondary text-sm" />
                     </View>
                     <AmountInput
-                        label={`${selectedListing.orderType == "buy" ? "Sell" : "Buy"} Amount (max ${GameDataUtil.formatCompactNumber(maxTradable(selectedListing))})`}
+                        label={`${selectedListing.orderType == "buy" ? "Sell" : "Buy"} amount (max ${GameDataUtil.formatCompactNumber(maxTradable(selectedListing))})`}
                         max={maxTradable(selectedListing)}
                         value={amountText}
                         onChangeText={setAmountText}
@@ -112,7 +112,7 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef; rarit
                         fullWidth
                         disabled={!amount}
                         loading={listingStatus == "loading"}
-                        onPress={() => actionOrder(selectedListing.id, amount ?? 0)}
+                        onPress={() => actionOrder(selectedListing, amount ?? 0)}
                     />
                 </Modal>
             )}

@@ -1,6 +1,6 @@
-import { FlatList } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
-import type { GatheringGroup } from '@idlerpg/shared';
+import { FlatList, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { CATEGORIES, type CategoryId, type GatheringGroup } from '@idlerpg/shared';
 import { Screen } from '@/components/primitives/Screen';
 import PageHeader from '@/components/primitives/PageHeader';
 import { useStore } from '@/lib/store';
@@ -20,22 +20,24 @@ export default function CategoryScreen() {
     const [tab, setTab] = useState<"gather" | "equipment">(initialTab === "equipment" ? "equipment" : "gather")
 
     const ggs = ggsForCategory ?? [];
-    const name = ggs[0]?.category ?? "Unknown category";
+    const name = CATEGORIES[category as CategoryId]?.name ?? ggs[0]?.category ?? "Gathering";
 
     return (
-        <Screen className="gap-2">
-            <PageHeader name={name} onPrev={() => {router.replace("/(game)/home/gathering")}}/>
+        <Screen edges={['top', 'left', 'right']} className="gap-2">
+            <PageHeader name={name} backTo="/home/gathering"/>
+            <CategoryProgressCard categoryId={category} />
             <SegmentedControl
                 options={[{ value: "gather", label: "Gather" }, { value: "equipment", label: "Equipment" }]}
                 value={tab}
                 onChange={setTab}
             />
-            <CategoryProgressCard categoryId={category} />
             {tab === "equipment" && <EquipmentTab categoryId={category} />}
             {tab === "gather" && <FlatList
                 data={ggs}
                 keyExtractor={(gg) => String(gg.id)}
-                contentContainerStyle={{ gap: 8 }}
+                className="grow-0 rounded-md border border-border bg-surface"
+                ItemSeparatorComponent={() => <View className="h-px bg-border" />}
+                showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => (
                    <GatheringGroupCard gatheringGroup={item} setSelectedGatheringGroup={setSelectedGatheringGroup}/>
                 )}

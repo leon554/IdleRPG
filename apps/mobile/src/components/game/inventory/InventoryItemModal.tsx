@@ -29,11 +29,10 @@ export function InventoryItemModal({ stacks, onClose }: { stacks: ItemStack[]; o
     const total = stacks.reduce((sum, s) => sum + s.quantity, 0);
 
     return (
-        <Modal visible onClose={onClose} className="gap-3">
-            <View className="flex-row items-center justify-between gap-3">
+        <Modal visible onClose={onClose} title={itemNameOf(stacks[0])} className="gap-3">
+            <View className="flex-row items-center gap-3">
                 <ItemIcon item={itemRefOf(stacks[0])} size={40} />
-                <Text className="text-textPrimary text-lg font-semibold flex-1" numberOfLines={1}>{itemNameOf(stacks[0])}</Text>
-                <Text className="text-textSecondary text-sm">{exact(total)} total</Text>
+                <Text className="text-textSecondary text-sm flex-1">{exact(total)} owned</Text>
             </View>
 
             {isEquipment && (
@@ -105,9 +104,9 @@ function SellPanel({ stacks }: { stacks: ItemStack[] }) {
                         >
                             <ItemIcon item={itemRefOf(stack)} rarity={stack.rarity} size={36} />
                             <Text className="text-textSecondary flex-1">{stack.rarity.name}</Text>
-                            <Text className="text-textPrimary font-medium">{exact(stack.quantity)}</Text>
+                            <Text className="text-textPrimary font-medium">×{exact(stack.quantity)}</Text>
                             <View className="items-end">
-                                <Gold amount={GameDataUtil.getVendorSellPrice(stack)} suffix=" ea" />
+                                <Gold prefix="Each " amount={GameDataUtil.getVendorSellPrice(stack)} />
                             </View>
                         </Card>
                     );
@@ -135,7 +134,7 @@ function SellPanel({ stacks }: { stacks: ItemStack[] }) {
                     />
                 </View>
             ) : (
-                <Text className="text-textMuted text-xs text-center">Tap a rarity to sell it</Text>
+                <Text className="text-textMuted text-xs text-center">Tap a rarity to sell it.</Text>
             )}
         </>
     );

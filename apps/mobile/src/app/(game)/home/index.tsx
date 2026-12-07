@@ -1,20 +1,43 @@
 import { Screen } from '@/components/primitives/Screen'
-import GoToCard from '@/components/primitives/GoToCard'
+import NavList from '@/components/primitives/NavList'
 import PlayerCard from '@/components/game/PlayerCard'
 import { useStore } from '@/lib/store'
 import { progressStore, totalLevel } from '@/stores/progress'
 import { GameDataUtil } from '@/util/game-data-util'
 import { ActiveQuests } from '@/components/game/quests/ActiveQuests'
+import { router } from 'expo-router'
+import { RefreshControl } from 'react-native'
+import { refreshAll } from '@/stores/refresh'
+import { useRefresh } from '@/hooks/useRefresh'
+import { colors } from '@/theme'
 
 export default function Home() {
     const progress = useStore(progressStore, (p) => p.progress)
+    const { refreshing, onRefresh } = useRefresh(refreshAll)
 
     return (
-        <Screen scroll className='gap-2'>
+        <Screen
+            edges={['top', 'left', 'right']}
+            scroll
+            className='gap-2'
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        >
             <PlayerCard/>
             <ActiveQuests/>
-            <GoToCard name='Gathering' route='/home/gathering' label={`Lv ${totalLevel(progress, GameDataUtil.GATHERING_CATEGORY_IDS)}`}/>
-            <GoToCard name='Crafting' route='/home/crafting' label={`Lv ${totalLevel(progress, GameDataUtil.CRAFTING_CATEGORY_IDS)}`}/>
+            <NavList items={[
+                {
+                    key: 'gathering',
+                    name: 'Gathering',
+                    label: `Total Lv ${totalLevel(progress, GameDataUtil.GATHERING_CATEGORY_IDS)}`,
+                    onPress: () => router.push('/home/gathering'),
+                },
+                {
+                    key: 'crafting',
+                    name: 'Crafting',
+                    label: `Total Lv ${totalLevel(progress, GameDataUtil.CRAFTING_CATEGORY_IDS)}`,
+                    onPress: () => router.push('/home/crafting'),
+                },
+            ]}/>
         </Screen>
     )
 }

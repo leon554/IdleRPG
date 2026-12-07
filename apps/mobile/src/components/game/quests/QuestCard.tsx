@@ -23,7 +23,7 @@ type StepRowProps = {
 function StepRow({ step, progress, isNext }: StepRowProps) {
     const done = isStepComplete(step, progress);
     const route = objectiveRoute(step.objective);
-    const count = `${stepProgress(step, progress)}/${step.objective.amount}`;
+    const count = `${stepProgress(step, progress)} / ${step.objective.amount}`;
 
     return (
         <Pressable
@@ -69,7 +69,7 @@ export function QuestCard({ quest: { questId, progress } }: { quest: QuestProgre
             <View className="gap-1">
                 <View className="flex-row items-center justify-between">
                     <Text accessibilityRole="header" className="text-base font-semibold text-textPrimary">{quest.name}</Text>
-                    <Text className="text-xs text-textSecondary">{doneSteps}/{quest.steps.length}</Text>
+                    <Text className="text-xs text-textSecondary">{doneSteps} / {quest.steps.length}</Text>
                 </View>
                 <Text className="text-xs text-textMuted">{quest.description}</Text>
             </View>
@@ -89,7 +89,7 @@ export function QuestCard({ quest: { questId, progress } }: { quest: QuestProgre
                 />
             ) : (
                 <View className="flex-row items-center justify-center gap-1">
-                    <Text className="text-xs text-textMuted">Reward: {GameDataUtil.formatCompactNumber(quest.reward.gold)}</Text>
+                    <Text className="text-xs text-textMuted">Reward {GameDataUtil.formatCompactNumber(quest.reward.gold)}</Text>
                     <CoinIcon size={10} />
                 </View>
             )}

@@ -8,7 +8,7 @@ type Host = { show: (item: CompactToastItem) => void; release: () => CompactToas
 
 const DEFAULT_DURATION_MS = 2500;
 const HIDDEN_OFFSET = 8;
-const MAX_SCREEN_FRACTION = 1 / 3;
+const MAX_SCREEN_FRACTION = 2 / 3;
 const MIN_HANDOFF_DURATION_MS = 800;
 const FADE_OUT_MS = 150;
 

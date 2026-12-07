@@ -1,18 +1,34 @@
+import { Text, View } from 'react-native'
+import type { ReactNode } from 'react'
 import { Screen } from '@/components/primitives/Screen'
+import { Card } from '@/components/primitives/Card'
 import LogoutCard from '@/components/game/LogoutCard'
 import DeleteAccountCard from '@/components/game/DeleteAccountCard'
 import PageHeader from '@/components/primitives/PageHeader'
 import ProfilePictureSettings from '@/components/game/profile/ProfilePictureSettings'
-import { View } from 'react-native'
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+    return (
+        <Card className='gap-3'>
+            <Text className='text-[10px] font-semibold uppercase tracking-wider text-textMuted'>{title}</Text>
+            {children}
+        </Card>
+    )
+}
 
 export default function settings() {
     return (
        <Screen edges={['top', 'left', 'right']} className='gap-2'>
             <PageHeader name='Settings'/>
-            <ProfilePictureSettings/>
-            <View className='h-px bg-border my-2' />
-            <LogoutCard/>
-            <DeleteAccountCard/>
+            <Section title='Profile'>
+                <ProfilePictureSettings/>
+            </Section>
+            <Section title='Account'>
+                <View className='gap-2'>
+                    <LogoutCard/>
+                    <DeleteAccountCard/>
+                </View>
+            </Section>
        </Screen>
     )
 }

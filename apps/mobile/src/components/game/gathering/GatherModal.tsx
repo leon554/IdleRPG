@@ -1,4 +1,5 @@
 import { View, Text } from 'react-native'
+import { InfoButton } from '@/components/primitives/InfoButton'
 import { useEffect, useState } from 'react'
 import { Modal } from '@/components/primitives/Modal'
 import { useStore } from '@/lib/store'
@@ -92,18 +93,22 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
             visible={openModal}
             onClose={() => setOpenModal(false)}
             title={`Gather ${resource.itemName}`}
-            subtitle='Build a rotation that reaches Progress'
+            titleAccessory={<InfoButton topic='gathering' />}
+            subtitle='Build a rotation that reaches max progress'
             className='gap-3'
-        >
-            <RotationStatBars stats={[
-                { label: 'Progress', value: progress.progress, max: resource.progressRequirement, met: progressMet },
-                { label: 'Quality', value: progress.quality, max: resource.qualityRequirement, met: progress.quality >= resource.qualityRequirement },
-                { label: `Yield ×${calculateYieldMultiplier()}`, value: progress.yield, max: resource.yieldRequirement, met: progress.yield >= resource.yieldRequirement },
-                { label: 'GP left', value: (stats?.gatheringPoints ?? 0) - usedGP, max: stats?.gatheringPoints ?? 0 },
-            ]} />
+        >   
+            <View className='gap-1'>
+                <Text className="text-sm font-medium text-textSecondary">Progress</Text>
+                <RotationStatBars stats={[
+                    { label: 'Progress', value: progress.progress, max: resource.progressRequirement, met: progressMet },
+                    { label: 'Quality', value: progress.quality, max: resource.qualityRequirement, met: progress.quality >= resource.qualityRequirement },
+                    { label: `Yield ×${calculateYieldMultiplier()}`, value: progress.yield, max: resource.yieldRequirement, met: progress.yield >= resource.yieldRequirement },
+                    { label: 'GP left', value: (stats?.gatheringPoints ?? 0) - usedGP, max: stats?.gatheringPoints ?? 0 },
+                ]} />
+            </View>
             <RarityOdds odds={rarityOdds} />
             <ActionList actions={actions} stats={stats} showYield onSelect={useAction} />
-            <RotationList actions={usedActions} />
+            <RotationList actions={usedActions}/>
             <View className='flex-row gap-3 mt-2'>
                 <Button
                     title='Reset'

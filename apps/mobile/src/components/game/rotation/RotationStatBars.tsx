@@ -9,7 +9,7 @@ type RotationStat = {
     unit?: string
 }
 
-const formatStat = (unit?: string) => (value: number, max: number) => `${value} / ${max}${unit ? ` ${unit}` : ""}`
+const formatStat = (unit?: string) => (value: number, max: number) => `${Math.round(value)} / ${max}${unit ? ` ${unit}` : ""}`
 
 const BARS_PER_ROW = 2
 
@@ -18,7 +18,7 @@ const toRows = <T,>(items: T[]): T[][] =>
 
 export function RotationStatBars({ stats }: { stats: RotationStat[] }) {
     return (
-        <View className='gap-3'>
+        <View className='gap-3 border-border border p-3 rounded-md bg-surfaceRaised'>
             {toRows(stats).map((row) => (
                 <View key={row.map((s) => s.label).join()} className='flex-row w-full gap-4'>
                     {row.map((stat) => (
@@ -29,6 +29,7 @@ export function RotationStatBars({ stats }: { stats: RotationStat[] }) {
                             showValue
                             label={stat.label}
                             size="sm"
+                            raisedTrack
                             variant={stat.met ? "success" : "primary"}
                             formatValue={formatStat(stat.unit)}
                             className={row.length === BARS_PER_ROW ? 'w-[48%]' : 'w-full'}

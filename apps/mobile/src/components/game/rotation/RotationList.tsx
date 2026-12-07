@@ -3,13 +3,13 @@ import type { Action } from '@idlerpg/shared'
 
 export function RotationList({ actions }: { actions: Action[] }) {
     return (
-        <View className='gap-1 h-24'>
+        <View className='gap-1'>
             <Text className="text-sm font-medium text-textSecondary">Rotation</Text>
             {actions.length !== 0 ? (
                 <ScrollView
-                    className="max-h-20"
-                    contentContainerClassName="flex-row flex-wrap gap-2"
-                    showsVerticalScrollIndicator={false}
+                    horizontal
+                    contentContainerClassName="gap-2"
+                    showsHorizontalScrollIndicator={false}
                     nestedScrollEnabled
                 >
                     {actions.map((action, index) => (

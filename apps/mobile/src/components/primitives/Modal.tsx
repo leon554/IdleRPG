@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Modal as RNModal, ModalProps as RNModalProps, Pressable, Text, View, type DimensionValue } from "react-native";
 import Entypo from "@expo/vector-icons/Entypo";
 import { colors } from "@/theme";
@@ -12,6 +13,7 @@ type ModalProps = Omit<RNModalProps, "visible" | "onRequestClose"> & {
     dismissOnBackdrop?: boolean;
     topOffset?: DimensionValue;
     title?: string;
+    titleAccessory?: ReactNode;
     subtitle?: string;
     className?: string;
 };
@@ -42,6 +44,7 @@ export function Modal({
     dismissOnBackdrop = true,
     topOffset,
     title,
+    titleAccessory,
     subtitle,
     className = "",
     children,
@@ -72,7 +75,12 @@ export function Modal({
                 >
                     <View className="flex-row items-start gap-3">
                         <View className="flex-1">
-                            {title && <Text className="text-textPrimary text-lg font-semibold">{title}</Text>}
+                            {title && (
+                                <View className="flex-row items-center gap-1.5">
+                                    <Text className="text-textPrimary text-lg font-semibold shrink">{title}</Text>
+                                    {titleAccessory}
+                                </View>
+                            )}
                             {subtitle && <Text className="text-textMuted text-xs">{subtitle}</Text>}
                         </View>
                         <Pressable

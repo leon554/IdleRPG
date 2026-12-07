@@ -8,13 +8,16 @@ import { ItemIcon } from "../item/ItemIcon";
 import { itemNameOf, itemRefOf } from "@/util/items";
 
 
-function RarityDots({ stacks }: { stacks: ItemStack[] }) {
+function RarityBar({ stacks }: { stacks: ItemStack[] }) {
     const sorted = [...stacks].sort((a, b) => a.rarity.tier - b.rarity.tier)
 
     return (
-        <View className="flex-row gap-1">
+        <View className="flex-row h-1.5 gap-px rounded-full overflow-hidden">
             {sorted.map((s) => (
-                <View key={s.rarity.id} className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: s.rarity.color }} />
+                <View
+                    key={s.rarity.id}
+                    style={{ flexGrow: s.quantity, flexBasis: 0, minWidth: 4, backgroundColor: s.rarity.color, opacity: 0.6 }}
+                />
             ))}
         </View>
     )
@@ -33,15 +36,21 @@ export function InventoryRow({ stacks, isLast }: { stacks: ItemStack[]; isLast: 
                     <ItemIcon item={itemRefOf(stacks[0])} rarity={rarest.rarity} size={36} />
                     <View className="flex-1 gap-1.5">
                         <View className="flex-row items-center justify-between gap-3">
-                            <Text className="text-textPrimary text-md font-medium flex-1" numberOfLines={1}>
-                                {itemNameOf(stacks[0])}
-                            </Text>
+                            <View className="gap-1">
+                                <Text className="text-textPrimary text-md font-medium flex-1" numberOfLines={1}>
+                                    {itemNameOf(stacks[0])}
+                                </Text>
+                                <Text className="text-textSecondary text-xs">
+                                    ×{GameDataUtil.formatCompactNumber(total)}
+                                </Text>
+                            </View>
+                            <View className="w-[25%] items-end gap-1.5">
+                                <View className="w-full">
+                                    <RarityBar stacks={stacks} />
+                                </View>
+                            </View>
                         </View>
-                        <RarityDots stacks={stacks} />
                     </View>
-                    <Text className="text-textSecondary text-sm">
-                        ×{GameDataUtil.formatCompactNumber(total)}
-                    </Text>
                 </View>
             </Card>
             {open && <InventoryItemModal stacks={stacks} onClose={() => setOpen(false)} />}

@@ -2,6 +2,7 @@ const colors = {
   background: "#17110C",
   surface: "#221912",
   surfaceRaised: "#33261C",
+  surfaceRaisedRaised: "#3F3023",
 
   border: "#45352A",
   borderStrong: "#7D6650",

@@ -16,6 +16,7 @@ type ProgressBarProps = Omit<ViewProps, "children"> & {
     showValue?: boolean;
     formatValue?: (value: number, max: number) => string;
     animationDuration?: number;
+    raisedTrack?: boolean;
     className?: string;
 };
 
@@ -45,6 +46,7 @@ export function ProgressBar({
     showValue = false,
     formatValue = defaultFormat,
     animationDuration = 300,
+    raisedTrack = false,
     className = "",
     ...rest
 }: ProgressBarProps) {
@@ -82,7 +84,7 @@ export function ProgressBar({
                 accessibilityRole="progressbar"
                 accessibilityLabel={label}
                 accessibilityValue={{ min: 0, max: safeMax, now: clamped }}
-                className={`w-full overflow-hidden rounded-full bg-surfaceRaised ${sizeStyles[size].track}`}
+                className={`w-full overflow-hidden rounded-full ${raisedTrack ? "bg-surfaceRaisedRaised" : "bg-surfaceRaised"} ${sizeStyles[size].track}`}
             >
                 <Animated.View
                     style={[

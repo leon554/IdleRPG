@@ -29,6 +29,21 @@ export default function ResourceSelectionCard({group, selectedRecipe, setSelecte
         [invetory, group],
     )
 
+    const resourceGroups = useMemo(() => {
+        const byResource = new Map<string, ResourceStack[]>()
+        for (const stack of releventResources) {
+            const list = byResource.get(stack.resource.id) ?? []
+            list.push(stack)
+            byResource.set(stack.resource.id, list)
+        }
+        return [...byResource.values()]
+            .map(stacks => [...stacks].sort((a, b) => b.rarity.tier - a.rarity.tier))
+            .sort((a, b) =>
+                Number(!recipeFor(a[0])) - Number(!recipeFor(b[0])) ||
+                b[0].resource.tier - a[0].resource.tier
+            )
+    }, [releventResources, selectedRecipe, level, group])
+
     useEffect(() => {
         setEnoughResources(!!selectedRecipe && selectedRecipe.requiredResources.every(r => findMatchingSelectedResourceAmt(r.resourceId) >= r.amount))
     }, [selectedRecipe, selectedResources])
@@ -76,33 +91,40 @@ export default function ResourceSelectionCard({group, selectedRecipe, setSelecte
                 }}
             />}
             <FlatList
-                data={releventResources}
-                keyExtractor={(item) => `${item.resource.id}:${item.rarity.id}`}
-                contentContainerStyle={{ gap: 10 }}
-                renderItem={({ item }) => {
-                    const locked = !recipeFor(item)
-                    const unlockLevel = group.recipes.find(r => recipeUsesResource(r, item.resource.id))?.recipe.levelRequirement
+                data={resourceGroups}
+                keyExtractor={(group) => group[0].resource.id}
+                contentContainerStyle={{ gap: 12 }}
+                renderItem={({ item: stacks }) => {
+                    const locked = !recipeFor(stacks[0])
+                    const unlockLevel = group.recipes.find(r => recipeUsesResource(r, stacks[0].resource.id))?.recipe.levelRequirement
 
                     return (
-                        <Card className={`flex-row items-center gap-1.5 p-2`}
-                            onPress={locked ? undefined : () => addResource(item)}
-                            style={{
-                                opacity: locked ? 0.4 : 1,
-                                borderColor: selectedResources.some(r => r.rarity.id == item.rarity.id && r.resource.id == item.resource.id) ?
-                                    colors.primary : ""
-                            }}
-                        >
-                            <View className="w-3 h-3 rounded-md" style={{ backgroundColor: item.rarity.color }} />
-                            <Text className="text-xs w-fit text-textMuted rounded-md">
-                                {item.resource.itemName}
+                        <View className='gap-1.5'>
+                            <Text className="text-[10px] font-semibold uppercase tracking-wider text-textMuted">
+                                {stacks[0].resource.itemName}
                             </Text>
-                            <Text className="text-xs w-fit text-textMuted rounded-md">
-                                {GameDataUtil.formatCompactNumber(item.quantity)}
-                            </Text>
-                            {locked && (
-                                <Text className="text-xs text-textMuted ml-auto">Lv {unlockLevel}</Text>
-                            )}
-                        </Card>
+                            {stacks.map((item) => (
+                                <Card key={item.rarity.id} className={`flex-row items-center gap-1.5 p-2 bg-surfaceRaised`}
+                                    onPress={locked ? undefined : () => addResource(item)}
+                                    style={{
+                                        opacity: locked ? 0.4 : 1,
+                                        borderColor: selectedResources.some(r => r.rarity.id == item.rarity.id && r.resource.id == item.resource.id) ?
+                                            colors.primary : ""
+                                    }}
+                                >
+                                    <View className="w-3 h-3 rounded-md" style={{ backgroundColor: item.rarity.color }} />
+                                    <Text className="text-xs w-fit text-textMuted rounded-md">
+                                        {item.rarity.name}
+                                    </Text>
+                                    <Text className="text-xs w-fit text-textMuted rounded-md">
+                                        {GameDataUtil.formatCompactNumber(item.quantity)}
+                                    </Text>
+                                    {locked && (
+                                        <Text className="text-xs text-textMuted ml-auto">Lv {unlockLevel}</Text>
+                                    )}
+                                </Card>
+                            ))}
+                        </View>
                     )
                 }}
             />

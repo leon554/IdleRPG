@@ -5,16 +5,16 @@ import { GameDataUtil } from '@/util/game-data-util'
 export function RarityOdds({ odds }: { odds: RarityOddsMap }) {
     return (
         <View className='gap-1'>
+            <Text className="text-sm font-medium text-textSecondary">Odds</Text>
             <ScrollView
                 className="max-h-20"
-                contentContainerClassName="flex-row flex-wrap gap-2 justify-between"
+                contentContainerClassName="flex-row flex-wrap gap-2 gap-y-2"
                 showsVerticalScrollIndicator={false}
                 nestedScrollEnabled
             >
                 {RARITY_LIST.filter((rarity) => rarity.id in odds).map((rarity) => (
-                    <View key={rarity.id} className='flex-row items-center gap-1.5'>
-                        <View className='w-3.5 h-3.5 rounded-full' style={{ backgroundColor: rarity.color }} />
-                        <Text className="text-textSecondary text-sm">
+                    <View key={rarity.id} className=' flex-row items-center justify-between gap-1.5 px-1.5 py-0.5 bg-surfaceRaised rounded-md border border-border'>
+                        <Text className="text-xs" style={{ color: rarity.color }}>
                             {GameDataUtil.roundToSignificant(odds[rarity.id] * 100)}%
                         </Text>
                     </View>

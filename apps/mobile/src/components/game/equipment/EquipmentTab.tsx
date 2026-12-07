@@ -11,6 +11,7 @@ import { taskStore } from "@/stores/task";
 import { StatList } from "./StatList";
 import { ItemIcon } from "../item/ItemIcon";
 import { SlotPickerModal } from "./SlotPickerModal";
+import { InfoButton } from '@/components/primitives/InfoButton'
 
 export function EquipmentTab({ categoryId }: { categoryId: string }) {
     const allSlots = useStore(equipmentStore, (s) => s.slots);
@@ -30,7 +31,10 @@ export function EquipmentTab({ categoryId }: { categoryId: string }) {
         <ScrollView className="flex-1" contentContainerClassName="gap-2 pb-4" showsVerticalScrollIndicator={false}>
             {stats && (
                 <Card className="gap-2 flex-row items-center justify-between p-3">
-                    <Text className="text-textPrimary font-medium text-sm">Total stats</Text>
+                    <View className="flex-row items-center gap-1.5">
+                        <Text className="text-textPrimary font-medium text-sm">Total stats</Text>
+                        <InfoButton topic="equipment" size={14} />
+                    </View>
                     <StatList stats={stats} />
                 </Card>
             )}

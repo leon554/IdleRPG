@@ -13,6 +13,7 @@ import { claimQuest, questStore } from "@/stores/quests";
 import { GameDataUtil } from "@/util/game-data-util";
 import { colors } from "@/theme";
 import { objectiveRoute } from "./questRoutes";
+import { InfoButton } from '@/components/primitives/InfoButton'
 
 type StepRowProps = {
     step: QuestStepDef;
@@ -68,7 +69,10 @@ export function QuestCard({ quest: { questId, progress } }: { quest: QuestProgre
         <Card className="gap-3 p-3">
             <View className="gap-1">
                 <View className="flex-row items-center justify-between">
-                    <Text accessibilityRole="header" className="text-base font-semibold text-textPrimary">{quest.name}</Text>
+                    <View className="flex-row items-center gap-1.5 shrink">
+                        <Text accessibilityRole="header" className="text-base font-semibold text-textPrimary shrink">{quest.name}</Text>
+                        <InfoButton topic="quests" size={14} />
+                    </View>
                     <Text className="text-xs text-textSecondary">{doneSteps} / {quest.steps.length}</Text>
                 </View>
                 <Text className="text-xs text-textMuted">{quest.description}</Text>

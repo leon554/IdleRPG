@@ -3,13 +3,16 @@ import { router, type Href } from 'expo-router'
 import Entypo from '@expo/vector-icons/Entypo'
 import { colors } from '@/theme'
 import { Card } from './Card'
+import { InfoButton } from './InfoButton'
+import type { HelpTopic } from '@/content/help'
 
 interface Props {
     name: string
     backTo?: Href
+    info?: HelpTopic
 }
 
-export default function PageHeader({ name, backTo }: Props) {
+export default function PageHeader({ name, backTo, info }: Props) {
     const goBack = () => {
         if (router.canGoBack()) router.back()
         else if (backTo) router.replace(backTo)
@@ -33,7 +36,9 @@ export default function PageHeader({ name, backTo }: Props) {
             <Text className='flex-1 text-base font-bold text-textPrimary text-center' numberOfLines={1}>
                 {name}
             </Text>
-            <View className='w-8' />
+            <View className='w-8 items-end'>
+                {info && <InfoButton topic={info} />}
+            </View>
         </Card>
     )
 }

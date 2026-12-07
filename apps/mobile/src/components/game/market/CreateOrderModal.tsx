@@ -17,13 +17,14 @@ import { BUY_CHOICES, sellChoices, type OrderChoice } from "./orderChoices";
 import { Gold } from "@/components/game/Gold";
 import { TOAST_TEXT } from "@/components/primitives/Toast";
 import { EmptyState } from "@/components/primitives/EmptyState";
+import { InfoButton } from '@/components/primitives/InfoButton'
 
 export function CreateOrderModal({ onClose }: { onClose: () => void }) {
     const [side, setSide] = useState<OrderType>("sell");
     const [choice, setChoice] = useState<OrderChoice | null>(null);
 
     return (
-        <Modal visible onClose={onClose} title="Create order" className="gap-3 max-h-[85%]">
+        <Modal visible onClose={onClose} title="Create order" titleAccessory={<InfoButton topic="createOrder" />} className="gap-3 max-h-[85%]">
             {choice ? (
                 <OrderDetailsStep side={side} choice={choice} onBack={() => setChoice(null)} onPlaced={onClose} />
             ) : (

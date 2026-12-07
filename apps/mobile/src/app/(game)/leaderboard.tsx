@@ -26,7 +26,7 @@ export default function LeaderboardScreen() {
     if (!leaderboard) {
         return (
             <Screen edges={['top', 'left', 'right']} className="gap-2">
-                <PageHeader name="Leaderboard" />
+                <PageHeader name="Leaderboard" info="leaderboard" />
                 <LoadState failed={status === 'error'} errorMessage="Couldn't load the leaderboard." onRetry={onRefresh} />
             </Screen>
         )
@@ -37,7 +37,7 @@ export default function LeaderboardScreen() {
 
     return (
         <Screen edges={['top', 'left', 'right']} className="gap-2">
-            <PageHeader name="Leaderboard" />
+            <PageHeader name="Leaderboard" info="leaderboard" />
 
             {meOutsideTop && (
                 <Card className="overflow-hidden p-0">

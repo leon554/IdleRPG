@@ -16,6 +16,7 @@ import { GameDataUtil } from "@/util/game-data-util";
 import { staticDataStore } from "@/stores/staticData";
 import { ProgressBar } from "../primitives/ProgressBar";
 import { ClaimedItemsList } from "./ClaimedItemsList";
+import { InfoButton } from '@/components/primitives/InfoButton'
 
 export function ActiveTaskBanner() {
     const taskData = useStore(taskStore, (s) => s);
@@ -71,9 +72,10 @@ export function ActiveTaskBanner() {
                 <View className="flex-row justify-between items-center">
                     <View className="gap-2 flex-1 mr-3">
                         <View className="flex-row items-center gap-2">
-                            <Text className="text-textPrimary font-semibold" numberOfLines={1}>
+                            <Text className="text-textPrimary font-semibold shrink" numberOfLines={1}>
                                 {taskName}
                             </Text>
+                            <InfoButton topic="activeTask" size={14} />
                         </View>
                         <View className="flex-row items-center gap-3">
                             {taskData.activeTask.taskType == "crafting" ?

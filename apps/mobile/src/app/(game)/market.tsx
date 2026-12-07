@@ -13,7 +13,7 @@ export default function market() {
 
     return (
         <Screen edges={['top', 'left', 'right']} className='gap-2'>
-            <PageHeader name='Market' />
+            <PageHeader name='Market' info='market' />
             <View className='flex-1'>
                 {tab == "all" && <MarketListingView search={search} onSearchChange={setSearch}/>}
                 {tab == "mine" && <UserListingView search={search} onSearchChange={setSearch}/>}

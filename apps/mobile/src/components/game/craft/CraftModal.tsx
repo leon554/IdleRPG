@@ -6,6 +6,7 @@ import { Button } from '../../primitives/Button'
 import ResourceSelectionCard from './ResourceSelectionCard'
 import RotationSelectionCard from './RotationSelectionCard'
 import { recipeOutputName, type RecipeGroup } from './recipeGroups'
+import { InfoButton } from '@/components/primitives/InfoButton'
 
 interface Props{
     openModal: boolean
@@ -27,6 +28,7 @@ export default function CraftModal({openModal, setOpenModal, group}: Props) {
             visible={openModal}
             onClose={() => setOpenModal(false)}
             title={`Craft ${recipe?.recipe.name ?? outputName}`}
+            titleAccessory={<InfoButton topic='crafting' />}
             subtitle={recipe ? `Makes ${recipe.recipe.outputQuantity} ${outputName} per craft` : "Choose the materials to use"}
             className='gap-3'
         >

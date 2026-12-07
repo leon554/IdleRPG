@@ -25,7 +25,7 @@ export default function InventoryScreen() {
     if (!inventory) {
         return (
             <Screen edges={['top', 'left', 'right']} className="gap-2">
-                <PageHeader name="Inventory" />
+                <PageHeader name="Inventory" info="inventory" />
                 <LoadState failed={status === 'error'} errorMessage="Couldn't load your inventory." onRetry={onRefresh} />
             </Screen>
         )
@@ -35,7 +35,7 @@ export default function InventoryScreen() {
 
     return (
         <Screen edges={['top', 'left', 'right']} className="gap-2">
-            <PageHeader name="Inventory" />
+            <PageHeader name="Inventory" info="inventory" />
             <Card className="flex-row justify-between items-center p-3">
                 <View>
                     <Gold amount={inventory.gold} className="text-textMuted text-xs font-medium" />

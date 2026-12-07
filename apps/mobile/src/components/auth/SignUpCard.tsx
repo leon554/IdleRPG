@@ -7,6 +7,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { toast } from "../primitives/Toast";
 import { errorMessage } from "@/lib/api-service-layer/errors";
 import { Link } from "expo-router";
+import ProfileIconCard from "../game/profile/ProfileIconCard";
 
 export function SignupCard() {
     const [username, setUsername] = useState("");
@@ -34,7 +35,7 @@ export function SignupCard() {
             <View className="gap-1 items-center  o">
                 <Text className="text-2xl font-bold text-textPrimary  o">Create account</Text>
             </View>
-
+            <ProfileIconCard/>
             <TextBox
                 label="Username"
                 value={username}

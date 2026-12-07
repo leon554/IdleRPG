@@ -1,7 +1,7 @@
 import type { AuthUser, UpdateProfileStringResult } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { isUniqueViolation } from "../../db/helpers.js";
-import { conflict, notFound, tooManyRequests, unauthorized } from "../../http/errors.js";
+import { conflict, forbidden, notFound, tooManyRequests, unauthorized } from "../../http/errors.js";
 import { Util } from "../../util/generalUtil/util.js";
 import { AUTH, EmailVerificationPurpose } from "../../constants.js";
 import {
@@ -155,4 +155,16 @@ export async function authenticate(token: string | undefined): Promise<{ user: A
     }
 
     return { user: { id: row.id, emailVerifiedAt: row.emailVerifiedAt }, sessionId: row.sessionId };
+}
+
+export async function deleteAccount(userId: string, password: string) {
+    const passwordHash = await authRepo.findPasswordHashById(userId);
+    const passwordOk = await verifyPassword(password, passwordHash ?? DUMMY_HASH);
+
+    if (!passwordHash || !passwordOk) throw forbidden("wrong_password");
+
+    const deleted = await authRepo.deleteUser(userId);
+    if (!deleted) throw unauthorized();
+
+    return { deleted: true };
 }

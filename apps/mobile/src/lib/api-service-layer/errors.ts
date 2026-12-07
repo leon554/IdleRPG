@@ -14,6 +14,7 @@ const MESSAGES = {
     code_expired: "Email cope has expired please generate a new one",
     invalid_credentials: "Credentials are wrong check for any spelling errors",
     already_verified: "Email is allready verified",
+    wrong_password: "That password is incorrect.",
 
     task_already_active: "You already have an active task.",
     no_active_task: "You have no active task.",

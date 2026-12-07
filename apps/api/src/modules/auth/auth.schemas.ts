@@ -20,3 +20,7 @@ export const loginSchema = {
     email,
     password: str({ minLength: 8, maxLength: 128, trim: false }),
 } satisfies Schema
+
+export const deleteAccountSchema = {
+    password: str({ minLength: 1, maxLength: 128, trim: false }),
+} satisfies Schema

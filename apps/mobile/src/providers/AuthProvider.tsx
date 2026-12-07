@@ -20,6 +20,7 @@ type AuthContextType = {
   verifyEmail: (code: string) => Promise<void>;
   resendCode: () => Promise<void>;
   logOut: () => Promise<void>;
+  deleteAccount: (password: string) => Promise<void>;
   updateProfileString: (profileString: string) => Promise<void>;
 };
 
@@ -95,6 +96,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
        setUser(null)
     }, []);
 
+    const deleteAccount = useCallback(async (password: string) => {
+        await request("/auth/delete-account", {
+            method: "POST",
+            body: JSON.stringify({ password }),
+        });
+        await clearToken();
+        setUser(null);
+    }, []);
+
     const updateProfileString = useCallback(async (profileString: string) => {
         const body: UpdateProfileStringRequest = { profileString };
         const result = await request<UpdateProfileStringResult>("/auth/profile-string", {
@@ -115,9 +125,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             verifyEmail,
             resendCode,
             logOut,
+            deleteAccount,
             updateProfileString,
         }),
-        [user, isLoading, authState, resendAvailableAt, signUp, login, verifyEmail, resendCode, logOut, updateProfileString],
+        [user, isLoading, authState, resendAvailableAt, signUp, login, verifyEmail, resendCode, logOut, deleteAccount, updateProfileString],
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

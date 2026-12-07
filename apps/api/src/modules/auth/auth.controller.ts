@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import { getAuthUser } from "../../middleware/requireAuth.js";
 import { withBody } from "../../validation/validate.js";
-import { emailVerificationSchema, loginSchema, signUpSchema, updateProfileStringSchema } from "./auth.schemas.js";
+import { deleteAccountSchema, emailVerificationSchema, loginSchema, signUpSchema, updateProfileStringSchema } from "./auth.schemas.js";
 import * as authService from "./auth.service.js";
 
 export const signUp = withBody(signUpSchema, async (body, _req, res) => {
@@ -32,3 +32,7 @@ export const logOut: RequestHandler = async (req, res) => {
     const token = req.headers.authorization?.replace(/^Bearer\s+/i, "") ?? "";
     res.status(200).json(await authService.logOut(getAuthUser(res).id, token));
 };
+
+export const deleteAccount = withBody(deleteAccountSchema, async (body, _req, res) => {
+    res.status(200).json(await authService.deleteAccount(getAuthUser(res).id, body.password));
+});

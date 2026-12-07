@@ -112,3 +112,17 @@ export async function updateProfileString(userId: string, profileString: string,
         .where(eq(users.id, userId));
 }
 
+
+export async function findPasswordHashById(userId: string, conn: Connection = db) {
+    const rows = await conn
+        .select({ passwordHash: users.passwordHash })
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1);
+    return firstOrNull(rows)?.passwordHash ?? null
+}
+
+export async function deleteUser(userId: string, conn: Connection = db) {
+    const rows = await conn.delete(users).where(eq(users.id, userId)).returning({ id: users.id });
+    return rows.length > 0
+}

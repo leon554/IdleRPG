@@ -1,4 +1,4 @@
-import { calculateXp, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimResult, type Rarity, type Resource, type TaskTarget } from "@idlerpg/shared";
+import { calculateCraftXp, calculateXp, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimResult, type Rarity, type Resource, type TaskTarget } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { isUniqueViolation, lockUser } from "../../db/helpers.js";
 import type { Connection } from "../../types/db.js";
@@ -232,8 +232,9 @@ async function claimCraftTask(userId: string, task: LockedTask, tx: Connection):
 
     await questService.recordEvents(userId, [{ type: "craft", recipeId: recipe.id, amount: crafts }], tx);
 
+    const inputsPerCraft = required.reduce((sum, r) => sum + r.amount, 0);
     const xpEarned = made.reduce((sum, { rarityId, craftCount }) =>
-        sum + calculateXp(xpRate, output.item.tier, rarityById.get(rarityId)!.tier, craftCount), 0);
+        sum + calculateCraftXp(xpRate, recipe.tier, inputsPerCraft, rarityById.get(rarityId)!.tier, craftCount), 0);
     await progressService.addXp(userId, recipe.categoryId, xpEarned, tx);
 
     const completedCount = task.completedCount + crafts;

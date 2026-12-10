@@ -73,11 +73,11 @@ async function seed() {
             });
 
         await tx.insert(recipes)
-            .values(Object.entries(RECIPES).map(([id, { name, category, output, outputQuantity, levelRequirement, progressRequirement, qualityRequirement }]) => ({
+            .values(Object.entries(RECIPES).map(([id, { name, category, output, outputQuantity, levelRequirement, tier, progressRequirement, qualityRequirement }]) => ({
                 id, name, categoryId: category,
                 outputEquipmentId: "equipment" in output ? output.equipment : null,
                 outputResourceId: "resource" in output ? output.resource : null,
-                outputQuantity, levelRequirement, progressRequirement, qualityRequirement,
+                outputQuantity, levelRequirement, tier, progressRequirement, qualityRequirement,
             })))
             .onConflictDoUpdate({ target: recipes.id, set: updateAllExcept(recipes, ["id"]) });
 

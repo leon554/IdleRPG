@@ -80,6 +80,7 @@ export type RecipeDef = {
     output: RecipeOutput;
     outputQuantity: number;
     levelRequirement: number;
+    tier: number;
     progressRequirement: number;
     qualityRequirement: number;
     inputs: Partial<Record<ResourceId, number>>;

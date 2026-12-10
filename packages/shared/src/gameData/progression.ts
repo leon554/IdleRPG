@@ -1,17 +1,17 @@
 export const MAX_LEVEL = 99;
-export const XP_CURVE = { firstLevelXp: 100, growth: 1.1 };
+export const XP_CURVE = { scale: 20, exponent: 3.6 };
 
 export const xpForLevel = (level: number): number => {
     if (level <= 1) return 0;
-    const { firstLevelXp, growth } = XP_CURVE;
-    return Math.floor((firstLevelXp * (growth ** (level - 1) - 1)) / (growth - 1));
+    const { scale, exponent } = XP_CURVE;
+    return Math.floor(scale * (level - 1) ** exponent);
 };
 
 export const levelForXp = (xp: number): number => {
     if (xp <= 0) return 1;
-    const { firstLevelXp, growth } = XP_CURVE;
+    const { scale, exponent } = XP_CURVE;
 
-    const estimate = Math.floor(Math.log((xp * (growth - 1)) / firstLevelXp + 1) / Math.log(growth)) + 1;
+    const estimate = Math.floor((xp / scale) ** (1 / exponent)) + 1;
     let level = Math.min(MAX_LEVEL, Math.max(1, estimate));
 
     while (level < MAX_LEVEL && xp >= xpForLevel(level + 1)) level++;
@@ -21,3 +21,6 @@ export const levelForXp = (xp: number): number => {
 
 export const calculateXp = (xpRate: number, itemTier: number, rarityTier: number, amount = 1): number =>
     xpRate * itemTier * rarityTier * amount;
+
+export const calculateCraftXp = (xpRate: number, recipeTier: number, inputsPerCraft: number, rarityTier: number, crafts = 1): number =>
+    calculateXp(xpRate, recipeTier, rarityTier, Math.max(1, inputsPerCraft) * crafts);

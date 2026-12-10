@@ -14,7 +14,7 @@ export {
     type SlotId,
 } from "./equipment/slots.js";
 export { GATHERING_GROUPS } from "./gathering.js";
-export { calculateXp, levelForXp, MAX_LEVEL, XP_CURVE, xpForLevel } from "./progression.js";
+export { calculateCraftXp, calculateXp, levelForXp, MAX_LEVEL, XP_CURVE, xpForLevel} from "./progression.js";
 export {
     isQuestComplete,
     isQuestId,

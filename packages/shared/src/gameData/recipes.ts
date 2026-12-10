@@ -17,7 +17,7 @@ const recipe = (
     inputs: Partial<Record<ResourceId, number>>,
 ): RecipeDef => {
     const { progressRequirement, qualityRequirement } = tierRequirements(tier);
-    return { name, category, output, outputQuantity, levelRequirement, progressRequirement, qualityRequirement, inputs };
+    return { name, category, output, outputQuantity, levelRequirement, tier, progressRequirement, qualityRequirement, inputs };
 };
 
 type CharcoalId<Log> = Log extends `${infer Wood}_log` ? `${Wood}_coal` : never;

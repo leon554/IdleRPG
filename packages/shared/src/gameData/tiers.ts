@@ -5,7 +5,7 @@ const TIER_LEVELS = [
     { levelRequirement: 10, gatheringLevelRequirement: 10 },
     { levelRequirement: 25, gatheringLevelRequirement: 25 },
     { levelRequirement: 45, gatheringLevelRequirement: 45 },
-    { levelRequirement: 75, gatheringLevelRequirement: 70 },
+    { levelRequirement: 70, gatheringLevelRequirement: 70 },
 ];
 
 const TIER_MATERIALS = {

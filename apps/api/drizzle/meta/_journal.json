@@ -218,6 +218,27 @@
       "when": 1796809334614,
       "tag": "0030_rename_tiers",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796879840407,
+      "tag": "0031_recalculate_levels_for_xp_curve",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796879898856,
+      "tag": "0032_add_recipe_tier",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796880740740,
+      "tag": "0033_scale_xp_by_ten",
+      "breakpoints": true
     }
   ]
 }

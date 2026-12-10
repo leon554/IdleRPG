@@ -13,12 +13,14 @@ export function RotationList({ actions }: { actions: Action[] }) {
                     nestedScrollEnabled
                 >
                     {actions.map((action, index) => (
-                        <Text
+                        <View
                             key={`${index}-${action.id}`}
-                            className="text-center py-0.5 text-textMuted text-xs bg-surfaceRaised px-2 rounded-md"
+                            className="flex-row items-center px-1.5 py-0.5 bg-surfaceRaised rounded-md border border-border"
                         >
-                            {index + 1}. {action.name}
-                        </Text>
+                            <Text className="text-xs text-textMuted">
+                                {index + 1}. {action.name}
+                            </Text>
+                        </View>
                     ))}
                 </ScrollView>
             ) : (

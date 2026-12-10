@@ -11,7 +11,6 @@ import { ItemIcon } from '../item/ItemIcon'
 import { OrderBookModal } from './OrderBookModal'
 import { Gold } from '@/components/game/Gold'
 import MarketSearchBar from './MarketSearchBar'
-import MarketStatsLine from './MarketStatsLine'
 
 const summaryKey = ({ item, rarity }: MarketSummary) => `${item.type}:${item.id}:${rarity.id}`
 
@@ -46,7 +45,6 @@ export default function MarketListingView({ search, onSearchChange }: MarketList
     return (
         <View className="flex-1 gap-2">
             <MarketSearchBar search={search} onSearchChange={onSearchChange} />
-            <MarketStatsLine/>
             <View className='shrink overflow-hidden border border-border rounded-md bg-surface'>
                 <FlatList
                     data={rows}

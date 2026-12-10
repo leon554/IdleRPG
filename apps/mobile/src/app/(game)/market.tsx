@@ -5,6 +5,7 @@ import PageHeader from '@/components/primitives/PageHeader'
 import { SegmentedControl, type SegmentedControlOption } from '@/components/primitives/SegmentedControl'
 import MarketListingView from '@/components/game/market/MarketListingView'
 import UserListingView from '@/components/game/market/UserListingView'
+import MarketStatsLine from '@/components/game/market/MarketStatsLine'
 import { CompactToastAnchor } from '@/components/primitives/CompactToast'
 import { useStore } from '@/lib/store'
 import { marketStore } from '@/stores/market'
@@ -24,13 +25,16 @@ export default function market() {
     return (
         <Screen edges={['top', 'left', 'right']} className='gap-2'>
             <PageHeader name='Market' info='market' />
+            <SegmentedControl options={tabOptions} value={tab} onChange={setTab} />
             <View className='flex-1'>
                 {tab == "all" && <MarketListingView search={search} onSearchChange={setSearch}/>}
                 {tab == "mine" && <UserListingView search={search} onSearchChange={setSearch}/>}
             </View>
-            <CompactToastAnchor>
-                <SegmentedControl options={tabOptions} value={tab} onChange={setTab} />
-            </CompactToastAnchor>
+            {tab == "all" && (
+                <CompactToastAnchor>
+                    <MarketStatsLine />
+                </CompactToastAnchor>
+            )}
         </Screen>
     )
 }

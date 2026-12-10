@@ -45,17 +45,7 @@ export default function InventoryScreen() {
     return (
         <Screen edges={['top', 'left', 'right']} className="gap-2">
             <PageHeader name="Inventory" info="inventory" />
-            <Card className="flex-row justify-between items-center p-3">
-                <View>
-                    <Gold amount={inventory.gold} className="text-textMuted text-xs font-medium" />
-                </View>
-                <View className="items-end">
-                    <Text className={`text-xs font-medium ${full ? "text-danger" : "text-textMuted"}`}>
-                        Space {inventory.usedSpace} / {inventory.maxSpace}{full ? " · Full" : ""}
-                    </Text>
-                </View>
-            </Card>
-
+            <SegmentedControl options={INVENTORY_SORT_OPTIONS} value={sort} onChange={setSort} />
             <View className="flex-1">
                 <View className="shrink overflow-hidden rounded-md border border-border bg-surface">
                     <FlatList
@@ -72,7 +62,16 @@ export default function InventoryScreen() {
             </View>
 
             <CompactToastAnchor>
-                <SegmentedControl options={INVENTORY_SORT_OPTIONS} value={sort} onChange={setSort} />
+                <Card className="flex-row justify-between items-center p-3">
+                    <View>
+                        <Gold amount={inventory.gold} className="text-textMuted text-xs font-medium" />
+                    </View>
+                    <View className="items-end">
+                        <Text className={`text-xs font-medium ${full ? "text-danger" : "text-textMuted"}`}>
+                            Space {inventory.usedSpace} / {inventory.maxSpace}{full ? " · Full" : ""}
+                        </Text>
+                    </View>
+                </Card>
             </CompactToastAnchor>
         </Screen>
     )

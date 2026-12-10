@@ -1,18 +1,18 @@
 const colors = {
-  background: "#0F1218",
-  surface: "#171C24",
-  surfaceRaised: "#212833",
-  surfaceRaisedRaised: "#2A3240",
+  background: "#121315",
+  surface: "#1B1D20",
+  surfaceRaised: "#27292D",
+  surfaceRaisedRaised: "#313439",
 
-  border: "#313B49",
-  borderStrong: "#56637A",
+  border: "#393C41",
+  borderStrong: "#62666E",
 
-  textPrimary: "#E6EAF0",
-  textSecondary: "#B4BDCB",
-  textMuted: "#8A95A6",
+  textPrimary: "#E9EBED",
+  textSecondary: "#BBBFC4",
+  textMuted: "#93979D",
 
-  primary: "#7FA6E8",
-  onPrimary: "#0C1220",
+  primary: "#94ABD3",
+  onPrimary: "#12151A",
 
   success: "#7CC48A",
   warning: "#E5A55A",

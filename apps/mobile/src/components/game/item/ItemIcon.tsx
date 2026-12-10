@@ -4,7 +4,7 @@ import type { ItemRef } from "@/util/items";
 import { pixelatedOnWeb, snapToPixelGrid } from "./pixelArt";
 
 const FRAME_BORDER = 1;
-const FRAME_PADDING = 4;
+const FRAME_PADDING = 1;
 const TINT_OPACITY = 0.10;
 type Props = {
     item: ItemRef;

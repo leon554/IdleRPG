@@ -1,6 +1,6 @@
 import { PixelRatio, Platform, type ImageStyle } from "react-native";
 
-const SPRITE_PIXELS = 24;
+const SPRITE_PIXELS = 32;
 
 export function snapToPixelGrid(target: number, max: number): number {
     const ratio = PixelRatio.get();

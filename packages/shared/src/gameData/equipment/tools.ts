@@ -22,10 +22,10 @@ const TOOL_KINDS = {
     needle: { name: "Needle", type: "needle", categories: ["tailoring"], hand: "mainHand", recipe: { bar: 1 } },
     leather_knife: { name: "Leather Knife", type: "leatherKnife", categories: ["leatherworking"], hand: "mainHand", recipe: { bar: 1, planks: 1, leather: 1 } },
 
-    lantern: { name: "Lantern", type: "lantern", categories: ["mining"], hand: "secondHand", recipe: { bar: 1, gem: 1, coal: 1 } },
+    lantern: { name: "Lantern", type: "lantern", categories: ["mining"], hand: "secondHand", recipe: { bar: 1, coal: 1 } },
     log_hook: { name: "Log Hook", type: "logHook", categories: ["logging"], hand: "secondHand", recipe: { bar: 2, planks: 1 } },
     shears: { name: "Shears", type: "shears", categories: ["foraging"], hand: "secondHand", recipe: { bar: 2 } },
-    skinning_knife: { name: "Skinning Knife", type: "skinningKnife", categories: ["hunting"], hand: "secondHand", recipe: { bar: 1, trophy: 1 } },
+    skinning_knife: { name: "Skinning Knife", type: "skinningKnife", categories: ["hunting"], hand: "secondHand", recipe: { bar: 1, planks: 1 } },
     tongs: { name: "Tongs", type: "tongs", categories: ["smithing"], hand: "secondHand", recipe: { bar: 2 } },
     chisel: { name: "Chisel", type: "chisel", categories: ["woodworking"], hand: "secondHand", recipe: { bar: 1, planks: 1 } },
     file: { name: "File", type: "file", categories: ["tooling"], hand: "secondHand", recipe: { bar: 2, planks: 1 } },

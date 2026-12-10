@@ -18,8 +18,6 @@ const TIER_MATERIALS = {
     cloth: ["jute_cloth", "hemp_cloth", "flax_cloth", "silk_cloth", "spider_silk_cloth"],
     hide: ["rabbit_hide", "deer_hide", "boar_hide", "wolf_hide", "bear_hide"],
     leather: ["rough_leather", "soft_leather", "sturdy_leather", "hardened_leather", "primal_leather"],
-    gem: ["quartz", "amethyst", "emerald", "ruby", "diamond_shard"],
-    trophy: ["bone", "antler", "tusk", "wolf_fang", "bear_claw"],
 } as const satisfies Record<string, readonly ResourceId[]>;
 
 export type Material = keyof typeof TIER_MATERIALS;

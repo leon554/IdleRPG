@@ -31,7 +31,7 @@ export function InventoryItemModal({ stacks, onClose }: { stacks: ItemStack[]; o
     return (
         <Modal visible onClose={onClose} title={itemNameOf(stacks[0])} className="gap-3">
             <View className="flex-row items-center gap-3">
-                <ItemIcon item={itemRefOf(stacks[0])} size={40} />
+                <ItemIcon item={itemRefOf(stacks[0])} size={48} />
                 <Text className="text-textSecondary text-sm flex-1">{exact(total)} owned</Text>
             </View>
 

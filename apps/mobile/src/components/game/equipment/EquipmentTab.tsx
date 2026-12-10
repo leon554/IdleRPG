@@ -65,7 +65,7 @@ function SlotRow({ slot, disabled, onPress }: { slot: EquippedSlot; disabled: bo
     return (
         <Card className={`gap-3 flex-row ${equipped ? "items-center" : "items-center"} ${disabled ? "opacity-60" : ""}`} style={{ padding: 10, height: 70 }} onPress={onPress}>
             {equipped ? (
-                <ItemIcon item={{ type: "equipment", id: equipped.equipment.id}} rarity={equipped.rarity} size={48} />
+                <ItemIcon item={{ type: "equipment", id: equipped.equipment.id}} rarity={equipped.rarity} size={52} />
             ) : (
                 <Text className="border h-full rounded-md w-12 text-center flex text-xs text-textMuted justify-center items-center border-border">
                     Empty

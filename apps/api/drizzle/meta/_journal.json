@@ -239,6 +239,13 @@
       "when": 1796880740740,
       "tag": "0033_scale_xp_by_ten",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796891763492,
+      "tag": "0034_remove_side_items",
+      "breakpoints": true
     }
   ]
 }

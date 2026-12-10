@@ -25,7 +25,7 @@ export function ClaimedItemsList({ items, xp, overCapacity = false, centered = f
                         key={`${item.type}:${itemId(item)}:${item.rarity.id}`}
                         className="flex-row items-center gap-1.5 rounded-md"
                     >
-                        <ItemIcon item={itemRefOf(item)} rarity={item.rarity} size={24} />
+                        <ItemIcon item={itemRefOf(item)} rarity={item.rarity} size={36} />
                         <Text className="text-xs font-semibold text-textSecondary">
                             ×{GameDataUtil.formatCompactNumber(item.amount)}
                         </Text>

@@ -1,15 +1,14 @@
 import { Image, Text, View } from "react-native";
 import { GameDataUtil } from "@/util/game-data-util";
-import { pixelatedOnWeb, snapToPixelGrid } from "./item/pixelArt";
+import { pixelatedOnWeb } from "./item/pixelArt";
 
 const COIN_IMAGE = require("../../../assets/ui/coin.png");
 
 export function CoinIcon({ size = 10 }: { size?: number }) {
-    const px = snapToPixelGrid(size, size + 2);
     return (
         <Image
             source={COIN_IMAGE}
-            style={[{ width: px, height: px }, pixelatedOnWeb]}
+            style={[{ width: size, height: size }, pixelatedOnWeb]}
             resizeMode="contain"
             accessibilityLabel="gold"
         />

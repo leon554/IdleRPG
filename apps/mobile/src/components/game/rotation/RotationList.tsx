@@ -1,10 +1,11 @@
 import { View, Text, ScrollView } from 'react-native'
 import type { Action } from '@idlerpg/shared'
+import { SectionHeading } from '@/components/primitives/SectionHeading'
 
 export function RotationList({ actions }: { actions: Action[] }) {
     return (
-        <View className='gap-1'>
-            <Text className="text-sm font-medium text-textSecondary">Rotation</Text>
+        <View className='gap-1.5'>
+            <SectionHeading>Rotation</SectionHeading>
             {actions.length !== 0 ? (
                 <ScrollView
                     horizontal

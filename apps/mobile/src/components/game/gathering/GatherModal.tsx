@@ -15,6 +15,7 @@ import { RotationStatBars } from '../rotation/RotationStatBars'
 import { RarityOdds } from '../rotation/RarityOdds'
 import { ActionList } from '../rotation/ActionList'
 import { RotationList } from '../rotation/RotationList'
+import { SectionHeading } from '@/components/primitives/SectionHeading'
 
 interface Props{
     openModal: boolean
@@ -97,8 +98,8 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
             subtitle='Build a rotation that reaches max progress'
             className='gap-3'
         >   
-            <View className='gap-1'>
-                <Text className="text-sm font-medium text-textSecondary">Progress</Text>
+            <View className='gap-1.5'>
+                <SectionHeading>Progress</SectionHeading>
                 <RotationStatBars stats={[
                     { label: 'Progress', value: progress.progress, max: resource.progressRequirement, met: progressMet },
                     { label: 'Quality', value: progress.quality, max: resource.qualityRequirement, met: progress.quality >= resource.qualityRequirement },

@@ -15,6 +15,7 @@ import { RotationStatBars } from '../rotation/RotationStatBars'
 import { RarityOdds } from '../rotation/RarityOdds'
 import { ActionList } from '../rotation/ActionList'
 import { RotationList } from '../rotation/RotationList'
+import { SectionHeading } from '@/components/primitives/SectionHeading'
 
 interface Props {
     selectedRecipe: Recipe
@@ -96,7 +97,7 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
     }
 
     return (
-        <View className='gap-3'>
+        <View className='gap-3.5'>
             <RotationStatBars stats={[
                 { label: 'Progress', value: totals.progress, max: recipe.progressRequirement, met: progressMet },
                 { label: 'Quality', value: totals.quality, max: recipe.qualityRequirement, met: totals.quality >= recipe.qualityRequirement },
@@ -105,9 +106,9 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
             <RarityOdds odds={rarityOdds} />
             <ActionList actions={actions} stats={stats} showYield={false} onSelect={useAction} />
             <RotationList actions={usedActions} />
-            <View>
+            <View className='gap-1.5'>
+                <SectionHeading>Craft count (max {maxCrafts})</SectionHeading>
                 <AmountInput
-                    label={`Craft count (max ${maxCrafts})`}
                     max={maxCrafts}
                     value={craftCountText}
                     onChangeText={setCraftCountText}

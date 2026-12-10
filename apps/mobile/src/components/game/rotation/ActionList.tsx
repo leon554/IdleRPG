@@ -1,6 +1,7 @@
 import { View, Text, FlatList } from 'react-native'
 import type { Action, CategoryStats } from '@idlerpg/shared'
 import { Card } from '@/components/primitives/Card'
+import { SectionHeading } from '@/components/primitives/SectionHeading'
 import { GameDataUtil } from '@/util/game-data-util'
 
 type ActionListProps = {
@@ -22,8 +23,8 @@ function actionSummary(action: Action, stats: CategoryStats | undefined, showYie
 
 export function ActionList({ actions, stats, showYield, onSelect }: ActionListProps) {
     return (
-        <View className='gap-1'>
-            <Text className="text-sm font-medium text-textSecondary">Actions</Text>
+        <View className='gap-1.5'>
+            <SectionHeading>Actions</SectionHeading>
             <FlatList
                 data={actions}
                 keyExtractor={(action) => action.id}

@@ -2,12 +2,13 @@ import { View, Text, ScrollView } from 'react-native'
 import { RARITY_LIST, type RarityOdds as RarityOddsMap } from '@idlerpg/shared'
 import { GameDataUtil } from '@/util/game-data-util'
 import { InfoButton } from '@/components/primitives/InfoButton'
+import { SectionHeading } from '@/components/primitives/SectionHeading'
 
 export function RarityOdds({ odds }: { odds: RarityOddsMap }) {
     return (
-        <View className='gap-1'>
+        <View className='gap-1.5'>
             <View className="flex-row items-center gap-1.5">
-                <Text className="text-sm font-medium text-textSecondary">Odds</Text>
+                <SectionHeading>Odds</SectionHeading>
                 <InfoButton topic="rarityOdds" size={14} />
             </View>
             <ScrollView

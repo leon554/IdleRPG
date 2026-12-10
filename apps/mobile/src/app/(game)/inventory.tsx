@@ -2,7 +2,6 @@ import { FlatList, RefreshControl, Text, View } from 'react-native'
 import type { ItemStack } from '@idlerpg/shared'
 import { Screen } from '@/components/primitives/Screen'
 import PageHeader from '@/components/primitives/PageHeader'
-import { Card } from '@/components/primitives/Card'
 import { LoadState } from '@/components/primitives/LoadState'
 import { EmptyState } from '@/components/primitives/EmptyState'
 import { useStore } from '@/lib/store'
@@ -62,16 +61,15 @@ export default function InventoryScreen() {
             </View>
 
             <CompactToastAnchor>
-                <Card className="flex-row justify-between items-center p-3">
-                    <View>
-                        <Gold amount={inventory.gold} className="text-textMuted text-xs font-medium" />
+                <View className="flex-row items-center justify-between rounded-md border border-border bg-surface p-2">
+                    <View className="px-1">
+                        <Gold amount={inventory.gold} className="text-xs text-textSecondary" />
                     </View>
-                    <View className="items-end">
-                        <Text className={`text-xs font-medium ${full ? "text-danger" : "text-textMuted"}`}>
-                            Space {inventory.usedSpace} / {inventory.maxSpace}{full ? " · Full" : ""}
-                        </Text>
-                    </View>
-                </Card>
+                    <Text className="px-1 text-xs text-textMuted">
+                        Space <Text className={full ? "text-danger" : "text-textSecondary"}>{inventory.usedSpace} / {inventory.maxSpace}</Text>
+                        {full && <Text className="text-danger"> · Full</Text>}
+                    </Text>
+                </View>
             </CompactToastAnchor>
         </Screen>
     )

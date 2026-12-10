@@ -1,33 +1,107 @@
-import { Pressable, Text, View } from "react-native";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { Animated, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { colors } from "@/theme";
 
-type Option<T extends string> = { value: T; label: string };
+export type SegmentedControlIcon = ComponentProps<typeof MaterialCommunityIcons>["name"];
+
+export type SegmentedControlOption<T extends string> = {
+    value: T;
+    label: string;
+    icon?: SegmentedControlIcon;
+    count?: number;
+};
 
 type SegmentedControlProps<T extends string> = {
-    options: Option<T>[];
+    options: SegmentedControlOption<T>[];
     value: T;
     onChange: (value: T) => void;
     className?: string;
 };
 
+const SLIDE_SPRING = { speed: 20, bounciness: 4, useNativeDriver: true } as const;
+
+const styles = StyleSheet.create({
+    indicator: {
+        position: "absolute",
+        top: 0,
+        bottom: 0,
+        left: 0,
+        borderRadius: 4,
+        backgroundColor: colors.primary,
+    },
+});
+
 export function SegmentedControl<T extends string>({ options, value, onChange, className = "" }: SegmentedControlProps<T>) {
+    const [trackWidth, setTrackWidth] = useState(0);
+    const translateX = useRef(new Animated.Value(0)).current;
+    const hasPositioned = useRef(false);
+
+    const segmentWidth = trackWidth / options.length;
+    const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
+
+    useEffect(() => {
+        if (segmentWidth === 0) return;
+        const toValue = selectedIndex * segmentWidth;
+        if (!hasPositioned.current) {
+            translateX.setValue(toValue);
+            hasPositioned.current = true;
+            return;
+        }
+        Animated.spring(translateX, { toValue, ...SLIDE_SPRING }).start();
+    }, [selectedIndex, segmentWidth, translateX]);
+
+    const onTrackLayout = (event: LayoutChangeEvent) => setTrackWidth(event.nativeEvent.layout.width);
+
     return (
-        <View className={`flex-row rounded-md border border-border bg-surface p-1 ${className}`}>
-            {options.map((option) => {
-                const selected = option.value === value;
-                return (
-                    <Pressable
+        <View className={`rounded-md border border-border bg-surface p-0.5 ${className}`}>
+            <View className="h-7 flex-row" onLayout={onTrackLayout} accessibilityRole="tablist">
+                {segmentWidth > 0 && (
+                    <Animated.View style={[styles.indicator, { width: segmentWidth, transform: [{ translateX }] }]} />
+                )}
+                {options.map((option) => (
+                    <Segment
                         key={option.value}
+                        option={option}
+                        selected={option.value === value}
                         onPress={() => onChange(option.value)}
-                        accessibilityRole="tab"
-                        accessibilityState={{ selected }}
-                        className={`flex-1 items-center rounded py-1.5 ${selected ? "bg-primary" : "active:bg-surfaceRaised"}`}
-                    >
-                        <Text className={`text-sm font-medium ${selected ? "text-onPrimary" : "text-textSecondary"}`}>
-                            {option.label}
-                        </Text>
-                    </Pressable>
-                );
-            })}
+                    />
+                ))}
+            </View>
         </View>
+    );
+}
+
+type SegmentProps<T extends string> = {
+    option: SegmentedControlOption<T>;
+    selected: boolean;
+    onPress: () => void;
+};
+
+function Segment<T extends string>({ option, selected, onPress }: SegmentProps<T>) {
+    const showCount = option.count !== undefined && option.count > 0;
+
+    return (
+        <Pressable
+            onPress={onPress}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            accessibilityLabel={showCount ? `${option.label}, ${option.count}` : option.label}
+            className="flex-1 flex-row items-center justify-center gap-1 rounded"
+        >
+            {option.icon && (
+                <MaterialCommunityIcons name={option.icon} size={14} color={selected ? colors.onPrimary : colors.textMuted} />
+            )}
+            <Text className={`text-xs font-semibold ${selected ? "text-onPrimary" : "text-textSecondary"}`} numberOfLines={1}>
+                {option.label}
+            </Text>
+            {showCount && (
+                <View className={`min-w-4 items-center rounded px-1 ${selected ? "bg-onPrimary" : "bg-surfaceRaised"}`}>
+                    <Text className={`text-[10px] font-bold ${selected ? "text-primary" : "text-textMuted"}`}>
+                        {option.count}
+                    </Text>
+                </View>
+            )}
+        </Pressable>
     );
 }

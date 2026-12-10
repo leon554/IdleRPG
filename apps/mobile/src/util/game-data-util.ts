@@ -6,6 +6,11 @@ export namespace GameDataUtil{
     export const GATHERING_CATEGORY_IDS = CATEGORY_IDS.filter(id => CATEGORIES[id].type === "gathering")
     export const CRAFTING_CATEGORY_IDS = CATEGORY_IDS.filter(id => CATEGORIES[id].type === "crafting")
 
+    export const byTierThenName = <T,>(tier: (item: T) => number, name: (item: T) => string) =>
+        (a: T, b: T) => tier(a) - tier(b) || name(a).localeCompare(name(b))
+
+    const byGatheringGroupTier = byTierThenName<GatheringGroup>((g) => g.mainResource.tier, (g) => g.name)
+
     export function getGGPerCategoryMap(gatheringGroups: GatheringGroup[]){
         const map: Map<string, GatheringGroup[]> = new Map()
         gatheringGroups?.forEach(g => {
@@ -16,6 +21,7 @@ export namespace GameDataUtil{
                 map.set(g.categoryId, [g])
             }
         })
+        map.forEach((groups) => groups.sort(byGatheringGroupTier))
         return Object.fromEntries(map); 
     }
 

@@ -20,7 +20,7 @@ export const WELCOME_SLIDES: WelcomeSlideDef[] = [
             { item: resource("iron"), rarity: "common" },
             { item: resource("pine_log"), rarity: "uncommon" },
             { item: resource("jute"), rarity: "rare" },
-            { item: resource("gold"), rarity: "epic" },
+            { item: resource("cobalt"), rarity: "epic" },
         ],
     },
     {
@@ -31,7 +31,7 @@ export const WELCOME_SLIDES: WelcomeSlideDef[] = [
             { item: resource("iron_bar"), rarity: "common" },
             { item: resource("pine_planks"), rarity: "uncommon" },
             { item: equipment("iron_pickaxe"), rarity: "epic" },
-            { item: equipment("gold_sickle"), rarity: "legendary" },
+            { item: equipment("cobalt_sickle"), rarity: "legendary" },
         ],
     },
     {
@@ -39,9 +39,9 @@ export const WELCOME_SLIDES: WelcomeSlideDef[] = [
         title: "Trade with players",
         body: "Buy what you need and sell what you don't on the player market. Rare finds fetch the best prices.",
         items: [
-            { item: resource("diamond"), rarity: "rare" },
-            { item: resource("mossium_bar"), rarity: "epic" },
-            { item: equipment("gold_axe"), rarity: "legendary" },
+            { item: resource("obsidian"), rarity: "rare" },
+            { item: resource("rhodonite_bar"), rarity: "epic" },
+            { item: equipment("cobalt_axe"), rarity: "legendary" },
             { item: resource("magmite"), rarity: "mythical" },
         ],
     },

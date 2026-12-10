@@ -9,11 +9,11 @@ const TIER_LEVELS = [
 ];
 
 const TIER_MATERIALS = {
-    ore: ["iron", "gold", "diamond", "mossium", "magmite"],
-    bar: ["iron_bar", "gold_bar", "diamond_bar", "mossium_bar", "magmite_bar"],
+    ore: ["iron", "cobalt", "obsidian", "rhodonite", "magmite"],
+    bar: ["iron_bar", "cobalt_bar", "obsidian_bar", "rhodonite_bar", "magmite_bar"],
     coal: ["coal", "coal", "coal", "coal", "coal"],
-    log: ["pine_log", "oak_log", "maple_log", "mahogany_log", "redwood_log"],
-    planks: ["pine_planks", "oak_planks", "maple_planks", "mahogany_planks", "redwood_planks"],
+    log: ["pine_log", "maple_log", "oak_log", "redwood_log", "ash_log"],
+    planks: ["pine_planks", "maple_planks", "oak_planks", "redwood_planks", "ash_planks"],
     fibre: ["jute", "hemp", "flax", "silk", "spider_silk"],
     cloth: ["jute_cloth", "hemp_cloth", "flax_cloth", "silk_cloth", "spider_silk_cloth"],
     hide: ["rabbit_hide", "deer_hide", "boar_hide", "wolf_hide", "bear_hide"],

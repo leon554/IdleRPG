@@ -43,7 +43,10 @@ export function InventoryItemModal({ stacks, onClose }: { stacks: ItemStack[]; o
 
             {isEquipment && (
                 <SegmentedControl<Tab>
-                    options={[{ value: "owned", label: "Owned" }, { value: "stats", label: "Stats" }]}
+                    options={[
+                        { value: "owned", label: "Owned", icon: "package-variant-closed" },
+                        { value: "stats", label: "Stats", icon: "chart-bar" },
+                    ]}
                     value={tab}
                     onChange={setTab}
                 />

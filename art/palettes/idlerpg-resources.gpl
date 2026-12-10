@@ -1,0 +1,67 @@
+GIMP Palette
+Name: IdleRPG Resources
+Columns: 3
+#
+ 69  67  79	T1 Iron Shadow
+126 128 136	T1 Iron Base
+188 192 200	T1 Iron Highlight
+ 44  50  83	T2 Cobalt Shadow
+ 80 107 160	T2 Cobalt Base
+154 192 213	T2 Cobalt Highlight
+ 48  42  70	T3 Obsidian Shadow
+ 94  72 122	T3 Obsidian Base
+171 145 192	T3 Obsidian Highlight
+ 87  45  70	T4 Rhodonite Shadow
+170  75 121	T4 Rhodonite Base
+217 150 180	T4 Rhodonite Highlight
+111  46  56	T5 Magmite Shadow
+203 101  79	T5 Magmite Base
+236 141 125	T5 Magmite Highlight
+ 61  42  34	T1 Pine Bark Shadow
+107  74  51	T1 Pine Bark Base
+143 104  69	T1 Pine Bark Highlight
+184 147  95	T1 Pine Cut Shadow
+232 201 142	T1 Pine Cut Base
+247 229 184	T1 Pine Cut Highlight
+ 53  42  34	T3 Oak Bark Shadow
+ 94  74  54	T3 Oak Bark Base
+128 106  78	T3 Oak Bark Highlight
+148 101  54	T3 Oak Cut Shadow
+201 150  90	T3 Oak Cut Base
+228 188 128	T3 Oak Cut Highlight
+ 70  50  41	T2 Maple Bark Shadow
+122  90  72	T2 Maple Bark Base
+160 125 101	T2 Maple Bark Highlight
+176 124  78	T2 Maple Cut Shadow
+227 178 122	T2 Maple Cut Base
+243 212 162	T2 Maple Cut Highlight
+ 38  36  42	T5 Ash Bark Shadow
+ 64  61  68	T5 Ash Bark Base
+101  96 106	T5 Ash Bark Highlight
+ 46  36  32	T5 Ash Cut Shadow
+ 74  58  50	T5 Ash Cut Base
+116  96  79	T5 Ash Cut Highlight
+ 68  25  27	T4 Redwood Bark Shadow
+122  53  36	T4 Redwood Bark Base
+165  82  58	T4 Redwood Bark Highlight
+148  57  45	T4 Redwood Cut Shadow
+210 104  63	T4 Redwood Cut Base
+240 149  94	T4 Redwood Cut Highlight
+122 110 102	T1 Rabbit Hide Shadow
+184 170 156	T1 Rabbit Hide Base
+230 220 207	T1 Rabbit Hide Highlight
+110  63  38	T2 Deer Hide Shadow
+176 112  63	T2 Deer Hide Base
+217 160 106	T2 Deer Hide Highlight
+ 58  46  42	T3 Boar Hide Shadow
+106  85  71	T3 Boar Hide Base
+148 128 108	T3 Boar Hide Highlight
+ 53  58  74	T4 Wolf Hide Shadow
+100 107 128	T4 Wolf Hide Base
+154 162 181	T4 Wolf Hide Highlight
+ 43  30  24	T5 Bear Hide Shadow
+ 90  62  44	T5 Bear Hide Base
+134  98  74	T5 Bear Hide Highlight
+ 74  68  64	Stone Shadow
+125 117 108	Stone Base
+173 164 151	Stone Highlight

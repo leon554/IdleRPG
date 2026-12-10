@@ -12,9 +12,9 @@ const resource = (category: CategoryId, itemName: string, tier: number): Resourc
 
 export const RESOURCES = {
     iron: resource("mining", "Iron", 1),
-    gold: resource("mining", "Gold", 2),
-    diamond: resource("mining", "Diamond", 3),
-    mossium: resource("mining", "Mossium", 4),
+    cobalt: resource("mining", "Cobalt", 2),
+    obsidian: resource("mining", "Obsidian", 3),
+    rhodonite: resource("mining", "Rhodonite", 4),
     magmite: resource("mining", "Magmite", 5),
     quartz: resource("mining", "Quartz", 1),
     clay: resource("mining", "Clay", 1),
@@ -25,14 +25,14 @@ export const RESOURCES = {
     diamond_shard: resource("mining", "Diamond Shard", 5),
 
     pine_log: resource("logging", "Pine Log", 1),
-    oak_log: resource("logging", "Oak Log", 2),
-    maple_log: resource("logging", "Maple Log", 3),
-    mahogany_log: resource("logging", "Mahogany Log", 4),
-    redwood_log: resource("logging", "Redwood Log", 5),
+    maple_log: resource("logging", "Maple Log", 2),
+    oak_log: resource("logging", "Oak Log", 3),
+    redwood_log: resource("logging", "Redwood Log", 4),
+    ash_log: resource("logging", "Ash Log", 5),
     sticks: resource("logging", "Sticks", 1),
     pinecone: resource("logging", "Pinecone", 1),
-    acorn: resource("logging", "Acorn", 2),
-    maple_sap: resource("logging", "Maple Sap", 3),
+    maple_sap: resource("logging", "Maple Sap", 2),
+    acorn: resource("logging", "Acorn", 3),
     vines: resource("logging", "Vines", 4),
     ancient_seed: resource("logging", "Ancient Seed", 5),
 
@@ -75,16 +75,16 @@ export const RESOURCES = {
     bear_claw: resource("hunting", "Bear Claw", 5),
 
     iron_bar: resource("smithing", "Iron Bar", 1),
-    gold_bar: resource("smithing", "Gold Bar", 2),
-    diamond_bar: resource("smithing", "Diamond Bar", 3),
-    mossium_bar: resource("smithing", "Mossium Bar", 4),
+    cobalt_bar: resource("smithing", "Cobalt Bar", 2),
+    obsidian_bar: resource("smithing", "Obsidian Bar", 3),
+    rhodonite_bar: resource("smithing", "Rhodonite Bar", 4),
     magmite_bar: resource("smithing", "Magmite Bar", 5),
 
     pine_planks: resource("woodworking", "Pine Planks", 1),
-    oak_planks: resource("woodworking", "Oak Planks", 2),
-    maple_planks: resource("woodworking", "Maple Planks", 3),
-    mahogany_planks: resource("woodworking", "Mahogany Planks", 4),
-    redwood_planks: resource("woodworking", "Redwood Planks", 5),
+    maple_planks: resource("woodworking", "Maple Planks", 2),
+    oak_planks: resource("woodworking", "Oak Planks", 3),
+    redwood_planks: resource("woodworking", "Redwood Planks", 4),
+    ash_planks: resource("woodworking", "Ash Planks", 5),
 };
 
 export type ResourceId = keyof typeof RESOURCES;

@@ -10,16 +10,16 @@ const group = (
 
 export const GATHERING_GROUPS = {
     iron_vein: group("Iron Vein", "iron", 1, { quartz: 0.1, clay: 0.05 }),
-    gold_vein: group("Gold Vein", "gold", 10, { amethyst: 0.2, coal: 0.08 }),
-    diamond_vein: group("Diamond Vein", "diamond", 25, { emerald: 0.15, gold: 0.04 }),
-    mossium_vein: group("Mossium Vein", "mossium", 45, { ruby: 0.15, diamond: 0.03 }),
-    magmite_vein: group("Magmite Vein", "magmite", 70, { diamond_shard: 0.1, mossium: 0.01 }),
+    cobalt_vein: group("Cobalt Vein", "cobalt", 10, { amethyst: 0.2, coal: 0.08 }),
+    obsidian_vein: group("Obsidian Vein", "obsidian", 25, { emerald: 0.15, cobalt: 0.04 }),
+    rhodonite_vein: group("Rhodonite Vein", "rhodonite", 45, { ruby: 0.15, obsidian: 0.03 }),
+    magmite_vein: group("Magmite Vein", "magmite", 70, { diamond_shard: 0.1, rhodonite: 0.01 }),
 
     pine_tree: group("Pine Tree", "pine_log", 1, { sticks: 0.25, pinecone: 0.08 }),
-    oak_tree: group("Oak Tree", "oak_log", 10, { pine_log: 0.2, acorn: 0.1 }),
-    maple_tree: group("Maple Tree", "maple_log", 25, { oak_log: 0.15, maple_sap: 0.08 }),
-    mahogany_tree: group("Mahogany Tree", "mahogany_log", 45, { maple_log: 0.15, vines: 0.05 }),
-    redwood_tree: group("Redwood Tree", "redwood_log", 70, { mahogany_log: 0.1, ancient_seed: 0.01 }),
+    maple_tree: group("Maple Tree", "maple_log", 10, { pine_log: 0.2, maple_sap: 0.1 }),
+    oak_tree: group("Oak Tree", "oak_log", 25, { maple_log: 0.15, acorn: 0.08 }),
+    redwood_tree: group("Redwood Tree", "redwood_log", 45, { oak_log: 0.15, vines: 0.05 }),
+    ash_tree: group("Ash Tree", "ash_log", 70, { redwood_log: 0.1, ancient_seed: 0.01 }),
 
     jute_patch: group("Jute Patch", "jute", 1, { seeds: 0.2, moss: 0.08 }),
     hemp_patch: group("Hemp Patch", "hemp", 10, { jute: 0.2, hempseed: 0.08 }),

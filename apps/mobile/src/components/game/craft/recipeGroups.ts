@@ -1,5 +1,6 @@
-import type { Recipe } from "@idlerpg/shared";
+import { RESOURCES, type Recipe, type ResourceId } from "@idlerpg/shared";
 import type { ItemRef } from "@/util/items";
+import { GameDataUtil } from "@/util/game-data-util";
 
 export type RecipeGroup = {
     key: string;         
@@ -29,3 +30,16 @@ export function groupRecipesByOutput(recipes: Recipe[]): RecipeGroup[] {
         recipes: list.sort((a, b) => a.recipe.levelRequirement - b.recipe.levelRequirement),
     }));
 }
+
+const outputTier = (r: Recipe) => r.outputResource?.tier ?? r.outputEquipment?.tier ?? 1;
+
+const inputTier = (r: Recipe) =>
+    Math.max(1, ...r.requiredResources.map((input) => RESOURCES[input.resourceId as ResourceId]?.tier ?? 1));
+
+export const recipeGroupTier = (group: RecipeGroup) =>
+    group.recipes.length > 1
+        ? Math.min(...group.recipes.map(inputTier))
+        : outputTier(group.recipes[0]);
+
+export const sortRecipeGroups = (groups: RecipeGroup[]) =>
+    groups.sort(GameDataUtil.byTierThenName(recipeGroupTier, (g) => recipeOutputName(g.recipes[0])));

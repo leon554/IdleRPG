@@ -27,7 +27,10 @@ export default function CategoryScreen() {
             <PageHeader name={name} backTo="/home/gathering"/>
             <CategoryProgressCard categoryId={category} />
             <SegmentedControl
-                options={[{ value: "gather", label: "Gather" }, { value: "equipment", label: "Equipment" }]}
+                options={[
+                    { value: "gather", label: "Gather", icon: "pickaxe" },
+                    { value: "equipment", label: "Equipment", icon: "shield-sword-outline" },
+                ]}
                 value={tab}
                 onChange={setTab}
             />

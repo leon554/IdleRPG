@@ -12,6 +12,10 @@ import { InventoryRow } from '@/components/game/inventory/InventoryRow'
 import { GameDataUtil } from '@/util/game-data-util'
 import { Gold } from "@/components/game/Gold";
 import { useRefresh } from '@/hooks/useRefresh'
+import { useMemo, useState } from 'react'
+import { SegmentedControl } from '@/components/primitives/SegmentedControl'
+import { CompactToastAnchor } from '@/components/primitives/CompactToast'
+import { sortInventory, INVENTORY_SORT_OPTIONS, type InventorySortId } from '@/components/game/inventory/inventorySort'
 
 const stackKey = (s: ItemStack[]) =>
     `${s[0].type}:${s[0].type === 'resource' ? s[0].resource.id : s[0].equipment.id}`
@@ -21,6 +25,13 @@ export default function InventoryScreen() {
     const status = useStore(inventoryStore, (s) => s.status)
     const full = useStore(inventoryStore, selectInventoryFull)
     const { refreshing, onRefresh } = useRefresh(loadInventory)
+    const [sort, setSort] = useState<InventorySortId>("tier")
+
+    const stacks = useMemo(() => {
+        if (!inventory) return []
+        const groups = GameDataUtil.groupItemStacksByItemId([...inventory.resources, ...inventory.equipment])
+        return sortInventory(groups, sort)
+    }, [inventory, sort])
 
     if (!inventory) {
         return (
@@ -30,8 +41,6 @@ export default function InventoryScreen() {
             </Screen>
         )
     }
-
-    const stacks = GameDataUtil.groupItemStacksByItemId([...inventory.resources, ...inventory.equipment])
 
     return (
         <Screen edges={['top', 'left', 'right']} className="gap-2">
@@ -47,17 +56,24 @@ export default function InventoryScreen() {
                 </View>
             </Card>
 
-            <FlatList
-                data={stacks}
-                showsVerticalScrollIndicator={false}
-                keyExtractor={stackKey}
-                renderItem={({ item, index }) => <InventoryRow stacks={item} isLast={index === stacks.length - 1} />}
-                className="grow-0 rounded-md border border-border bg-surface"
-                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
-                ListEmptyComponent={
-                    <EmptyState title="Your inventory is empty" hint="Start a gathering task to collect resources." />
-                }
-            />
+            <View className="flex-1">
+                <View className="shrink overflow-hidden rounded-md border border-border bg-surface">
+                    <FlatList
+                        data={stacks}
+                        showsVerticalScrollIndicator={false}
+                        keyExtractor={stackKey}
+                        renderItem={({ item, index }) => <InventoryRow stacks={item} isLast={index === stacks.length - 1} />}
+                        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+                        ListEmptyComponent={
+                            <EmptyState title="Your inventory is empty" hint="Start a gathering task to collect resources." />
+                        }
+                    />
+                </View>
+            </View>
+
+            <CompactToastAnchor>
+                <SegmentedControl options={INVENTORY_SORT_OPTIONS} value={sort} onChange={setSort} />
+            </CompactToastAnchor>
         </Screen>
     )
 }

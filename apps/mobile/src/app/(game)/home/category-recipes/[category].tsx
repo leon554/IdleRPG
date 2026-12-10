@@ -12,14 +12,12 @@ import { CategoryProgressCard } from '@/components/game/CategoryProgressCard';
 import { SegmentedControl } from '@/components/primitives/SegmentedControl';
 import { EquipmentTab } from '@/components/game/equipment/EquipmentTab';
 import RecipeCard from '@/components/game/craft/RecipeCard';
-import { groupRecipesByOutput, type RecipeGroup } from '@/components/game/craft/recipeGroups';
+import { groupRecipesByOutput, sortRecipeGroups, type RecipeGroup } from '@/components/game/craft/recipeGroups';
 
 export default function RecipeScreen() {
     const { category, tab: initialTab } = useLocalSearchParams<{ category: string; tab?: string }>();
     const recipes = useStore(staticDataStore, (s) => s.recipes[category])
-    const groups = useMemo(() => groupRecipesByOutput(recipes ?? [])
-        .sort((a, b) => a.recipes[0].recipe.levelRequirement - b.recipes[0].recipe.levelRequirement)
-    , [recipes])
+    const groups = useMemo(() => sortRecipeGroups(groupRecipesByOutput(recipes ?? [])), [recipes])
 
     const [selectedGroup, setSelectedGroup] = useState<RecipeGroup | null>(null)
     const [tab, setTab] = useState<"recipes" | "equipment">(initialTab === "equipment" ? "equipment" : "recipes")
@@ -30,7 +28,10 @@ export default function RecipeScreen() {
             <PageHeader name={CATEGORIES[category as CategoryId]?.name ?? GameDataUtil.capitalize(category)} backTo="/home/crafting"/>
             <CategoryProgressCard categoryId={category} />
             <SegmentedControl
-                options={[{ value: "recipes", label: "Recipes" }, { value: "equipment", label: "Equipment" }]}
+                options={[
+                    { value: "recipes", label: "Recipes", icon: "hammer-wrench" },
+                    { value: "equipment", label: "Equipment", icon: "shield-sword-outline" },
+                ]}
                 value={tab}
                 onChange={setTab}
             />

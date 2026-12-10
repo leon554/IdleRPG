@@ -1,23 +1,23 @@
 const colors = {
-  background: "#17110C",
-  surface: "#221912",
-  surfaceRaised: "#33261C",
-  surfaceRaisedRaised: "#3F3023",
+  background: "#0F1218",
+  surface: "#171C24",
+  surfaceRaised: "#212833",
+  surfaceRaisedRaised: "#2A3240",
 
-  border: "#45352A",
-  borderStrong: "#7D6650",
+  border: "#313B49",
+  borderStrong: "#56637A",
 
-  textPrimary: "#F2E8DA",
-  textSecondary: "#CDBAA3",
-  textMuted: "#A6917A",
+  textPrimary: "#E6EAF0",
+  textSecondary: "#B4BDCB",
+  textMuted: "#8A95A6",
 
-  primary: "#D9A54C",
-  onPrimary: "#1F1408",
+  primary: "#7FA6E8",
+  onPrimary: "#0C1220",
 
-  success: "#8DBF6A",
-  warning: "#E08A45",
-  danger: "#E8735E",
-  info: "#6FB3C4",
+  success: "#7CC48A",
+  warning: "#E5A55A",
+  danger: "#E8727A",
+  info: "#6CC7D0",
 };
 
 module.exports = { colors };

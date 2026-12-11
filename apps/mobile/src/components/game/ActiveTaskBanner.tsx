@@ -17,6 +17,7 @@ import { staticDataStore } from "@/stores/staticData";
 import { ProgressBar } from "../primitives/ProgressBar";
 import { ClaimedItemsList } from "./ClaimedItemsList";
 import { InfoButton } from '@/components/primitives/InfoButton'
+import { AWAY_CLAIM_CYCLE_THRESHOLD, showAwayClaim } from "@/stores/notifications";
 
 export function ActiveTaskBanner() {
     const taskData = useStore(taskStore, (s) => s);
@@ -40,8 +41,12 @@ export function ActiveTaskBanner() {
     if (!taskData.activeTask) return null;
 
     const onClaim = async () => {
+        const lastClaimedAt = taskData.activeTask?.lastClaimedAt.getTime() ?? Date.now();
         try {
             const result = await claimTask();
+            if (result.cyclesClaimed > AWAY_CLAIM_CYCLE_THRESHOLD) {
+                return showAwayClaim({ result, awayMs: Date.now() - lastClaimedAt });
+            }
             if (result.cyclesClaimed === 0) return compactToast.show("Nothing to claim yet");
             if (result.items.length === 0) return compactToast.show("No items this claim");
             compactToast.show(<ClaimedItemsList items={result.items} xp={result.xp} overCapacity={result.overCapacity} centered />)

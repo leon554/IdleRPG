@@ -1,13 +1,25 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
-import type { Notification, NotificationType } from "@idlerpg/shared";
+import type { ClaimResult, Notification, NotificationType } from "@idlerpg/shared";
+
+export const AWAY_CLAIM_CYCLE_THRESHOLD = 5;
+
+export type AwayClaim = {
+    result: ClaimResult;
+    awayMs: number;
+};
 
 type NotificationState = {
     notifications: Notification[];
     status: "idle" | "loading" | "ready" | "error";
+    awayClaim: AwayClaim | null;
 };
 
-export const notificationStore = createStore<NotificationState>({ notifications: [], status: "idle" });
+export const notificationStore = createStore<NotificationState>({ notifications: [], status: "idle", awayClaim: null });
+
+export const showAwayClaim = (awayClaim: AwayClaim) => notificationStore.setState({ awayClaim });
+
+export const dismissAwayClaim = () => notificationStore.setState({ awayClaim: null });
 
 const SUPPORTED_TYPES = {
     task_expired: true,

@@ -135,6 +135,6 @@ export async function sellStack(userId: string, { itemType, itemId, rarityId, qu
 }
 
 export async function addGold(userId: string, amount: number, conn: Connection = db): Promise<number> {
-    const inventoryId = await getUserInventoryId(userId, conn);
+    const inventoryId = await getOrCreateInventoryId(userId, conn);
     return inventoryRepo.addGold(inventoryId, amount, conn);
 }

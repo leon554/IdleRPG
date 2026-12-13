@@ -58,3 +58,6 @@ export const RECIPES = {
     ...processing("planks", "woodworking", { log: 2 }, (tier) => tier.gatheringLevelRequirement),
     ...toolEntries(toolRecipe),
 } satisfies Record<string, RecipeDef>;
+
+
+export type RecipeId = keyof typeof RECIPES;

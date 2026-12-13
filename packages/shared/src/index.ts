@@ -304,7 +304,6 @@ export type UnequipRequest = { slotId: string };
 
 export type QuestProgress = { questId: string; progress: Record<string, number>; claimedAt: string | null };
 export type ClaimQuestRequest = { questId: string };
-export type ClaimQuestResult = { quests: QuestProgress[]; goldEarned: number; gold: number };
 
 export type OrderType = "buy" | "sell";
 type ActiveListingBase = {

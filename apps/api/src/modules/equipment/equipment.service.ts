@@ -1,4 +1,4 @@
-import type { EquippedSlot, EquipRequest, UnequipRequest } from "@idlerpg/shared";
+import type { EquipmentId, EquippedSlot, EquipRequest, RarityId, UnequipRequest } from "@idlerpg/shared";
 import { equipmentFitsCategory } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { lockUser } from "../../db/helpers.js";
@@ -45,7 +45,7 @@ export async function equip(userId: string, { slotId, equipmentId, rarityId }: E
         }
 
         await equipmentRepo.upsertEquipped(userId, slotId, equipmentId, rarityId, tx);
-        await questService.recordEvents(userId, [{ type: "equip", equipmentId, amount: 1 }], tx);
+        await questService.recordEvents(userId, [{ type: "equip", equipmentId: equipmentId as EquipmentId, rarityId: rarityId as RarityId, amount: 1 }], tx);
         return getEquipment(userId, tx);
     });
 }

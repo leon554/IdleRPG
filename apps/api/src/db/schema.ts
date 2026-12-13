@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {pgTable, uuid, text, integer, bigint, doublePrecision, timestamp, primaryKey, unique, index, check, foreignKey, jsonb,} from "drizzle-orm/pg-core";
-import type { NotificationType } from "@idlerpg/shared";
+import type { NotificationType, QuestCounters } from "@idlerpg/shared";
 
 const timestamptz = () => timestamp({ withTimezone: true });
 
@@ -510,16 +510,28 @@ export const notificationDismissal = pgTable(
   ],
 );
 
-export const questProgress = pgTable(
-  "questProgress",
+export const quests = pgTable(
+  "quests",
   {
     userId: uuid().notNull().references(() => users.id, { onDelete: "cascade" }),
     questId: text().notNull(),
-    progress: jsonb().$type<Record<string, number>>().notNull().default({}),
     startedAt: timestamptz().notNull().defaultNow(),
+    questStartProgress: jsonb().$type<QuestCounters>().notNull().default({}),
+    completedAt: timestamptz(),
     claimedAt: timestamptz(),
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.questId] }),
+  ],
+);
+
+export const userStats = pgTable(
+  "userStats",
+  {
+    userId: uuid().notNull().references(() => users.id, { onDelete: "cascade" }),
+    progress: jsonb().$type<QuestCounters>().notNull().default({}),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId] }),
   ],
 );

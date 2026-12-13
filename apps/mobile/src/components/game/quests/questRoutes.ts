@@ -1,4 +1,4 @@
-import { CATEGORIES, EQUIPMENT, RECIPES, RESOURCES, type CategoryId, type QuestObjective } from "@idlerpg/shared";
+import { CATEGORIES, EQUIPMENT, QuestEvent, RECIPES, RESOURCES, type CategoryId} from "@idlerpg/shared";
 import type { Href } from "expo-router";
 
 const categoryRoute = (category: CategoryId, tab?: "equipment"): Href => {
@@ -8,10 +8,24 @@ const categoryRoute = (category: CategoryId, tab?: "equipment"): Href => {
     return { pathname, params: tab ? { category, tab } : { category } };
 };
 
-export const objectiveRoute = (objective: QuestObjective): Href | null => {
-    if (objective.type === "gather") return categoryRoute(RESOURCES[objective.resource].category);
-    if (objective.type === "craft") return categoryRoute(RECIPES[objective.recipe].category);
-
-    const category = EQUIPMENT[objective.equipment].categories[0];
-    return category ? categoryRoute(category, "equipment") : null;
+export const objectiveRoute = (objective: QuestEvent): Href | null => {
+    if (objective.type === "gather") return categoryRoute(RESOURCES[objective.resourceId].category);
+    if (objective.type === "craft"){
+        return categoryRoute(recipeFor(objective)!.category);
+    }
+    if(objective.type == "equip"){
+        const category = EQUIPMENT[objective.equipmentId].categories[0];
+        return category ? categoryRoute(category, "equipment") : null;
+    }
+    if(objective.type == "xp"){
+        return categoryRoute(objective.categoryId);
+    }
+    return null
 };
+
+const recipeFor = (objective: Extract<QuestEvent, { type: "craft" }>) =>
+    Object.values(RECIPES).find((recipe) =>
+        objective.itemType === "resource"
+            ? "resource" in recipe.output && recipe.output.resource === objective.resourceId
+            : "equipment" in recipe.output && recipe.output.equipment === objective.equipmentId,
+);

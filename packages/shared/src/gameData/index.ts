@@ -16,17 +16,18 @@ export {
 export { GATHERING_GROUPS } from "./gathering.js";
 export { calculateCraftXp, calculateXp, levelForXp, MAX_LEVEL, XP_CURVE, xpForLevel} from "./progression.js";
 export {
-    isQuestComplete,
-    isQuestId,
-    isStepComplete,
-    objectiveMatches,
     QUESTS,
-    stepProgress,
-    type QuestDef,
+    QuestUtils,
+    type Quest as QuestDef,
     type QuestEvent,
     type QuestId,
-    type QuestObjective,
-    type QuestStepDef,
+    type QuestStep as QuestStepDef,
+    type QuestKey as QuestEventKey,
+    type QuestCounters,
+    type QuestRequirmentStep as QuestRequirmentStepDef, 
+    type QuestRow,
+    type QuestReward,
+    type APIGetQuestReturn,
 } from "./quests.js";
 export { RARITIES, RARITY_LIST, type RarityId } from "./rarities.js";
 export * from "./rarityOdds.js";

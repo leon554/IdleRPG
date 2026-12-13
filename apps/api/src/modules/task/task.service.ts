@@ -1,4 +1,4 @@
-import { calculateCraftXp, calculateXp, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimResult, type Rarity, type Resource, type TaskTarget } from "@idlerpg/shared";
+import { calculateCraftXp, calculateXp, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimResult, type QuestEvent, type Rarity, type Resource, type TaskTarget } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { isUniqueViolation, lockUser } from "../../db/helpers.js";
 import type { Connection } from "../../types/db.js";
@@ -156,7 +156,7 @@ async function claimGatherTask(userId: string, task: LockedTask, gatheringGroupI
     }
 
     await inventoryService.addResources(userId, loot.stacks(), tx);
-    await questService.recordEvents(userId, loot.stacks().map(({ resourceId, amount }) => ({ type: "gather", resourceId, amount })), tx);
+    await questService.recordEvents(userId, loot.events(), tx);
     await taskRepo.updateTaskAfterClaim(task.id, claimedUntil, task.completedCount + successfulCycles, tx);
     await progressService.addXp(userId, mainResource.categoryId, xpEarned, tx);
 
@@ -230,7 +230,13 @@ async function claimCraftTask(userId: string, task: LockedTask, tx: Connection):
         await inventoryService.addResources(userId, made.map(({ rarityId, amount }) => ({ resourceId: output.item.id, rarityId, amount })), tx);
     }
 
-    await questService.recordEvents(userId, [{ type: "craft", recipeId: recipe.id, amount: crafts }], tx);
+    await questService.recordEvents(userId, made.map(m => {
+        if(output.type == "equipment"){
+            return {type: "craft", itemType: "equipment", equipmentId: output.item.id, amount: m.amount, rarityId: m.rarityId} as QuestEvent
+        }else{
+            return {type: "craft", itemType: "resource", resourceId: output.item.id, amount: m.amount, rarityId: m.rarityId} as QuestEvent
+        }
+    }), tx);
 
     const inputsPerCraft = required.reduce((sum, r) => sum + r.amount, 0);
     const xpEarned = made.reduce((sum, { rarityId, craftCount }) =>
@@ -424,5 +430,9 @@ class LootTally {
 
     stacks() {
         return this.entries().map(({ resource, rarity, amount }) => ({ resourceId: resource.id, rarityId: rarity.id, amount }));
+    }
+
+    events(): QuestEvent[]{
+        return this.stacks().map(({ resourceId, rarityId, amount }) => ({ type: "gather", resourceId, rarityId, amount } as QuestEvent))
     }
 }

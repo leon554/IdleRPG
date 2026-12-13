@@ -17,7 +17,7 @@ export const objectiveRoute = (objective: QuestEvent): Href | null => {
         const category = EQUIPMENT[objective.equipmentId].categories[0];
         return category ? categoryRoute(category, "equipment") : null;
     }
-    if(objective.type == "xp"){
+    if(objective.type == "xp" || objective.type == "level"){
         return categoryRoute(objective.categoryId);
     }
     return null

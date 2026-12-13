@@ -42,8 +42,9 @@ const MESSAGES = {
     listing_not_active: "That listing has already been filled, cancelled or has expired.",
     item_not_found: "That item doesn't exist.",
     quest_not_found: "That quest doesn't exist.",
-    quest_not_complete: "Finish every step before claiming the reward.",
-    quest_already_claimed: "You've already claimed this reward.",
+    quest_locked: "You haven't unlocked that quest yet.",
+    quest_not_complete: "Finish every step before claiming the rewards.",
+    quest_already_claimed: "You've already claimed these rewards.",
 } as const satisfies Record<ApiErrorCode, string>;
 
 export type ErrorCode = ApiErrorCode | "network_error" | "timeout";

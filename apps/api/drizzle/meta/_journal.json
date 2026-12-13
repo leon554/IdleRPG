@@ -253,6 +253,13 @@
       "when": 1797035301777,
       "tag": "0035_quest_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797128663045,
+      "tag": "0036_drop_quest_completed_at",
+      "breakpoints": true
     }
   ]
 }

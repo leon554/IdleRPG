@@ -1,39 +1,33 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { QUESTS, type QuestId, type QuestProgress } from "@idlerpg/shared";
+import { useMemo } from "react";
+import { QUESTS, QuestUtils, type QuestCounters, type QuestRow, type QuestStepDef, type StepProgress } from "@idlerpg/shared";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
 import { ProgressBar } from "@/components/primitives/ProgressBar";
-import { CoinIcon } from "@/components/game/Gold";
 import { toast } from "@/components/primitives/Toast";
+import { compactToast } from "@/components/primitives/CompactToast";
+import { SectionHeading } from "@/components/primitives/SectionHeading";
+import { InfoButton } from "@/components/primitives/InfoButton";
 import { errorMessage } from "@/lib/api-service-layer/errors";
 import { useStore } from "@/lib/store";
-import {  claimQuest, questStore } from "@/stores/quests";
-import { GameDataUtil } from "@/util/game-data-util";
+import { claimQuest, questStore } from "@/stores/quests";
 import { colors } from "@/theme";
-import { InfoButton } from '@/components/primitives/InfoButton'
-import { QuestCounters, QuestStep, QuestUtils } from "@idlerpg/shared/src/gameData/quests";
 import { objectiveRoute } from "./questRoutes";
 import { QuestRewards } from "./QuestRewards";
-import { SectionHeading } from "@/components/primitives/SectionHeading";
-import { compactToast } from "@/components/primitives/CompactToast";
-import { useMemo } from "react";
-import type { QuestRow } from "@idlerpg/shared";
 
-type StepRowProps = {
-    step: QuestStep;
-    progress: QuestCounters;
-    baselineProgress: QuestCounters;
-    isNext: boolean;
+type StepState = {
+    step: QuestStepDef;
+    progress: StepProgress;
+    done: boolean;
+    route: Href | null;
 };
 
-function StepRow({ step, progress, baselineProgress, isNext }: StepRowProps) {
-    const stepProgress = QuestUtils.getStepProgress(step, progress, baselineProgress);
-    const route = objectiveRoute(step.objective);
-
-    const done = useMemo(() => QuestUtils.isStepComplete(stepProgress), [stepProgress])
-    const count = useMemo(() => `${stepProgress.progressValue - stepProgress.baselineProgressValue} / ${stepProgress.targetValue}`, [stepProgress])
+function StepRow({ step, progress, done, route, isNext }: StepState & { isNext: boolean }) {
+    const count = progress.kind === "level"
+        ? `Lv ${progress.current} / ${progress.target}`
+        : `${progress.current} / ${progress.target}`;
 
     return (
         <Pressable
@@ -59,12 +53,18 @@ function StepRow({ step, progress, baselineProgress, isNext }: StepRowProps) {
 }
 
 export function QuestCard(progress: {questInfo: QuestRow, progress: QuestCounters}) {
-
     const claiming = useStore(questStore, (s) => s.claimingId === progress.questInfo.questId);
     const quest = QUESTS[progress.questInfo.questId as keyof typeof QUESTS];
-    const doneSteps = quest.steps.filter((step) => QuestUtils.isStepComplete(QuestUtils.getStepProgress(step, progress.progress, progress.questInfo.questStartProgress))).length;
-    const complete = QuestUtils.objectivesMet(quest.steps.map(s => s.objective), progress.progress, progress.questInfo.questStartProgress);
-    const nextStep = quest.steps.find((step) => !QuestUtils.isStepComplete(QuestUtils.getStepProgress(step, progress.progress, progress.questInfo.questStartProgress)));
+    const baseline = progress.questInfo.questStartProgress;
+
+    const steps = useMemo<StepState[]>(() => quest.steps.map((step) => {
+        const stepProgress = QuestUtils.getStepProgress(step, progress.progress, baseline);
+        return { step, progress: stepProgress, done: QuestUtils.isStepComplete(stepProgress), route: objectiveRoute(step.objective) };
+    }), [quest, progress.progress, baseline]);
+
+    const doneSteps = steps.filter((s) => s.done).length;
+    const complete = doneSteps === steps.length;
+    const nextStep = steps.find((s) => !s.done);
 
     const claim = async () => {
         try {
@@ -94,8 +94,8 @@ export function QuestCard(progress: {questInfo: QuestRow, progress: QuestCounter
             </View>
             <ProgressBar value={doneSteps} max={quest.steps.length} size="sm" variant={complete ? "success" : "primary"} />
             <ScrollView className="max-h-[150px]" nestedScrollEnabled showsVerticalScrollIndicator={false}>
-                {quest.steps.map((step) => (
-                    <StepRow key={step.id} step={step} progress={progress.progress} isNext={step === nextStep} baselineProgress={progress.questInfo.questStartProgress}/>
+                {steps.map((state) => (
+                    <StepRow key={state.step.id} {...state} isNext={state === nextStep} />
                 ))}
             </ScrollView>
             <View className="gap-1.5">

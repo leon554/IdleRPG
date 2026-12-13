@@ -50,23 +50,13 @@ export async function addQuest(userId: string, questId: string, baseline: QuestC
         questStartProgress: baseline
     })
 }
-export async function addQuests(userId: string, questId: string[], baseline: QuestCounters, conn: Connection = db): Promise<DrizzleQuest[]>{
-    return conn.insert(quests).values(questId.map(q => ({
+export async function addQuests(userId: string, newQuests: { questId: string; baseline: QuestCounters }[], conn: Connection = db): Promise<DrizzleQuest[]>{
+    if (newQuests.length === 0) return [];
+    return conn.insert(quests).values(newQuests.map(q => ({
         userId: userId,
-        questId: q,
-        questStartProgress: baseline
+        questId: q.questId,
+        questStartProgress: q.baseline
     }))).onConflictDoNothing().returning()
-}
-
-export async function markQuestsCompleted(userId: string, questsToComplete: DrizzleQuest[], conn: Connection = db): Promise<DrizzleQuest[]> {
-    const questIds = questsToComplete.map((q) => q.questId);
-    if (questIds.length === 0) return [];
-
-    return conn
-        .update(quests)
-        .set({ completedAt: sql`now()` })
-        .where(and(eq(quests.userId, userId), inArray(quests.questId, questIds), isNull(quests.completedAt)))
-        .returning();
 }
 
 export async function markQuestsClaimed(userId: string, questsToClaim: DrizzleQuest[], conn: Connection = db): Promise<DrizzleQuest[]> {

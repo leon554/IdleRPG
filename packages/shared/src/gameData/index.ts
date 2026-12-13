@@ -27,6 +27,7 @@ export {
     type QuestRequirmentStep as QuestRequirmentStepDef, 
     type QuestRow,
     type QuestReward,
+    type StepProgress,
     type APIGetQuestReturn,
 } from "./quests.js";
 export { RARITIES, RARITY_LIST, type RarityId } from "./rarities.js";

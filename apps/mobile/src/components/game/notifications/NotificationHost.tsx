@@ -1,4 +1,4 @@
-import type { Notification } from "@idlerpg/shared";
+import { QUESTS, type Notification } from "@idlerpg/shared";
 import { useStore } from "@/lib/store";
 import { toast } from "@/components/primitives/Toast";
 import { errorMessage } from "@/lib/api-service-layer/errors";
@@ -6,24 +6,36 @@ import { dismissAwayClaim, dismissNotification, notificationStore } from "@/stor
 import { TaskExpiredModal } from "./TaskExpiredModal";
 import { AnnouncementModal } from "./AnnouncementModal";
 import { AwayClaimModal } from "./AwayClaimModal";
+import { QuestUnlockedModal } from "./QuestUnlockedModal";
+
+type QuestUnlockedNotification = Extract<Notification, { type: "quest_unlocked" }>;
+
+const isQuestUnlocked = (n: Notification): n is QuestUnlockedNotification => n.type === "quest_unlocked";
+
+const dismissAll = (notifications: Notification[]) => {
+    Promise.all(notifications.map((n) => dismissNotification(n.id))).catch((error) => toast.error(errorMessage(error)));
+};
 
 export function NotificationHost() {
-    const next = useStore(notificationStore, (s) => s.notifications[0]);
+    const notifications = useStore(notificationStore, (s) => s.notifications);
     const awayClaim = useStore(notificationStore, (s) => s.awayClaim);
+    const next = notifications[0];
 
     if (!next) {
         if (!awayClaim) return null;
         return <AwayClaimModal awayClaim={awayClaim} onClose={dismissAwayClaim} />;
     }
 
-    const onDismiss = () => {
-        dismissNotification(next.id).catch((error) => toast.error(errorMessage(error)));
-    };
+    if (isQuestUnlocked(next)) {
+        const unlocked = notifications.filter(isQuestUnlocked);
+        const questIds = [...new Set(unlocked.flatMap((n) => n.payload.questIds))].filter((id) => Object.hasOwn(QUESTS, id));
+        return <QuestUnlockedModal key={next.id} questIds={questIds} onClose={() => dismissAll(unlocked)} />;
+    }
 
-    return <NotificationModal key={next.id} notification={next} onDismiss={onDismiss} />;
+    return <NotificationModal key={next.id} notification={next} onDismiss={() => dismissAll([next])} />;
 }
 
-function NotificationModal({ notification, onDismiss }: { notification: Notification; onDismiss: () => void }) {
+function NotificationModal({ notification, onDismiss }: { notification: Exclude<Notification, QuestUnlockedNotification>; onDismiss: () => void }) {
     switch (notification.type) {
         case "task_expired":
             return <TaskExpiredModal payout={notification.payload} onClose={onDismiss} />;

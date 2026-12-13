@@ -517,7 +517,6 @@ export const quests = pgTable(
     questId: text().notNull(),
     startedAt: timestamptz().notNull().defaultNow(),
     questStartProgress: jsonb().$type<QuestCounters>().notNull().default({}),
-    completedAt: timestamptz(),
     claimedAt: timestamptz(),
   },
   (t) => [

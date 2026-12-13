@@ -1,9 +1,8 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
-import type { QuestProgress } from "@idlerpg/shared";
-import { inventoryStore } from "./inventory";
 import type { APIGetQuestReturn } from "@idlerpg/shared";
 import { refresh } from "./refresh";
+import { loadNotifications } from "./notifications";
 
 type QuestState = {
     quests: APIGetQuestReturn | null;
@@ -18,6 +17,7 @@ export const loadQuests = async () => {
     try {
         const quests = await request<APIGetQuestReturn>("/gamedata/quests");
         questStore.setState({ quests, status: "ready" });
+        loadNotifications().catch(() => {});
     } catch (error) {
         questStore.setState({ status: "error" });
         throw error;
@@ -27,8 +27,8 @@ export const loadQuests = async () => {
 export const claimQuest = async (questId: string) => {
     questStore.setState({ claimingId: questId });
     try {
-        const result = await request("/gamedata/quests/claim", { method: "POST", body: JSON.stringify({ questId }) });
-        refresh("inventory", "quests", "progress")
+        await request("/gamedata/quests/claim", { method: "POST", body: JSON.stringify({ questId }) });
+        await refresh("inventory", "quests", "progress");
     } finally {
         questStore.setState({ claimingId: null });
     }

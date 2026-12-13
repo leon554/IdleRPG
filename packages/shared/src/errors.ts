@@ -42,6 +42,7 @@ export const ERROR_CODES = [
   "item_not_found",
 
   "quest_not_found",
+  "quest_locked",
   "quest_not_complete",
   "quest_already_claimed",
 ] as const;

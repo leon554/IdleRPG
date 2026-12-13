@@ -1,4 +1,4 @@
-import type { PriceRange, ResourceDef } from "./gameData/index.js";
+import type { PriceRange, QuestId, ResourceDef } from "./gameData/index.js";
 
 export * from "./gameData/index.js"
 export * from "./errors.js"
@@ -215,6 +215,7 @@ export type ClaimResult = {
 export type NotificationPayloads = {
     task_expired: ClaimResult;
     announcement: { title: string; body: string };
+    quest_unlocked: { questIds: QuestId[] };
 };
 
 export type NotificationType = keyof NotificationPayloads;

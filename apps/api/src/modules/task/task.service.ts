@@ -97,6 +97,7 @@ async function claimLockedTask(userId: string, task: LockedTask, tx: Connection)
     const payout = task.gatheringGroupId !== null
         ? await claimGatherTask(userId, task, task.gatheringGroupId, tx)
         : await claimCraftTask(userId, task, tx);
+    await questService.unlockQuests(userId, tx);
 
     const { used, max } = await inventoryService.getSpace(userId, tx);
     if (used > max) {

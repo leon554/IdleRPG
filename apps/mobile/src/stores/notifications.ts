@@ -24,6 +24,7 @@ export const dismissAwayClaim = () => notificationStore.setState({ awayClaim: nu
 const SUPPORTED_TYPES = {
     task_expired: true,
     announcement: true,
+    quest_unlocked: true,
 } satisfies Record<NotificationType, true>;
 
 const isSupported = (n: Notification) => Object.hasOwn(SUPPORTED_TYPES, n.type);

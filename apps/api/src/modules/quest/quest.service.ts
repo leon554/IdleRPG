@@ -1,18 +1,16 @@
-import {type QuestRequirmentStepDef, QUESTS, type QuestCounters, type QuestEvent, type QuestId, type QuestProgress, type CategoryId, QuestUtils, type APIGetQuestReturn, type QuestRow } from "@idlerpg/shared";
+import { QUESTS, type QuestCounters, type QuestEvent, type QuestId, type CategoryId, QuestUtils, type APIGetQuestReturn, type QuestRow, type QuestDef } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
-import { lockUser } from "../../db/helpers.js";
-import { badRequest, conflict, notFound } from "../../http/errors.js";
+import { badRequest, conflict, forbidden, notFound } from "../../http/errors.js";
 import type { Connection } from "../../types/db.js";
 import * as inventoryService from "../inventory/inventory.service.js";
 import * as questRepo from "./quest.repository.js";
 import * as progressService from "../progress/progress.service.js"
-import type {Quest } from "@idlerpg/shared/src/gameData/quests.js";
+import * as notificationService from "../notification/notification.service.js";
 import type { DrizzleQuest } from "./quest.types.js";
 
 const toQuestRow = (quest: DrizzleQuest): QuestRow => ({
     ...quest,
     startedAt: quest.startedAt.toISOString(),
-    completedAt: quest.completedAt?.toISOString() ?? null,
     claimedAt: quest.claimedAt?.toISOString() ?? null,
 });
 
@@ -20,19 +18,22 @@ export async function recordEvents(userId: string, events: QuestEvent[], conn: C
     const actions = QuestUtils.parseQuestWriteEvents(events)
 
     const parsedActions: QuestCounters = {}
-    actions.filter(a => a.action == "wrtie").forEach(a => parsedActions[a.key] = (parsedActions[a.key] ?? 0) + a.amount)
+    actions.filter(a => a.action == "write").forEach(a => parsedActions[a.key] = (parsedActions[a.key] ?? 0) + a.amount)
     if(Object.entries(parsedActions).length == 0) return 
 
     await questRepo.incrementUserStats(userId, parsedActions, conn)
 }
 
 export async function claimQuest(userId: string, questId: string, conn: Connection = db) {
-    return db.transaction(async (tx) => {
+    return conn.transaction(async (tx) => {
+        if(!Object.hasOwn(QUESTS, questId)) throw notFound("quest_not_found", { questId })
+
         const quest = await questRepo.getQuest(userId, questId, tx)
-        if(!quest) throw notFound("action_not_found")
+        if(!quest) throw forbidden("quest_locked", { questId })
+        if(quest.claimedAt) throw conflict("quest_already_claimed", { questId })
 
         const userProgress = await getUserProgress(userId, null, tx)
-        const staticQuest = QUESTS[quest.questId as keyof typeof QUESTS]
+        const staticQuest: QuestDef = QUESTS[quest.questId as QuestId]
 
         const completed = QuestUtils.objectivesMet(
             staticQuest.steps.map(s => s.objective), 
@@ -40,9 +41,10 @@ export async function claimQuest(userId: string, questId: string, conn: Connecti
             quest.questStartProgress
         )
 
-        if(!completed) throw notFound("action_not_found")
+        if(!completed) throw badRequest("quest_not_complete", { questId })
 
-        await questRepo.markQuestsClaimed(userId, [quest], tx)
+        const claimed = await questRepo.markQuestsClaimed(userId, [quest], tx)
+        if(claimed.length === 0) throw conflict("quest_already_claimed", { questId })
 
         for(let i = 0; i < staticQuest.rewards.length; i++){
             const reward = staticQuest.rewards[i]
@@ -50,9 +52,11 @@ export async function claimQuest(userId: string, questId: string, conn: Connecti
                 await inventoryService.addGold(userId, reward.amount, tx)
             }
             if(reward.type == "equipment"){
+                await inventoryService.assertRoomFor(userId, "equipment", reward.equipmentId, tx)
                 await inventoryService.addEquipment(userId, [{equipmentId: reward.equipmentId, rarityId: reward.rarityId, amount: reward.amount}], tx)
             }
             if(reward.type == "resource"){
+                await inventoryService.assertRoomFor(userId, "resource", reward.resourceId, tx)
                 await inventoryService.addResources(userId, [{resourceId: reward.resourceId, rarityId: reward.rarityId, amount: reward.amount}], tx)
             }
             if(reward.type == "xp"){
@@ -63,38 +67,46 @@ export async function claimQuest(userId: string, questId: string, conn: Connecti
 }
 
 
+const questOrder = new Map<string, number>(Object.keys(QUESTS).map((id, index) => [id, index]));
+
+const byUnlockTime = (a: DrizzleQuest, b: DrizzleQuest) =>
+    a.startedAt.getTime() - b.startedAt.getTime() || (questOrder.get(a.questId) ?? 0) - (questOrder.get(b.questId) ?? 0);
+
+const knownQuests = async (userId: string, conn: Connection) =>
+    (await questRepo.getQuests(userId, conn)).filter(q => Object.hasOwn(QUESTS, q.questId));
+
 export async function getQuests(userId: string, conn: Connection = db): Promise<APIGetQuestReturn> {
-    const quests = (await questRepo.getQuests(userId, conn)).filter(q => Object.hasOwn(QUESTS, q.questId))
+    const quests = await knownQuests(userId, conn)
     const userProgress = await getUserProgress(userId, quests, conn)
     const newQuests = await checkAndAddNewQuests(userId, quests, userProgress, conn)
 
-    const completedQuests = quests
-        .filter(q => !q.completedAt)
-        .filter(q => QuestUtils.objectivesMet(
-            QUESTS[q.questId as keyof typeof QUESTS].steps.map(s => s.objective),
-            userProgress,
-            q.questStartProgress
-        ))
-    if(completedQuests){
-        await questRepo.markQuestsCompleted(userId, completedQuests, conn)
-    }
-    
     return {
-        quests: [...quests, ...newQuests].filter(q => q.claimedAt == null).map(toQuestRow),
+        quests: [...quests, ...newQuests].filter(q => q.claimedAt == null).sort(byUnlockTime).map(toQuestRow),
         userProgress
     }
 }
 
+export async function unlockQuests(userId: string, conn: Connection = db): Promise<DrizzleQuest[]> {
+    const quests = await knownQuests(userId, conn)
+    const userProgress = await getUserProgress(userId, quests, conn)
+    return checkAndAddNewQuests(userId, quests, userProgress, conn)
+}
 
 async function checkAndAddNewQuests(userId: string, unlockedQuests: DrizzleQuest[], userProgress: QuestCounters, conn: Connection = db): Promise<DrizzleQuest[]> {
     const prevUnlockedQuestsSet = new Set(unlockedQuests.map(q => q.questId))
-    const potentialQuests = Object.entries(QUESTS).filter(q => !prevUnlockedQuestsSet.has(q[0])).map(q => q[1]) as Quest[]
+    const potentialQuests: QuestDef[] = Object.entries(QUESTS).filter(q => !prevUnlockedQuestsSet.has(q[0])).map(q => q[1])
 
-    const newlyUnlockedQuests = potentialQuests.filter(q => QuestUtils.requirmentsMet((q.requirments ?? []).map(q => q.requirment), userProgress))
-    if(newlyUnlockedQuests.length == 0) return []
+    const newlyUnlockedQuests = potentialQuests.filter(q => QuestUtils.requirmentsMet((q.requirments ?? []).map(r => r.requirment), userProgress))
 
-    return await questRepo.addQuests(userId, newlyUnlockedQuests.map(q => q.id), userProgress, conn)
-    
+    const added = await questRepo.addQuests(
+        userId,
+        newlyUnlockedQuests.map(q => ({ questId: q.id, baseline: QuestUtils.questBaseline(q, userProgress) })),
+        conn,
+    )
+    if (added.length > 0) {
+        await notificationService.notify(userId, "quest_unlocked", { questIds: added.map(q => q.questId as QuestId) }, conn)
+    }
+    return added
 }
 
 async function getUserProgress(userId: string, prevUnlcokedQuests: DrizzleQuest[] | null, conn: Connection = db): Promise<QuestCounters> {

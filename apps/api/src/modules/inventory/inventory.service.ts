@@ -138,3 +138,15 @@ export async function addGold(userId: string, amount: number, conn: Connection =
     const inventoryId = await getOrCreateInventoryId(userId, conn);
     return inventoryRepo.addGold(inventoryId, amount, conn);
 }
+
+export async function addGoldToUsers(payouts: { userId: string; amount: number }[], conn: Connection = db): Promise<void> {
+    const seen = new Set<string>()
+    for (const { userId, amount } of payouts) {
+        if (seen.has(userId)) throw badRequest("duplicate_user", { userId })
+        if (amount < 0) throw badRequest("negative_gold_amount", { userId, amount })
+        seen.add(userId)
+    }
+
+    const nonZero = payouts.filter(({ amount }) => amount > 0)
+    await inventoryRepo.addGoldToInventories(nonZero, INVENTORY.DEFAULT_MAX_SPACE, conn)
+}

@@ -13,14 +13,16 @@ const notificationColumns = {
 
 const isActive = gt(notification.expiresAt, sql`now()`);
 
-export async function insertNotification<T extends NotificationType>(
-    recipientId: string | null,
+export async function insertNotifications<T extends NotificationType>(
     type: T,
-    payload: NotificationPayloads[T],
+    recipients: { recipientId: string | null; payload: NotificationPayloads[T] }[],
     expiresAt: Date,
     conn: Connection = db,
 ) {
-    await conn.insert(notification).values({ recipientId, type, payload, expiresAt });
+    if (recipients.length === 0) return
+    await conn
+        .insert(notification)
+        .values(recipients.map(({ recipientId, payload }) => ({ recipientId, type, payload, expiresAt })));
 }
 
 export async function findPersonalNotifications(userId: string, conn: Connection = db) {

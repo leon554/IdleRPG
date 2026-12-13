@@ -1,6 +1,7 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
 import type { ClaimResult, Notification, NotificationType } from "@idlerpg/shared";
+import { refresh } from "./refresh";
 
 export const AWAY_CLAIM_CYCLE_THRESHOLD = 5;
 
@@ -25,16 +26,24 @@ const SUPPORTED_TYPES = {
     task_expired: true,
     announcement: true,
     quest_unlocked: true,
+    lottery_drawn: true,
 } satisfies Record<NotificationType, true>;
 
 const isSupported = (n: Notification) => Object.hasOwn(SUPPORTED_TYPES, n.type);
 const parseDates = (n: Notification): Notification => ({ ...n, createdAt: new Date(n.createdAt) });
 
+const hasNewLotteryResult = (previous: Notification[], next: Notification[]) => {
+    const seen = new Set(previous.map((n) => n.id));
+    return next.some((n) => n.type === "lottery_drawn" && !seen.has(n.id));
+};
+
 export const loadNotifications = async () => {
-    if (notificationStore.getState().status !== "ready") notificationStore.setState({ status: "loading" });
+    const { status, notifications: previous } = notificationStore.getState();
+    if (status !== "ready") notificationStore.setState({ status: "loading" });
     try {
-        const notifications = await request<Notification[]>("/gamedata/notifications");
-        notificationStore.setState({ notifications: notifications.filter(isSupported).map(parseDates), status: "ready" });
+        const notifications = (await request<Notification[]>("/gamedata/notifications")).filter(isSupported).map(parseDates);
+        notificationStore.setState({ notifications, status: "ready" });
+        if (status === "ready" && hasNewLotteryResult(previous, notifications)) refresh("lottery", "inventory").catch(() => {});
     } catch (error) {
         notificationStore.setState({ status: "error" });
         throw error;

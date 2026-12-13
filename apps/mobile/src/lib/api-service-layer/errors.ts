@@ -30,6 +30,8 @@ const MESSAGES = {
     not_enough_items: "You don't have enough of that item.",
     not_enough_gold: "You don't have enough gold.",
     inventory_full: "Your inventory is full. Sell items to free up space.",
+    duplicate_user: "The same player was listed more than once.",
+    negative_gold_amount: "Gold amounts can't be negative.",
     slot_not_found: "That gear slot doesn't exist.",
     equipment_wrong_slot: "That item doesn't fit this slot.",
     slot_locked_by_task: "You can't change gear in this category while a task is running.",
@@ -45,6 +47,9 @@ const MESSAGES = {
     quest_locked: "You haven't unlocked that quest yet.",
     quest_not_complete: "Finish every step before claiming the rewards.",
     quest_already_claimed: "You've already claimed these rewards.",
+    lottery_not_found: "That lottery doesn't exist.",
+    lottery_closed: "This lottery is no longer selling tickets.",
+    ticket_limit_reached: "You can't hold that many tickets in this lottery.",
 } as const satisfies Record<ApiErrorCode, string>;
 
 export type ErrorCode = ApiErrorCode | "network_error" | "timeout";

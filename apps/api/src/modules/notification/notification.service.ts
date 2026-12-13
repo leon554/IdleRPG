@@ -1,5 +1,6 @@
 import type { Notification, NotificationPayloads, NotificationType } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
+import { badRequest } from "../../http/errors.js";
 import type { Connection } from "../../types/db.js";
 import { NOTIFICATION } from "../../constants.js";
 import * as notificationRepo from "./notification.repository.js";
@@ -25,8 +26,27 @@ export async function notify<T extends NotificationType>(
     payload: NotificationPayloads[T],
     conn: Connection = db,
 ): Promise<void> {
+    await notifyMany(type, [{ userId: recipientId, payload }], conn);
+}
+
+export async function notifyMany<T extends NotificationType>(
+    type: T,
+    recipients: { userId: string; payload: NotificationPayloads[T] }[],
+    conn: Connection = db,
+): Promise<void> {
+    const seen = new Set<string>();
+    for (const { userId } of recipients) {
+        if (seen.has(userId)) throw badRequest("duplicate_user", { userId });
+        seen.add(userId);
+    }
+
     const expiresAt = new Date(Date.now() + NOTIFICATION.PERSONAL_TTL_MS);
-    await notificationRepo.insertNotification(recipientId, type, payload, expiresAt, conn);
+    await notificationRepo.insertNotifications(
+        type,
+        recipients.map(({ userId, payload }) => ({ recipientId: userId, payload })),
+        expiresAt,
+        conn,
+    );
 }
 
 export async function deleteExpiredNotifications(): Promise<number> {

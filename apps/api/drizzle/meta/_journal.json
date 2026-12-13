@@ -260,6 +260,27 @@
       "when": 1797128663045,
       "tag": "0036_drop_quest_completed_at",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797136345846,
+      "tag": "0037_tiresome_phantom_reporter",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797136869571,
+      "tag": "0038_smooth_puff_adder",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797141674647,
+      "tag": "0039_lottery_drawn",
+      "breakpoints": true
     }
   ]
 }

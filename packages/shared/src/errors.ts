@@ -27,6 +27,8 @@ export const ERROR_CODES = [
   "not_enough_items",
   "not_enough_gold",
   "inventory_full",
+  "duplicate_user",
+  "negative_gold_amount",
 
   "slot_not_found",
   "equipment_wrong_slot",
@@ -45,6 +47,10 @@ export const ERROR_CODES = [
   "quest_locked",
   "quest_not_complete",
   "quest_already_claimed",
+
+  "lottery_not_found",
+  "lottery_closed",
+  "ticket_limit_reached",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

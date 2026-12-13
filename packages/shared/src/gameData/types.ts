@@ -85,3 +85,19 @@ export type RecipeDef = {
     qualityRequirement: number;
     inputs: Partial<Record<ResourceId, number>>;
 };
+
+export type Lottery = {
+    id: string
+    houseFee: number,
+    drawTime: Date,
+    maxUserTickets: number,
+    winnerId?: string,
+    ticketPrice: number,
+    winningAmount?: number
+}
+
+export type LotteryEntry = {
+    lotteryId: string
+    userId: string
+    tickets: number
+}

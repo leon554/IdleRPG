@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import {pgTable, uuid, text, integer, bigint, doublePrecision, timestamp, primaryKey, unique, index, check, foreignKey, jsonb,} from "drizzle-orm/pg-core";
+import {pgTable, uuid, text, integer, bigint, doublePrecision, timestamp, primaryKey, unique, index, check, foreignKey, jsonb, numeric,} from "drizzle-orm/pg-core";
 import type { NotificationType, QuestCounters } from "@idlerpg/shared";
 
 const timestamptz = () => timestamp({ withTimezone: true });
@@ -532,5 +532,32 @@ export const userStats = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.userId] }),
+  ],
+);
+
+export const lottery = pgTable(
+  "lottery",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    number: integer().generatedAlwaysAsIdentity(),
+    houseFee: numeric({ mode: "number" }).default(0.3).notNull(),
+    drawTime: timestamptz().notNull(),
+    drawnAt: timestamptz(),
+    maxUserTickets: integer().default(5000).notNull(),
+    winnerId: uuid().references(() => users.id),
+    ticketPrice: integer().default(10000).notNull(),
+    winningAmount: bigint({ mode: "number" })
+  },
+);
+
+export const lotteryEntry = pgTable(
+  "lotteryEntry",
+  {
+    userId: uuid().notNull().references(() => users.id, { onDelete: "cascade" }),
+    lotteryId: uuid().notNull().references(() => lottery.id, { onDelete: "cascade" }),
+    tickets: integer().notNull()
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.lotteryId]}),
   ],
 );

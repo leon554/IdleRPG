@@ -16,6 +16,7 @@ import { equipmentRouter } from './modules/equipment/equipment.routes.js';
 import { marketRouter } from './modules/market/market.routes.js';
 import { notificationRouter } from './modules/notification/notification.routes.js';
 import { questRouter } from './modules/quest/quest.routes.js';
+import { lotteryRouter } from './modules/lottery/lottery.routes.js';
 
 const app = express();
 
@@ -25,7 +26,7 @@ app.use(express.json());
 app.use("/api/health", healthRouter);
 app.use("/api", globalIpRateLimiter);
 app.use("/api/auth", authRouter);
-app.use("/api/gamedata", catalogRouter, statsRouter, taskRouter, inventoryRouter, progressRouter, equipmentRouter, marketRouter, notificationRouter, questRouter);
+app.use("/api/gamedata", catalogRouter, statsRouter, taskRouter, inventoryRouter, progressRouter, equipmentRouter, marketRouter, notificationRouter, questRouter, lotteryRouter);
 
 app.use(errorHandler);
 

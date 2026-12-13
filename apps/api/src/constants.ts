@@ -1,5 +1,5 @@
 const SECOND_MS = 1000;
-const MINUTE_MS = 60 * SECOND_MS;
+export const MINUTE_MS = 60 * SECOND_MS;
 export const HOUR_MS = 60 * MINUTE_MS;
 export const DAY_MS = 24 * HOUR_MS;
 
@@ -67,4 +67,11 @@ export const CACHE = {
 export const NOTIFICATION = {
     PERSONAL_TTL_MS: 30 * DAY_MS,
     CLEANUP_INTERVAL_MS: HOUR_MS,
+} as const;
+
+export const LOTTERY = {
+    houseFee: 0.3,
+    maxUserTickets: 1000,
+    ticketPrice: 10000,
+    historySize: 10,
 } as const;

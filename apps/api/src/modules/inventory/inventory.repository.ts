@@ -202,3 +202,15 @@ export async function takeGold(inventoryId: string, amount: number, conn: Connec
 
      return firstOrNull(row)?.remainingGold ?? null;
 }
+
+export async function addGoldToInventories(payouts: { userId: string; amount: number }[], maxSpace: number, conn: Connection = db) {
+    if (payouts.length === 0) return
+
+    await conn
+        .insert(inventory)
+        .values(payouts.map(({ userId, amount }) => ({ userId, maxSpace, gold: amount })))
+        .onConflictDoUpdate({
+            target: inventory.userId,
+            set: { gold: sql`${inventory.gold} + excluded."gold"` },
+        })
+}

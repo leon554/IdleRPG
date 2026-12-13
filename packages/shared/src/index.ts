@@ -216,6 +216,13 @@ export type NotificationPayloads = {
     task_expired: ClaimResult;
     announcement: { title: string; body: string };
     quest_unlocked: { questIds: QuestId[] };
+    lottery_drawn: {
+        lotteryNumber: number;
+        ticketsBought: number;
+        totalTickets: number;
+        place: number | null;
+        goldWon: number;
+    };
 };
 
 export type NotificationType = keyof NotificationPayloads;
@@ -333,6 +340,34 @@ export type MarketSummary = {
     rarity: Rarity;
     buy: MarketSideSummary | null;
     sell: MarketSideSummary | null;
+};
+
+export type LotteryOverview = {
+    id: string;
+    number: number;
+    drawTime: Date;
+    ticketPrice: number;
+    maxUserTickets: number;
+    totalTickets: number;
+    prizePool: number;
+    yourTickets: number;
+};
+
+export type LotteryResult = {
+    id: string;
+    number: number;
+    drawnAt: Date;
+    totalTickets: number;
+    prizePool: number;
+    topPrize: number | null;
+    winnerName: string;
+    wonTopPrize: boolean;
+    yourTickets: number;
+};
+
+export type APIGetLotteryReturn = {
+    current: LotteryOverview | null;
+    history: LotteryResult[];
 };
 
 export type MarketStats = {

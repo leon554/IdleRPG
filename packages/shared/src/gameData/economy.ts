@@ -3,6 +3,12 @@ export const unitSellPrice = (vendorPrice: number, tier: number): number => vend
 export const LISTING_TAX = 0.10;
 export const listingFee = (unitPrice: number, quantity: number): number => Math.ceil(unitPrice * quantity * LISTING_TAX);
 
+export const LOTTERY_WINNER_SHARE = 0.2;
+export const lotteryPrizePool = (totalTickets: number, ticketPrice: number, houseFee: number): number =>
+    Math.floor(totalTickets * ticketPrice * (1 - houseFee));
+export const lotteryWinnerCount = (ticketHolders: number): number =>
+    Math.max(1, Math.floor(ticketHolders * LOTTERY_WINNER_SHARE));
+
 export const PRICE_RANGES = ["24h", "7d", "30d", "all"] as const;
 export type PriceRange = (typeof PRICE_RANGES)[number];
 

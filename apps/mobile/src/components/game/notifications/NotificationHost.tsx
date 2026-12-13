@@ -7,6 +7,7 @@ import { TaskExpiredModal } from "./TaskExpiredModal";
 import { AnnouncementModal } from "./AnnouncementModal";
 import { AwayClaimModal } from "./AwayClaimModal";
 import { QuestUnlockedModal } from "./QuestUnlockedModal";
+import { LotteryDrawnModal } from "./LotteryDrawnModal";
 
 type QuestUnlockedNotification = Extract<Notification, { type: "quest_unlocked" }>;
 
@@ -41,5 +42,7 @@ function NotificationModal({ notification, onDismiss }: { notification: Exclude<
             return <TaskExpiredModal payout={notification.payload} onClose={onDismiss} />;
         case "announcement":
             return <AnnouncementModal title={notification.payload.title} body={notification.payload.body} onClose={onDismiss} />;
+        case "lottery_drawn":
+            return <LotteryDrawnModal result={notification.payload} onClose={onDismiss} />;
     }
 }

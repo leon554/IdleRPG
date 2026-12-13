@@ -9,7 +9,8 @@ import * as inventoryService from "../inventory/inventory.service.js"
 import * as notificationService from "../notification/notification.service.js"
 
 export async function createLottery(lotteryData: Omit<Lottery, "id">, conn: Connection = db){
-    await lotteryRepo.createLottery(lotteryData)
+    if (await lotteryRepo.getOpenLottery(conn)) return
+    await lotteryRepo.createLottery(lotteryData, conn)
 }
 
 export async function getLotteries(userId: string): Promise<APIGetLotteryReturn> {

@@ -97,7 +97,7 @@ export const HELP = {
         body: [
             'Buy tickets with gold for a share of the weekly prize pool.',
             { term: 'Prize pool', text: 'Every ticket sold adds to the pool, minus a house fee.' },
-            { term: 'Winners', text: `The top ${LOTTERY_WINNER_SHARE * 100}% of ticket holders win. More tickets means better odds of placing.` },
+            { term: 'Winners', text: `${LOTTERY_WINNER_SHARE * 100}% of ticket holders win. More tickets means better odds of placing.` },
             { term: 'Prizes', text: '1st place wins the most, and each place after wins less.' },
             { term: 'Ticket share', text: 'Your tickets as a share of all tickets sold so far.' },
             "There's a limit on how many tickets you can hold in each lottery. Results arrive as a notification after the draw.",

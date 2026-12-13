@@ -1,11 +1,11 @@
-import { DAY_MS, LOTTERY, MINUTE_MS } from "../../constants.js";
+import { DAY_MS, HOUR_MS, LOTTERY, MINUTE_MS } from "../../constants.js";
 import type { Job } from "../../jobs/scheduler.js";
 import { createLottery, drawLotteries } from "./lottery.service.js";
 
 export const lotteryJobs: Job[] = [
     {
         name: "create-lottery",
-        intervalMs: DAY_MS * 7,
+        intervalMs: HOUR_MS,
         run: async () => {
             await createLottery({
                 maxUserTickets: LOTTERY.maxUserTickets,

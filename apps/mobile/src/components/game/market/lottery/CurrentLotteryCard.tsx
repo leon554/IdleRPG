@@ -33,7 +33,7 @@ export function CurrentLotteryCard({ lottery }: { lottery: LotteryOverview }) {
 
             <View className="flex-row flex-wrap">
                 <Stat label="Prize pool">
-                    <Gold amount={lottery.prizePool} exact className="text-textPrimary text-sm font-semibold" iconSize={12} />
+                    <Gold amount={lottery.prizePool} className="text-textPrimary text-sm font-semibold" iconSize={12} />
                 </Stat>
                 <Stat label="Draw in">
                     <Text className="text-textPrimary text-sm font-semibold">{open ? GameDataUtil.formatCountdown(msLeft) : "Drawing soon"}</Text>
@@ -56,7 +56,7 @@ export function CurrentLotteryCard({ lottery }: { lottery: LotteryOverview }) {
             />
 
             <Text className="text-textMuted text-xs">
-                Top {LOTTERY_WINNER_SHARE * 100}% of ticket holders win · higher places win more.
+                {LOTTERY_WINNER_SHARE * 100}% of ticket holders win · higher places win more.
             </Text>
 
             <Button

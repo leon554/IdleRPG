@@ -21,6 +21,7 @@ import { questRouter } from './modules/quest/quest.routes.js';
 import { lotteryRouter } from './modules/lottery/lottery.routes.js';
 
 const app = express();
+app.set("trust proxy", env.trustProxy);
 
 app.use(cors());
 app.use(express.json());

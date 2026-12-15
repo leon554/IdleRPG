@@ -3,9 +3,10 @@ import { db } from "../../db/index.js";
 import type { CreateListingResult, MarketOrder, MarketStats, OrderType } from "@idlerpg/shared";
 import * as marketRepo from "./market.repository.js"
 import * as inventoryService from "../inventory/inventory.service.js"
+import * as notificationService from "../notification/notification.service.js"
 import { badRequest, notFound } from "../../http/errors.js";
 import { MARKET } from "../../constants.js";
-import type{ ActiveListing, MarketSideSummary, MarketSummary, PriceHistory, PriceRange } from "@idlerpg/shared";
+import type{ ActiveListing, MarketNotificationItem, MarketSideSummary, MarketSummary, PriceHistory, PriceRange } from "@idlerpg/shared";
 import type { ListingItem } from "./market.types.js";
 import { EQUIPMENT, listingFee as calculateListingFee, PRICE_RANGE_CONFIG, RARITIES, RESOURCES } from "@idlerpg/shared";
 import { Util } from "../../util/generalUtil/util.js";
@@ -62,6 +63,11 @@ function parseItem(query: ItemQuery): ListingItem {
 
 const itemOf = (row: { equipmentId?: string | null; resourceId?: string | null }): ListingItem =>
     row.equipmentId ? { kind: "equipment", id: row.equipmentId } : { kind: "resource", id: row.resourceId! };
+
+const notificationItem = (row: { equipmentId: string | null; resourceId: string | null; rarityId: string }): MarketNotificationItem => {
+    const { kind, id } = itemOf(row);
+    return { type: kind, id, rarityId: row.rarityId };
+};
 
 function toActiveListing({ resource, equipment, ...base }: ListingRow): ActiveListing {
     if (resource) return { ...base, type: "resource", resource, equipment: null };
@@ -171,6 +177,16 @@ export async function fillListing(userId: string, listingId: string, amount: num
             quantity: amount,
         }, tx);
 
+        await notificationService.notify(listing.userId, "market_order_filled", {
+            listingId: listing.id,
+            orderType: listing.orderType,
+            item: notificationItem(listing),
+            quantity: amount,
+            unitPrice: listing.unitPrice,
+            total,
+            remainingQuantity: remaining,
+        }, tx);
+
         return {
             result: { listingId, filled: amount, total, remainingQuantity: remaining },
             historyKey: priceHistoryKey(item, listing.rarityId),
@@ -218,11 +234,22 @@ export async function settleExpiredListings(batchSize = 100): Promise<number> {
 
             for (const listing of expired) {
                 if (listing.quantity <= 0) continue;
+                const goldReturned = listing.orderType === "buy" ? listing.unitPrice * listing.quantity : 0;
                 if (listing.orderType === "buy") {
-                    await inventoryService.addGold(listing.userId, listing.unitPrice * listing.quantity, tx);
+                    await inventoryService.addGold(listing.userId, goldReturned, tx);
                 } else {
-                    await giveItems(listing.userId, itemOf(listing), listing.rarityId, listing.quantity, tx);  
+                    await giveItems(listing.userId, itemOf(listing), listing.rarityId, listing.quantity, tx);
                 }
+
+                await notificationService.notify(listing.userId, "market_order_expired", {
+                    listingId: listing.id,
+                    orderType: listing.orderType,
+                    item: notificationItem(listing),
+                    originalQuantity: listing.originalQuantity,
+                    unfilledQuantity: listing.quantity,
+                    unitPrice: listing.unitPrice,
+                    goldReturned,
+                }, tx);
             }
 
             await marketRepo.markListingsExpired(expired.map((l) => l.id), tx);

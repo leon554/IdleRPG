@@ -8,6 +8,7 @@ import { AnnouncementModal } from "./AnnouncementModal";
 import { AwayClaimModal } from "./AwayClaimModal";
 import { QuestUnlockedModal } from "./QuestUnlockedModal";
 import { LotteryDrawnModal } from "./LotteryDrawnModal";
+import { MarketUpdateModal, isMarketNotification, type MarketNotification } from "./MarketUpdateModal";
 
 type QuestUnlockedNotification = Extract<Notification, { type: "quest_unlocked" }>;
 
@@ -27,6 +28,11 @@ export function NotificationHost() {
         return <AwayClaimModal awayClaim={awayClaim} onClose={dismissAwayClaim} />;
     }
 
+    if (isMarketNotification(next)) {
+        const market = notifications.filter(isMarketNotification);
+        return <MarketUpdateModal key={next.id} notifications={market} onClose={() => dismissAll(market)} />;
+    }
+
     if (isQuestUnlocked(next)) {
         const unlocked = notifications.filter(isQuestUnlocked);
         const questIds = [...new Set(unlocked.flatMap((n) => n.payload.questIds))].filter((id) => Object.hasOwn(QUESTS, id));
@@ -36,7 +42,7 @@ export function NotificationHost() {
     return <NotificationModal key={next.id} notification={next} onDismiss={() => dismissAll([next])} />;
 }
 
-function NotificationModal({ notification, onDismiss }: { notification: Exclude<Notification, QuestUnlockedNotification>; onDismiss: () => void }) {
+function NotificationModal({ notification, onDismiss }: { notification: Exclude<Notification, QuestUnlockedNotification | MarketNotification>; onDismiss: () => void }) {
     switch (notification.type) {
         case "task_expired":
             return <TaskExpiredModal payout={notification.payload} onClose={onDismiss} />;

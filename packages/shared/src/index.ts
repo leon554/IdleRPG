@@ -212,7 +212,27 @@ export type ClaimResult = {
     overCapacity: boolean;
 };
 
+export type MarketNotificationItem = { type: "resource" | "equipment"; id: string; rarityId: string };
+
 export type NotificationPayloads = {
+    market_order_filled: {
+        listingId: string;
+        orderType: OrderType;
+        item: MarketNotificationItem;
+        quantity: number;
+        unitPrice: number;
+        total: number;
+        remainingQuantity: number;
+    };
+    market_order_expired: {
+        listingId: string;
+        orderType: OrderType;
+        item: MarketNotificationItem;
+        originalQuantity: number;
+        unfilledQuantity: number;
+        unitPrice: number;
+        goldReturned: number;
+    };
     task_expired: ClaimResult;
     announcement: { title: string; body: string };
     quest_unlocked: { questIds: QuestId[] };

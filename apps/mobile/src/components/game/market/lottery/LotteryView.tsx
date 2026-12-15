@@ -28,8 +28,8 @@ function LotteryResultRow({ result }: { result: LotteryResult }) {
                     )}
                 </View>
                 <Text className="text-textMuted text-[10px]">
-                    {result.drawnAt.toLocaleDateString()} · {result.totalTickets.toLocaleString()} tickets
-                    {result.yourTickets > 0 ? ` · You held ${result.yourTickets.toLocaleString()}` : ""}
+                    {result.drawnAt.toLocaleDateString()} · {GameDataUtil.formatCompactNumber(result.totalTickets)} tickets
+                    {result.yourTickets > 0 ? ` · You held ${GameDataUtil.formatCompactNumber(result.yourTickets)}` : ""}
                 </Text>
             </View>
             <View className="items-end gap-1">

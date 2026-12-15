@@ -23,6 +23,8 @@ export const showAwayClaim = (awayClaim: AwayClaim) => notificationStore.setStat
 export const dismissAwayClaim = () => notificationStore.setState({ awayClaim: null });
 
 const SUPPORTED_TYPES = {
+    market_order_filled: true,
+    market_order_expired: true,
     task_expired: true,
     announcement: true,
     quest_unlocked: true,
@@ -32,9 +34,11 @@ const SUPPORTED_TYPES = {
 const isSupported = (n: Notification) => Object.hasOwn(SUPPORTED_TYPES, n.type);
 const parseDates = (n: Notification): Notification => ({ ...n, createdAt: new Date(n.createdAt) });
 
-const hasNewLotteryResult = (previous: Notification[], next: Notification[]) => {
+const MARKET_TYPES: ReadonlySet<NotificationType> = new Set(["market_order_filled", "market_order_expired"]);
+
+const hasNew = (previous: Notification[], next: Notification[], matches: (n: Notification) => boolean) => {
     const seen = new Set(previous.map((n) => n.id));
-    return next.some((n) => n.type === "lottery_drawn" && !seen.has(n.id));
+    return next.some((n) => matches(n) && !seen.has(n.id));
 };
 
 export const loadNotifications = async () => {
@@ -43,7 +47,8 @@ export const loadNotifications = async () => {
     try {
         const notifications = (await request<Notification[]>("/gamedata/notifications")).filter(isSupported).map(parseDates);
         notificationStore.setState({ notifications, status: "ready" });
-        if (status === "ready" && hasNewLotteryResult(previous, notifications)) refresh("lottery", "inventory").catch(() => {});
+        if (status === "ready" && hasNew(previous, notifications, (n) => n.type === "lottery_drawn")) refresh("lottery", "inventory").catch(() => {});
+        if (status === "ready" && hasNew(previous, notifications, (n) => MARKET_TYPES.has(n.type))) refresh("market", "inventory").catch(() => {});
     } catch (error) {
         notificationStore.setState({ status: "error" });
         throw error;

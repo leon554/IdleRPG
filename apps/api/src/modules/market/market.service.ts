@@ -113,19 +113,13 @@ export async function cancelMarketListing(userId: string, listingId: string, con
         if (!listing || listing.userId !== userId) throw notFound("listing_not_found");
         if (listing.status !== "active") throw badRequest("listing_not_active");
 
-        if(listing.quantity <= 0){
-            await marketRepo.deleteListing(listingId, tx)
-            return
-        }
-
-        if(listing.orderType == "buy"){
-            const goldToReturn = listing.unitPrice * listing.quantity
-            await inventoryService.addGold(userId, goldToReturn, tx)
-        }else{
+        if(listing.quantity > 0 && listing.orderType == "buy"){
+            await inventoryService.addGold(userId, listing.unitPrice * listing.quantity, tx)
+        }else if(listing.quantity > 0){
             await giveItems(userId, itemOf(listing), listing.rarityId, listing.quantity, tx)
         }
 
-        await marketRepo.deleteListing(listingId, tx)
+        await marketRepo.markListingCancelled(listingId, tx)
     });
 }
 

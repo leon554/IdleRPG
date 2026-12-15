@@ -127,9 +127,10 @@ export async function fillListing(listingId: string, quantity: number, conn: Con
     return firstOrNull(rows)?.remaining ?? null;
 }
 
-export async function deleteListing(listingId: string, conn: Connection = db){
-    await conn.delete(marketListing)
-       .where(eq(marketListing.id, listingId))
+export async function markListingCancelled(listingId: string, conn: Connection = db){
+    await conn.update(marketListing)
+       .set({ status: "cancelled", collectedAt: new Date() })
+       .where(and(eq(marketListing.id, listingId), eq(marketListing.status, "active")))
 }
 
 export async function createTrade(tradeInfo: Trade, conn: Connection = db) {

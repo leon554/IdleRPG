@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { listingFee, unitSellPrice, type MarketOrder, type OrderType, type Rarity } from "@idlerpg/shared";
-import { Modal } from "@/components/primitives/Modal";
+import { Modal, MODAL_TOP_OFFSET } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
 import { TextBox } from "@/components/primitives/TextBox";
@@ -24,7 +24,7 @@ export function CreateOrderModal({ onClose }: { onClose: () => void }) {
     const [choice, setChoice] = useState<OrderChoice | null>(null);
 
     return (
-        <Modal visible onClose={onClose} title="Create order" titleAccessory={<InfoButton topic="createOrder" />} className="gap-3 max-h-[85%]">
+        <Modal visible onClose={onClose} topOffset={MODAL_TOP_OFFSET} title="Create order" titleAccessory={<InfoButton topic="createOrder" />} className="gap-3 max-h-[75%]">
             {choice ? (
                 <OrderDetailsStep side={side} choice={choice} onBack={() => setChoice(null)} onPlaced={onClose} />
             ) : (

@@ -12,11 +12,12 @@ export function useAppGate() {
     const ready = !isLoading && introStatus === "ready";
     const loggedOut = authState === "Logged-Out";
     const verified = authState === "Signed-In-Email-Verified";
+    const banned = authState === "Signed-In-Banned";
     const showIntro = loggedOut && !introSeen;
 
-    const entryRoute: Href = showIntro ? "/welcome" : loggedOut ? "/login" : verified ? "/home" : "/verify-email";
+    const entryRoute: Href = showIntro ? "/welcome" : loggedOut ? "/login" : banned ? "/banned" : verified ? "/home" : "/verify-email";
 
-    return { ready, showIntro, verified, entryRoute };
+    return { ready, showIntro, verified, banned, entryRoute };
 }
 
 export function useIntroFlag() {

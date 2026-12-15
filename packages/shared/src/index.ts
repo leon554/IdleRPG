@@ -18,19 +18,28 @@ export type StringValidationParams = {
   lowerCase?: boolean;
 };
 
-export type AuthUser = {
+export type BanFields<D = Date> = {
+    bannedAt: D | null;
+    banReason: string | null;
+    bannedUntil: D | null;
+};
+
+export const isBanned = (ban: BanFields<Date | string>, now: Date = new Date()): boolean =>
+    ban.bannedAt !== null && (ban.bannedUntil === null || new Date(ban.bannedUntil).getTime() > now.getTime());
+
+export type AuthUser = BanFields & {
   id: string;
   emailVerifiedAt: Date | null;
 };
 
-export type AuthRow = {
+export type AuthRow = BanFields & {
     sessionId: string;
     expiresAt: Date;
     id: string;
     emailVerifiedAt: Date | null;
 }
 
-export type User =  {
+export type User = BanFields & {
     id: string;
     userName: string;
     email: string;
@@ -40,7 +49,7 @@ export type User =  {
     profileString: string;
 }
 
-export type AuthState = "Logged-Out" | "Signed-In-Email-Verified" | "Signed-In-Email-Not-Verified"
+export type AuthState = "Logged-Out" | "Signed-In-Email-Verified" | "Signed-In-Email-Not-Verified" | "Signed-In-Banned"
 
 export type UpdateProfileStringRequest = { profileString: string };
 export type UpdateProfileStringResult = { profileString: string };

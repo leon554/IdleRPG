@@ -14,6 +14,7 @@ export const ERROR_CODES = [
   "already_verified",
   "wrong_password",
   "email_not_verified",
+  "account_banned",
 
   "task_already_active",
   "no_active_task",

@@ -20,9 +20,11 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
     onUnauthorized = handler;
 }
 
-let onEmailNotVerified: (() => void) | null = null;
-export function setEmailNotVerifiedHandler(handler: (() => void) | null) {
-    onEmailNotVerified = handler;
+const ACCOUNT_STATUS_ERRORS = new Set(["email_not_verified", "account_banned"]);
+
+let onAccountStatusChanged: (() => void) | null = null;
+export function setAccountStatusHandler(handler: (() => void) | null) {
+    onAccountStatusChanged = handler;
 }
 
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -54,8 +56,8 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
         onUnauthorized?.();
     }
 
-    if (res.status === 403 && body.error === "email_not_verified") {
-        onEmailNotVerified?.();
+    if (res.status === 403 && ACCOUNT_STATUS_ERRORS.has(body.error)) {
+        onAccountStatusChanged?.();
     }
 
     if (!res.ok) {

@@ -24,7 +24,7 @@ export default function RootLayout() {
 
 function RootNavigator() {
     useIntroFlag();
-    const { ready, showIntro, verified } = useAppGate();
+    const { ready, showIntro, verified, banned } = useAppGate();
 
     useEffect(() => {
         if (ready) SplashScreen.hide();
@@ -43,8 +43,11 @@ function RootNavigator() {
             <Stack.Protected guard={showIntro}>
                 <Stack.Screen name="(onboarding)" />
             </Stack.Protected>
-            <Stack.Protected guard={!verified}>
+            <Stack.Protected guard={!verified && !banned}>
                 <Stack.Screen name="(auth)" />
+            </Stack.Protected>
+            <Stack.Protected guard={banned}>
+                <Stack.Screen name="banned" />
             </Stack.Protected>
             <Stack.Protected guard={verified}>
                 <Stack.Screen name="(game)" />

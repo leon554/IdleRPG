@@ -8,25 +8,25 @@ import { loadStaticData } from "@/stores/staticData";
 
 export function GameBootstrap() {
     const auth = useAuth();
-    const loggedIn = !auth.isLoading && !!auth.user;
+    const playable = !auth.isLoading && auth.authState === "Signed-In-Email-Verified";
 
     useEffect(() => {
         if (auth.isLoading) return;
-        if (!auth.user) {
+        if (!playable) {
             resetAllStores();
             return;
         }
         loadStaticData().catch((error) => toast.error(errorMessage(error)));
         refreshAll().catch((error) => toast.error(errorMessage(error)));
-    }, [auth.isLoading, auth.user]);
+    }, [auth.isLoading, playable]);
 
     useEffect(() => {
-        if (!loggedIn) return;
+        if (!playable) return;
         const sub = AppState.addEventListener("change", (state) => {
             if (state === "active") refreshAll().catch(() => {});
         });
         return () => sub.remove();
-    }, [loggedIn]);
+    }, [playable]);
 
     return null;
 }

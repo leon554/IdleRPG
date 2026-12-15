@@ -17,6 +17,7 @@ const MESSAGES = {
     already_verified: "Your email is already verified.",
     wrong_password: "That password is incorrect.",
     email_not_verified: "Verify your email to keep playing.",
+    account_banned: "Your account is banned.",
 
     task_already_active: "You already have an active task.",
     no_active_task: "You have no active task.",

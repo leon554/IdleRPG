@@ -1,11 +1,11 @@
 import { clearToken, getToken, saveToken } from "@/auth/token";
 import { getAuthState } from "@/auth/util";
-import { request, setEmailNotVerifiedHandler, setUnauthorizedHandler } from "@/lib/api-service-layer/util";
-import { AuthState, User, type UpdateProfileStringRequest, type UpdateProfileStringResult } from "@idlerpg/shared";
+import { request, setAccountStatusHandler, setUnauthorizedHandler } from "@/lib/api-service-layer/util";
+import { AuthState, User, type BanFields, type UpdateProfileStringRequest, type UpdateProfileStringResult } from "@idlerpg/shared";
 import {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode,} from "react";
 
 const DEFAULT_RESEND_COOLDOWN_MS = 60 * 1000;
-export type PublicUser = Omit<User, "passwordHash" | "emailVerifiedAt"> & {
+export type PublicUser = Omit<User, "passwordHash" | "emailVerifiedAt" | keyof BanFields> & BanFields<string> & {
   emailVerifiedAt: string | null;
 };
 
@@ -22,6 +22,7 @@ type AuthContextType = {
   logOut: () => Promise<void>;
   deleteAccount: (password: string) => Promise<void>;
   updateProfileString: (profileString: string) => Promise<void>;
+  reloadUser: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -44,14 +45,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const reloadingUser = useRef(false);
     useEffect(() => {
-        setEmailNotVerifiedHandler(() => {
+        setAccountStatusHandler(() => {
             if (reloadingUser.current) return;
             reloadingUser.current = true;
             loadUser()
                 .catch(() => {})
                 .finally(() => { reloadingUser.current = false; });
         });
-        return () => setEmailNotVerifiedHandler(null);
+        return () => setAccountStatusHandler(null);
     }, [loadUser]);
 
     useEffect(() => {
@@ -139,8 +140,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             logOut,
             deleteAccount,
             updateProfileString,
+            reloadUser: loadUser,
         }),
-        [user, isLoading, authState, resendAvailableAt, signUp, login, verifyEmail, resendCode, logOut, deleteAccount, updateProfileString],
+        [user, isLoading, authState, resendAvailableAt, signUp, login, verifyEmail, resendCode, logOut, deleteAccount, updateProfileString, loadUser],
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

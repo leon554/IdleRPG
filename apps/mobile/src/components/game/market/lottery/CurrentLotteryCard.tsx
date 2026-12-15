@@ -64,6 +64,7 @@ export function CurrentLotteryCard({ lottery }: { lottery: LotteryOverview }) {
                 fullWidth
                 disabled={!open || lottery.yourTickets >= lottery.maxUserTickets}
                 onPress={() => setBuyOpen(true)}
+                size="sm"
             />
             {buyOpen && <BuyTicketsModal lottery={lottery} onClose={() => setBuyOpen(false)} />}
         </Card>

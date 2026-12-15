@@ -57,7 +57,7 @@ export function BuyTicketsModal({ lottery, onClose }: { lottery: LotteryOverview
                 <Gold prefix="Cost " amount={cost} exact />
             </View>
             {typeof problem === "string" ? <Text className="text-danger text-xs">{problem}</Text> : problem}
-            <Button title="Buy tickets" fullWidth loading={buying} disabled={!!problem} onPress={buy} />
+            <Button title="Buy tickets" fullWidth loading={buying} disabled={!!problem} onPress={buy} size="sm"/>
         </Modal>
     );
 }

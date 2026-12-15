@@ -1,8 +1,8 @@
 import { clearToken, getToken, saveToken } from "@/auth/token";
 import { getAuthState } from "@/auth/util";
-import { request, setUnauthorizedHandler } from "@/lib/api-service-layer/util";
+import { request, setEmailNotVerifiedHandler, setUnauthorizedHandler } from "@/lib/api-service-layer/util";
 import { AuthState, User, type UpdateProfileStringRequest, type UpdateProfileStringResult } from "@idlerpg/shared";
-import {createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode,} from "react";
+import {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode,} from "react";
 
 const DEFAULT_RESEND_COOLDOWN_MS = 60 * 1000;
 export type PublicUser = Omit<User, "passwordHash" | "emailVerifiedAt"> & {
@@ -41,6 +41,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUnauthorizedHandler(() => setUser(null));
         return () => setUnauthorizedHandler(null);
     }, []);
+
+    const reloadingUser = useRef(false);
+    useEffect(() => {
+        setEmailNotVerifiedHandler(() => {
+            if (reloadingUser.current) return;
+            reloadingUser.current = true;
+            loadUser()
+                .catch(() => {})
+                .finally(() => { reloadingUser.current = false; });
+        });
+        return () => setEmailNotVerifiedHandler(null);
+    }, [loadUser]);
 
     useEffect(() => {
         (async () => {

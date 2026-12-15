@@ -20,6 +20,11 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
     onUnauthorized = handler;
 }
 
+let onEmailNotVerified: (() => void) | null = null;
+export function setEmailNotVerifiedHandler(handler: (() => void) | null) {
+    onEmailNotVerified = handler;
+}
+
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const token = await getToken();
     const controller = new AbortController();
@@ -47,6 +52,10 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
     if (res.status === 401 && token) {
         await clearToken();
         onUnauthorized?.();
+    }
+
+    if (res.status === 403 && body.error === "email_not_verified") {
+        onEmailNotVerified?.();
     }
 
     if (!res.ok) {

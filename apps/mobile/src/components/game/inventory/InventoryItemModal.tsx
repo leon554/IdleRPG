@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import type { EquipmentStack, ItemStack } from "@idlerpg/shared";
-import { Modal } from "@/components/primitives/Modal";
+import { Modal, MODAL_TOP_OFFSET } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
 import { AmountInput } from "@/components/primitives/AmountInput";
@@ -29,7 +29,7 @@ export function InventoryItemModal({ stacks, onClose }: { stacks: ItemStack[]; o
     const total = stacks.reduce((sum, s) => sum + s.quantity, 0);
 
     return (
-        <Modal visible onClose={onClose} title={itemNameOf(stacks[0])} className="gap-3">
+        <Modal visible onClose={onClose} topOffset={MODAL_TOP_OFFSET} title={itemNameOf(stacks[0])} className="gap-3">
             <View className="flex-row items-center gap-3">
                 <ItemIcon item={itemRefOf(stacks[0])} size={48} />
                 <Text className="text-textSecondary text-sm flex-1">{exact(total)} owned</Text>

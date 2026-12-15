@@ -5,6 +5,8 @@ import { errorHandler } from './errorHandler.js';
 import { db } from './db/index.js'; 
 import { startJobs } from './jobs/index.js';
 import { globalIpRateLimiter } from './middleware/rateLimits.js';
+import { requireAuth } from './middleware/requireAuth.js';
+import { requireVerified } from './middleware/requireVerified.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
@@ -26,7 +28,7 @@ app.use(express.json());
 app.use("/api/health", healthRouter);
 app.use("/api", globalIpRateLimiter);
 app.use("/api/auth", authRouter);
-app.use("/api/gamedata", catalogRouter, statsRouter, taskRouter, inventoryRouter, progressRouter, equipmentRouter, marketRouter, notificationRouter, questRouter, lotteryRouter);
+app.use("/api/gamedata", requireAuth, requireVerified, catalogRouter, statsRouter, taskRouter, inventoryRouter, progressRouter, equipmentRouter, marketRouter, notificationRouter, questRouter, lotteryRouter);
 
 app.use(errorHandler);
 

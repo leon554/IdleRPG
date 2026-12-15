@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import {pgTable, uuid, text, integer, bigint, doublePrecision, timestamp, primaryKey, unique, index, check, foreignKey, jsonb, numeric,} from "drizzle-orm/pg-core";
+import {pgTable, uuid, text, integer, bigint, doublePrecision, timestamp, primaryKey, unique, uniqueIndex, index, check, foreignKey, jsonb, numeric,} from "drizzle-orm/pg-core";
 import type { NotificationType, QuestCounters } from "@idlerpg/shared";
 
 const timestamptz = () => timestamp({ withTimezone: true });
@@ -19,6 +19,7 @@ export const users = pgTable(
   },
   (t) => [
     unique("users_email_unique").on(t.email),
+    uniqueIndex("users_userName_unique").on(sql`lower(${t.userName})`),
     check("users_totalXp_check", sql`${t.totalXp} >= 0`),
     index("users_leaderboard_index").on(t.totalXp.desc().nullsFirst(), t.createdAt, t.id),
   ],

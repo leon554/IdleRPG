@@ -9,6 +9,7 @@ const MESSAGES = {
     rate_limited: "You're doing that too fast. Please try again shortly.",
 
     email_taken: "Email is already in use. Log in instead.",
+    username_taken: "That username is taken. Try another one.",
     resend_cooldown: "Please wait before requesting a new code.",
     wrong_code: "That code is incorrect. Try again.",
     code_expired: "That code has expired. Request a new one.",

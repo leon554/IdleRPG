@@ -6,6 +6,7 @@ export const ERROR_CODES = [
   "rate_limited",
 
   "email_taken",
+  "username_taken",
   "resend_cooldown",
   "wrong_code",
   "code_expired",

@@ -44,7 +44,8 @@ export async function signUp(data: { userName: string; email: string; password: 
             }, tx);
         });
     } catch (err) {
-        if (isUniqueViolation(err)) throw conflict("email_taken");
+        if (isUniqueViolation(err, "users_email_unique")) throw conflict("email_taken");
+        if (isUniqueViolation(err, "users_userName_unique")) throw conflict("username_taken");
         throw err;
     }
 

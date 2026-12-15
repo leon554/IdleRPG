@@ -281,6 +281,13 @@
       "when": 1797141674647,
       "tag": "0039_lottery_drawn",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797326012333,
+      "tag": "0040_unique_username",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "users_userName_unique" ON "users" USING btree (lower("userName"));

@@ -19,15 +19,12 @@ export async function getLotteries(userId: string): Promise<APIGetLotteryReturn>
         lotteryRepo.getRecentDrawnLotteries(LOTTERY.historySize),
     ])
     const lotteryIds = [...(current ? [current] : []), ...recent].map((l) => l.id)
-    const [totals, yours] = await Promise.all([
-        lotteryRepo.getTotalTicketsByLottery(lotteryIds),
+    const [currentTotals, yours] = await Promise.all([
+        lotteryRepo.getTotalTicketsByLottery(current ? [current.id] : []),
         lotteryRepo.getUserTicketsByLottery(userId, lotteryIds),
     ])
 
-    const ticketsFor = (l: { id: string; ticketPrice: number; houseFee: number }) => {
-        const totalTickets = totals.get(l.id) ?? 0
-        return { totalTickets, prizePool: lotteryPrizePool(totalTickets, l.ticketPrice, l.houseFee), yourTickets: yours.get(l.id) ?? 0 }
-    }
+    const currentTickets = current ? currentTotals.get(current.id) ?? 0 : 0
 
     return {
         current: current && {
@@ -36,7 +33,9 @@ export async function getLotteries(userId: string): Promise<APIGetLotteryReturn>
             drawTime: current.drawTime,
             ticketPrice: current.ticketPrice,
             maxUserTickets: current.maxUserTickets,
-            ...ticketsFor(current),
+            totalTickets: currentTickets,
+            prizePool: lotteryPrizePool(currentTickets, current.ticketPrice, current.houseFee),
+            yourTickets: yours.get(current.id) ?? 0,
         },
         history: recent.map((l) => ({
             id: l.id,
@@ -44,8 +43,10 @@ export async function getLotteries(userId: string): Promise<APIGetLotteryReturn>
             drawnAt: l.drawnAt!,
             topPrize: l.winningAmount,
             winnerName: l.winnerName,
-            wonTopPrize: l.winnerId === userId,
-            ...ticketsFor(l),
+            wonTopPrize: l.winnerId !== null && l.winnerId === userId,
+            totalTickets: l.totalTickets ?? 0,
+            prizePool: l.prizePool ?? 0,
+            yourTickets: yours.get(l.id) ?? 0,
         })),
     }
 }
@@ -87,7 +88,7 @@ export async function drawLotteries(conn: Connection = db){
             const prizePool = lotteryPrizePool(ticketsSold, lottery.ticketPrice, lottery.houseFee)
             const payouts = allocatePotToWinners(drawWinners(ticketHolders, lotteryWinnerCount(ticketHolders.length)), prizePool)
 
-            const drawn = await lotteryRepo.setWinner(lottery.id, payouts[0].userId, payouts[0].amount, tx)
+            const drawn = await lotteryRepo.setWinner(lottery.id, payouts[0].userId, payouts[0].amount, ticketsSold, prizePool, tx)
             if(!drawn) continue
 
             await inventoryService.addGoldToUsers(payouts, tx)

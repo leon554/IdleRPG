@@ -2,7 +2,7 @@ import type { Lottery } from "@idlerpg/shared/src/gameData/types.js";
 import { db } from "../../db/index.js";
 import type { Connection } from "../../types/db.js";
 import { lottery, lotteryEntry, users } from "../../db/schema.js";
-import { and, asc, desc, eq, getTableColumns, inArray, isNull, lte, sql, sum } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, inArray, isNotNull, isNull, lte, sql, sum } from "drizzle-orm";
 import { firstOrNull } from "../../db/helpers.js";
 
 
@@ -31,7 +31,8 @@ export async function getRecentDrawnLotteries(limit: number, conn: Connection = 
     return await conn
         .select({ ...getTableColumns(lottery), winnerName: users.userName })
         .from(lottery)
-        .innerJoin(users, eq(users.id, lottery.winnerId))
+        .leftJoin(users, eq(users.id, lottery.winnerId))
+        .where(and(isNotNull(lottery.drawnAt), isNotNull(lottery.winningAmount)))
         .orderBy(desc(lottery.drawnAt))
         .limit(limit)
 }
@@ -91,10 +92,10 @@ export async function getLotteryEntries(lotteryIds: string[], conn: Connection =
     return grouped
 }
 
-export async function setWinner(lotteryId: string, winnerId: string, winningAmount: number, conn: Connection = db){
+export async function setWinner(lotteryId: string, winnerId: string, winningAmount: number, totalTickets: number, prizePool: number, conn: Connection = db){
     return firstOrNull(await conn
         .update(lottery)
-        .set({ winnerId, winningAmount, drawnAt: sql`now()` })
+        .set({ winnerId, winningAmount, totalTickets, prizePool, drawnAt: sql`now()` })
         .where(and(eq(lottery.id, lotteryId), isNull(lottery.drawnAt)))
         .returning())
 }
@@ -102,7 +103,7 @@ export async function setWinner(lotteryId: string, winnerId: string, winningAmou
 export async function closeLottery(lotteryId: string, conn: Connection = db){
     return firstOrNull(await conn
         .update(lottery)
-        .set({ drawnAt: sql`now()` })
+        .set({ totalTickets: 0, prizePool: 0, drawnAt: sql`now()` })
         .where(and(eq(lottery.id, lotteryId), isNull(lottery.drawnAt)))
         .returning())
 }

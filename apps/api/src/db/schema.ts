@@ -545,9 +545,11 @@ export const lottery = pgTable(
     drawTime: timestamptz().notNull(),
     drawnAt: timestamptz(),
     maxUserTickets: integer().default(5000).notNull(),
-    winnerId: uuid().references(() => users.id),
+    winnerId: uuid().references(() => users.id, { onDelete: "set null" }),
     ticketPrice: integer().default(10000).notNull(),
-    winningAmount: bigint({ mode: "number" })
+    winningAmount: bigint({ mode: "number" }),
+    totalTickets: bigint({ mode: "number" }),
+    prizePool: bigint({ mode: "number" }),
   },
 );
 

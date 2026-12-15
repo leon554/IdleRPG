@@ -19,7 +19,7 @@ function LotteryResultRow({ result }: { result: LotteryResult }) {
                 <View className="flex-row items-center gap-2">
                     <Text className="text-textPrimary font-medium">Lottery #{result.number}</Text>
                     <Text className="text-textMuted text-[10px] shrink" numberOfLines={1}>
-                        Won by {GameDataUtil.capitalize(result.winnerName)}
+                        Won by {result.winnerName ? GameDataUtil.capitalize(result.winnerName) : "Deleted player"}
                     </Text>
                     {result.wonTopPrize && (
                         <View className="rounded-md bg-primary px-1.5 py-0.5">

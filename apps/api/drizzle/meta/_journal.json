@@ -288,6 +288,13 @@
       "when": 1797326012333,
       "tag": "0040_unique_username",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797326509376,
+      "tag": "0041_lottery_frozen_totals",
+      "breakpoints": true
     }
   ]
 }

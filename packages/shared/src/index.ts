@@ -360,7 +360,7 @@ export type LotteryResult = {
     totalTickets: number;
     prizePool: number;
     topPrize: number | null;
-    winnerName: string;
+    winnerName: string | null;
     wonTopPrize: boolean;
     yourTickets: number;
 };

@@ -155,8 +155,8 @@ export async function authenticate(token: string | undefined): Promise<{ user: A
         await authRepo.extendSession(row.sessionId, new Date(now.getTime() + AUTH.SESSION_EXPIRATION_MS), now);
     }
 
-    const { id, emailVerifiedAt, bannedAt, banReason, bannedUntil } = row;
-    return { user: { id, emailVerifiedAt, bannedAt, banReason, bannedUntil }, sessionId: row.sessionId };
+    const { id, emailVerifiedAt, bannedAt, banReason, bannedUntil, role } = row;
+    return { user: { id, emailVerifiedAt, bannedAt, banReason, bannedUntil, role }, sessionId: row.sessionId };
 }
 
 export async function deleteAccount(userId: string, password: string) {

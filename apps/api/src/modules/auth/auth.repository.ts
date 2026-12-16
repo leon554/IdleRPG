@@ -47,6 +47,7 @@ export async function findActiveSessionWithUser(sessionHash: string, now: Date, 
             bannedAt: users.bannedAt,
             banReason: users.banReason,
             bannedUntil: users.bannedUntil,
+            role: users.role,
         })
         .from(session)
         .innerJoin(users, eq(users.id, session.userId))

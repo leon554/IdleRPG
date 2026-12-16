@@ -37,6 +37,8 @@ export const RATE_LIMITS = {
     MARKET_WRITE_PER_USER: { windowMS: MINUTE_MS, maxRequests: 60 },
     PROFILE_UPDATE_PER_USER: { windowMS: HOUR_MS, maxRequests: 4 },
     ACCOUNT_DELETE_PER_USER: { windowMS: HOUR_MS, maxRequests: 5 },
+    ADMIN_READ_PER_USER: { windowMS: MINUTE_MS, maxRequests: 120 },
+    ADMIN_WRITE_PER_USER: { windowMS: MINUTE_MS, maxRequests: 30 },
 } as const;
 
 export const INVENTORY = {

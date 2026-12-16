@@ -1,0 +1,97 @@
+import type { Role } from "./index.js";
+
+export const BAN_DURATION_HOURS = [24, 72, 168, 720] as const;
+export type BanDurationHours = (typeof BAN_DURATION_HOURS)[number];
+
+export const ADMIN_USER_PAGE_SIZE = 25;
+export const ADMIN_DETAIL_ROW_LIMIT = 50;
+
+export type AdminUserSummary = {
+    id: string;
+    userName: string;
+    email: string;
+    role: Role;
+    emailVerifiedAt: string | null;
+    createdAt: string;
+    lastLoggedIn: string;
+    bannedAt: string | null;
+    bannedUntil: string | null;
+};
+
+export type AdminUserPage = {
+    users: AdminUserSummary[];
+    page: number;
+    pageSize: number;
+    total: number;
+};
+
+export type AdminBan = {
+    bannedAt: string;
+    banReason: string | null;
+    bannedUntil: string | null;
+    active: boolean;
+};
+
+export type AdminLedgerEntry = {
+    id: string;
+    type: string;
+    amount: number;
+    balanceAfter: number;
+    refId: string | null;
+    createdAt: string;
+};
+
+export type AdminItemRef = {
+    kind: "resource" | "equipment";
+    id: string;
+    name: string;
+    rarityId: string;
+    rarityName: string;
+};
+
+export type AdminListing = {
+    id: string;
+    orderType: "buy" | "sell";
+    item: AdminItemRef;
+    originalQuantity: number;
+    quantity: number;
+    unitPrice: number;
+    listedAt: string;
+    expiresAt: string;
+};
+
+export type AdminTrade = {
+    id: string;
+    side: "buyer" | "seller";
+    counterpartyName: string | null;
+    item: AdminItemRef;
+    quantity: number;
+    unitPrice: number;
+    tradedAt: string;
+};
+
+export type AdminInventoryEntry = {
+    item: AdminItemRef;
+    quantity: number;
+};
+
+export type AdminUserDetail = {
+    user: AdminUserSummary & { totalXp: number; profileString: string };
+    ban: AdminBan | null;
+    gold: number | null;
+    maxSpace: number | null;
+    ledger: AdminLedgerEntry[];
+    listings: AdminListing[];
+    trades: AdminTrade[];
+    inventory: AdminInventoryEntry[];
+};
+
+export type AdminBanRequest = {
+    userId: string;
+    reason: string;
+    durationHours: BanDurationHours | null;
+};
+
+export type AdminUnbanRequest = {
+    userId: string;
+};

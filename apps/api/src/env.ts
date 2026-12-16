@@ -17,9 +17,19 @@ function trustProxy(): number | string | false {
     return value;
 }
 
+const DEFAULT_CORS_ORIGINS = ['http://localhost:8081', 'http://localhost:5173'];
+
+function corsOrigins(): string[] {
+    const value = process.env.CORS_ORIGINS?.trim();
+    if (!value) return DEFAULT_CORS_ORIGINS;
+    if (value === '*') throw new Error('CORS_ORIGINS=* allows every website to call the API from a signed-in browser; list the allowed origins instead');
+    return value.split(',').map((o) => o.trim()).filter(Boolean);
+}
+
 export const env = {
     port: Number(process.env.API_PORT ?? 3000),
     databaseUrl: required('DATABASE_URL'),
     enableJobs: process.env.ENABLE_JOBS !== 'false',
     trustProxy: trustProxy(),
+    corsOrigins: corsOrigins(),
 };

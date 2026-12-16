@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {pgTable, uuid, text, integer, bigint, doublePrecision, timestamp, primaryKey, unique, uniqueIndex, index, check, foreignKey, jsonb, numeric,} from "drizzle-orm/pg-core";
-import type { NotificationType, QuestCounters } from "@idlerpg/shared";
+import { ROLES, type NotificationType, type QuestCounters } from "@idlerpg/shared";
 
 const timestamptz = () => timestamp({ withTimezone: true });
 
@@ -19,9 +19,11 @@ export const users = pgTable(
     bannedAt: timestamptz(),
     banReason: text(),
     bannedUntil: timestamptz(),
+    role: text({ enum: ROLES }).notNull().default("player"),
   },
   (t) => [
     unique("users_email_unique").on(t.email),
+    check("users_role_check", sql`${t.role} IN (${sql.raw(ROLES.map((r) => `'${r}'`).join(", "))})`),
     check("users_ban_check", sql`(${t.banReason} IS NULL AND ${t.bannedUntil} IS NULL) OR ${t.bannedAt} IS NOT NULL`),
     check("users_bannedUntil_check", sql`${t.bannedUntil} IS NULL OR ${t.bannedUntil} > ${t.bannedAt}`),
     uniqueIndex("users_userName_unique").on(sql`lower(${t.userName})`),

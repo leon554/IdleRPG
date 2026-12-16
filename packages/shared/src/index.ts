@@ -3,6 +3,7 @@ import type { APIGetQuestReturn, PriceRange, QuestId, ResourceDef } from "./game
 export * from "./gameData/index.js"
 export * from "./errors.js"
 export * from "./avatar.js"
+export * from "./admin.js"
 
 export type HealthResponse = {
     status: 'ok' | 'error';
@@ -24,12 +25,16 @@ export type BanFields<D = Date> = {
     bannedUntil: D | null;
 };
 
-export const isBanned = (ban: BanFields<Date | string>, now: Date = new Date()): boolean =>
+export const isBanned = (ban: Pick<BanFields<Date | string>, "bannedAt" | "bannedUntil">, now: Date = new Date()): boolean =>
     ban.bannedAt !== null && (ban.bannedUntil === null || new Date(ban.bannedUntil).getTime() > now.getTime());
+
+export const ROLES = ["player", "admin"] as const;
+export type Role = (typeof ROLES)[number];
 
 export type AuthUser = BanFields & {
   id: string;
   emailVerifiedAt: Date | null;
+  role: Role;
 };
 
 export type AuthRow = BanFields & {
@@ -37,6 +42,7 @@ export type AuthRow = BanFields & {
     expiresAt: Date;
     id: string;
     emailVerifiedAt: Date | null;
+    role: Role;
 }
 
 export type User = BanFields & {
@@ -47,6 +53,7 @@ export type User = BanFields & {
     emailVerifiedAt: Date | null;
     createdAt: Date;
     profileString: string;
+    role: Role;
 }
 
 export type AuthState = "Logged-Out" | "Signed-In-Email-Verified" | "Signed-In-Email-Not-Verified" | "Signed-In-Banned"

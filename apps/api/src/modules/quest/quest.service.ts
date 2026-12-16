@@ -49,7 +49,7 @@ export async function claimQuest(userId: string, questId: string, conn: Connecti
         for(let i = 0; i < staticQuest.rewards.length; i++){
             const reward = staticQuest.rewards[i]
             if(reward.type == "gold"){
-                await inventoryService.addGold(userId, reward.amount, tx)
+                await inventoryService.addGold(userId, reward.amount, { type: "quest-reward", refId: quest.questId }, tx)
             }
             if(reward.type == "equipment"){
                 await inventoryService.assertRoomFor(userId, "equipment", reward.equipmentId, tx)

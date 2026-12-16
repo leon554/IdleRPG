@@ -569,3 +569,39 @@ export const lotteryEntry = pgTable(
     primaryKey({ columns: [t.userId, t.lotteryId]}),
   ],
 );
+
+export const GOLD_LEDGER_TYPES = [
+  "opening-balance",
+  "quest-reward",
+  "vendor-sell",
+  "lottery-payout",
+  "market-listing-fee",
+  "inventory-upgrade",
+  "lottery-ticket",
+  "market-escrow",
+  "market-escrow-refund",
+  "market-purchase",
+  "market-sale",
+] as const;
+
+export type GoldLedgerType = (typeof GOLD_LEDGER_TYPES)[number];
+
+export const goldLedger = pgTable(
+  "goldLedger",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid().references(() => users.id, { onDelete: "set null" }),
+    type: text({ enum: GOLD_LEDGER_TYPES }).notNull(),
+    amount: bigint({ mode: "number" }).notNull(),
+    balanceAfter: bigint({ mode: "number" }).notNull(),
+    refId: text(),
+    createdAt: timestamptz().notNull().defaultNow(),
+  },
+  (t) => [
+    check("goldLedger_type_check", sql`${t.type} IN (${sql.raw(GOLD_LEDGER_TYPES.map((v) => `'${v}'`).join(", "))})`),
+    check("goldLedger_amount_check", sql`${t.amount} <> 0`),
+    check("goldLedger_balanceAfter_check", sql`${t.balanceAfter} >= 0`),
+    index("goldLedger_user_index").on(t.userId, t.createdAt),
+    index("goldLedger_type_index").on(t.type, t.createdAt),
+  ],
+);

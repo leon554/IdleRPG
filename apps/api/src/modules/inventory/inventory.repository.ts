@@ -1,7 +1,7 @@
 import { and, asc, countDistinct, desc, eq, gt, gte, inArray, lte, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { firstOrNull } from "../../db/helpers.js";
-import { equipment, equipmentCollection, equipmentStats, inventory, rarity, resourceCollection, resources } from "../../db/schema.js";
+import { equipment, equipmentCollection, equipmentStats, goldLedger, inventory, rarity, resourceCollection, resources, type GoldLedgerType } from "../../db/schema.js";
 import { equipmentColumns } from "../../db/columns.js";
 import type { Connection } from "../../types/db.js";
 import { INVENTORY } from "../../constants.js";
@@ -205,15 +205,24 @@ export async function takeGold(inventoryId: string, amount: number, conn: Connec
 }
 
 export async function addGoldToInventories(payouts: { userId: string; amount: number }[], maxSpace: number, conn: Connection = db) {
-    if (payouts.length === 0) return
+    if (payouts.length === 0) return []
 
-    await conn
+    return conn
         .insert(inventory)
         .values(payouts.map(({ userId, amount }) => ({ userId, maxSpace, gold: amount })))
         .onConflictDoUpdate({
             target: inventory.userId,
             set: { gold: sql`${inventory.gold} + excluded."gold"` },
         })
+        .returning({ userId: inventory.userId, gold: inventory.gold })
+}
+
+export async function insertGoldLedgerRows(
+    rows: { userId: string; type: GoldLedgerType; amount: number; balanceAfter: number; refId?: string | null }[],
+    conn: Connection = db,
+) {
+    if (rows.length === 0) return
+    await conn.insert(goldLedger).values(rows)
 }
 
 

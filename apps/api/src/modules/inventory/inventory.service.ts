@@ -3,7 +3,7 @@ import { badRequest, conflict, notFound } from "../../http/errors.js";
 import type { Connection } from "../../types/db.js";
 import * as inventoryRepo from "./inventory.repository.js";
 import { slotPrice, unitSellPrice, type Inventory, type VendorSellRequest, type VendorSellResult } from "@idlerpg/shared";
-import type { OwnedResource } from "./inventory.types.js";
+import type { GoldEntry, OwnedResource } from "./inventory.types.js";
 import { INVENTORY } from "../../constants.js";
 
 
@@ -67,12 +67,14 @@ export async function takeResources(
     }
 }
 
-export async function takeGold(userId: string, amount: number,  conn: Connection = db,) {
+export async function takeGold(userId: string, amount: number, entry: GoldEntry, conn: Connection = db) {
+    if (amount < 0) throw badRequest("negative_gold_amount", { userId, amount })
     const inventoryId = await getUserInventoryId(userId, conn);
 
     const remaining = await inventoryRepo.takeGold(inventoryId, amount, conn)
     if (remaining === null) throw badRequest("not_enough_gold", { needed: amount });
 
+    if (amount > 0) await inventoryRepo.insertGoldLedgerRows([{ userId, ...entry, amount: -amount, balanceAfter: remaining }], conn)
     return {remainingGold: remaining}
 }
 
@@ -129,17 +131,21 @@ export async function sellStack(userId: string, { itemType, itemId, rarityId, qu
 
         const goldEarned = unitSellPrice(priceInfo.vendorPrice, priceInfo.tier) * quantity;
         const gold = await inventoryRepo.addGold(inventoryId, goldEarned, tx);
+        if (goldEarned > 0) await inventoryRepo.insertGoldLedgerRows([{ userId, type: "vendor-sell", amount: goldEarned, balanceAfter: gold }], tx);
 
         return { goldEarned, gold, remainingQuantity };
     });
 }
 
-export async function addGold(userId: string, amount: number, conn: Connection = db): Promise<number> {
+export async function addGold(userId: string, amount: number, entry: GoldEntry, conn: Connection = db): Promise<number> {
+    if (amount < 0) throw badRequest("negative_gold_amount", { userId, amount })
     const inventoryId = await getOrCreateInventoryId(userId, conn);
-    return inventoryRepo.addGold(inventoryId, amount, conn);
+    const gold = await inventoryRepo.addGold(inventoryId, amount, conn);
+    if (amount > 0) await inventoryRepo.insertGoldLedgerRows([{ userId, ...entry, amount, balanceAfter: gold }], conn);
+    return gold;
 }
 
-export async function addGoldToUsers(payouts: { userId: string; amount: number }[], conn: Connection = db): Promise<void> {
+export async function addGoldToUsers(payouts: { userId: string; amount: number }[], entry: GoldEntry, conn: Connection = db): Promise<void> {
     const seen = new Set<string>()
     for (const { userId, amount } of payouts) {
         if (seen.has(userId)) throw badRequest("duplicate_user", { userId })
@@ -148,7 +154,12 @@ export async function addGoldToUsers(payouts: { userId: string; amount: number }
     }
 
     const nonZero = payouts.filter(({ amount }) => amount > 0)
-    await inventoryRepo.addGoldToInventories(nonZero, INVENTORY.DEFAULT_MAX_SPACE, conn)
+    const balances = await inventoryRepo.addGoldToInventories(nonZero, INVENTORY.DEFAULT_MAX_SPACE, conn)
+    const balanceByUser = new Map(balances.map(({ userId, gold }) => [userId, gold]))
+    await inventoryRepo.insertGoldLedgerRows(
+        nonZero.map(({ userId, amount }) => ({ userId, ...entry, amount, balanceAfter: balanceByUser.get(userId)! })),
+        conn,
+    )
 }
 
 
@@ -161,7 +172,7 @@ export async function increaseMaxSpace(userId: string, conn: Connection = db) {
         if (maxSpace === null) throw conflict("inventory_space_maxed", { max: INVENTORY.BOUGHT_MAX_SPACE });
 
         const goldCost = slotPrice(maxSpace);
-        const { remainingGold } = await takeGold(userId, goldCost, tx);
+        const { remainingGold } = await takeGold(userId, goldCost, { type: "inventory-upgrade" }, tx);
 
         return { maxSpace, gold: remainingGold, goldCost };
     });

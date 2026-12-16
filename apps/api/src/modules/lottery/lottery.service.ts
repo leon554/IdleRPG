@@ -60,7 +60,7 @@ export async function addTickets(userId: string, lotteryId: string, amount: numb
         const limitError = badRequest("ticket_limit_reached", { max: lottery.maxUserTickets })
         if(amount > lottery.maxUserTickets) throw limitError
 
-        await inventoryService.takeGold(userId, amount * lottery.ticketPrice, tx)
+        await inventoryService.takeGold(userId, amount * lottery.ticketPrice, { type: "lottery-ticket", refId: lotteryId }, tx)
         const entry = await lotteryRepo.addTickets(userId, lotteryId, amount, lottery.maxUserTickets, tx)
         if(!entry) throw limitError
     })
@@ -91,7 +91,7 @@ export async function drawLotteries(conn: Connection = db){
             const drawn = await lotteryRepo.setWinner(lottery.id, payouts[0].userId, payouts[0].amount, ticketsSold, prizePool, tx)
             if(!drawn) continue
 
-            await inventoryService.addGoldToUsers(payouts, tx)
+            await inventoryService.addGoldToUsers(payouts, { type: "lottery-payout", refId: lottery.id }, tx)
             await notifyTicketHolders(lottery.number, ticketsSold, ticketHolders, payouts, tx)
         }
     })

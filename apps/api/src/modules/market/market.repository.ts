@@ -9,8 +9,8 @@ import { firstOrNull } from "../../db/helpers.js";
 import { MARKET } from "../../constants.js";
 
 
-export async function createMarketListing(userId: string, orderInfo: MarketOrder, conn: Connection = db){
-    await conn.insert(marketListing)
+export async function createMarketListing(userId: string, orderInfo: MarketOrder, conn: Connection = db): Promise<string> {
+    const [row] = await conn.insert(marketListing)
         .values({
             userId: userId,
             orderType: orderInfo.orderType,
@@ -24,6 +24,8 @@ export async function createMarketListing(userId: string, orderInfo: MarketOrder
             listedAt: new Date(),
             expiresAt: new Date(Date.now() + MARKET.LISTING_DURATION_MS)
         })
+        .returning({ id: marketListing.id })
+    return row.id
 }
 
 export async function findListing(listingId: string, conn: Connection = db){

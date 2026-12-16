@@ -316,6 +316,13 @@
       "when": 1797399709515,
       "tag": "0044_inventory_max_space_25",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797405709752,
+      "tag": "0045_gold_ledger",
+      "breakpoints": true
     }
   ]
 }

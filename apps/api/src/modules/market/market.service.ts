@@ -21,16 +21,17 @@ export async function createMarketListing(userId: string, orderInfo: MarketOrder
     const item = parseItem(orderInfo);
 
     const result = await conn.transaction(async (tx) => {
-        await inventoryService.takeGold(userId, calculateListingFee(orderInfo.unitPrice, orderInfo.quantity), tx)
+        await inventoryService.takeGold(userId, calculateListingFee(orderInfo.unitPrice, orderInfo.quantity), { type: "market-listing-fee" }, tx)
 
         const filled = await autoFillListing(userId, item, orderInfo, tx)
         const listed = orderInfo.quantity - filled
         if (listed === 0) return { filled, listed }
 
-        if (orderInfo.orderType === "sell") await takeItems(userId, item, orderInfo.rarityId, listed, tx)
-        else await inventoryService.takeGold(userId, orderInfo.unitPrice * listed, tx)
+        const listingId = await marketRepo.createMarketListing(userId, { ...orderInfo, quantity: listed }, tx)
 
-        await marketRepo.createMarketListing(userId, { ...orderInfo, quantity: listed }, tx)
+        if (orderInfo.orderType === "sell") await takeItems(userId, item, orderInfo.rarityId, listed, tx)
+        else await inventoryService.takeGold(userId, orderInfo.unitPrice * listed, { type: "market-escrow", refId: listingId }, tx)
+
         return { filled, listed }
     });
 
@@ -114,7 +115,7 @@ export async function cancelMarketListing(userId: string, listingId: string, con
         if (listing.status !== "active") throw badRequest("listing_not_active");
 
         if(listing.quantity > 0 && listing.orderType == "buy"){
-            await inventoryService.addGold(userId, listing.unitPrice * listing.quantity, tx)
+            await inventoryService.addGold(userId, listing.unitPrice * listing.quantity, { type: "market-escrow-refund", refId: listingId }, tx)
         }else if(listing.quantity > 0){
             await giveItems(userId, itemOf(listing), listing.rarityId, listing.quantity, tx)
         }
@@ -147,13 +148,13 @@ export async function fillListing(userId: string, listingId: string, amount: num
 
         if (listing.orderType === "sell") {
             await inventoryService.assertRoomFor(userId, item.kind, item.id, tx);
-            await inventoryService.takeGold(userId, total, tx);
-            await inventoryService.addGold(listing.userId, total, tx);
+            await inventoryService.takeGold(userId, total, { type: "market-purchase", refId: listingId }, tx);
+            await inventoryService.addGold(listing.userId, total, { type: "market-sale", refId: listingId }, tx);
             await giveItems(userId, item, listing.rarityId, amount, tx);
         } else {
             await takeItems(userId, item, listing.rarityId, amount, tx);
             await giveItems(listing.userId, item, listing.rarityId, amount, tx);
-            await inventoryService.addGold(userId, total, tx);
+            await inventoryService.addGold(userId, total, { type: "market-sale", refId: listingId }, tx);
         }
 
 
@@ -230,7 +231,7 @@ export async function settleExpiredListings(batchSize = 100): Promise<number> {
                 if (listing.quantity <= 0) continue;
                 const goldReturned = listing.orderType === "buy" ? listing.unitPrice * listing.quantity : 0;
                 if (listing.orderType === "buy") {
-                    await inventoryService.addGold(listing.userId, goldReturned, tx);
+                    await inventoryService.addGold(listing.userId, goldReturned, { type: "market-escrow-refund", refId: listing.id }, tx);
                 } else {
                     await giveItems(listing.userId, itemOf(listing), listing.rarityId, listing.quantity, tx);
                 }

@@ -8,7 +8,8 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.leonsmit.idlerpg"
     },
     "android": {
       "adaptiveIcon": {
@@ -33,10 +34,23 @@
           "resizeMode": "contain",
           "backgroundColor": "#121315"
         }
-      ]
+      ],
+      "expo-font",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "3bd78a07-1d70-4819-950e-3b96c3d310e2"
+      }
+    },
+    "owner": "leonsmit"
   }
 }

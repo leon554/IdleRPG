@@ -13,11 +13,5 @@
     "db:migrate": "docker compose exec api npm run db:migrate -w apps/api",
     "db:push": "docker compose exec api npm run db:push -w apps/api",
     "db:seed": "docker compose exec api npm run db:seed -w apps/api"
-  },
-  "dependencies": {
-    "@expo-google-fonts/jetbrains-mono": "^0.4.1",
-    "expo-font": "~58.0.11",
-    "expo-secure-store": "~58.0.2",
-    "expo-splash-screen": "~58.0.13"
   }
 }

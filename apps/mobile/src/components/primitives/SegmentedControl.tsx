@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Animated, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { colors } from "@/theme";
+import { haptics } from "@/lib/haptics";
 
 export type SegmentedControlIcon = ComponentProps<typeof MaterialCommunityIcons>["name"];
 
@@ -34,7 +35,7 @@ const styles = StyleSheet.create({
 
 export function SegmentedControl<T extends string>({ options, value, onChange, className = "" }: SegmentedControlProps<T>) {
     const [trackWidth, setTrackWidth] = useState(0);
-    const translateX = useRef(new Animated.Value(0)).current;
+    const [translateX] = useState(() => new Animated.Value(0));
     const hasPositioned = useRef(false);
 
     const segmentWidth = trackWidth / options.length;
@@ -51,6 +52,12 @@ export function SegmentedControl<T extends string>({ options, value, onChange, c
         Animated.spring(translateX, { toValue, ...SLIDE_SPRING }).start();
     }, [selectedIndex, segmentWidth, translateX]);
 
+    const select = (next: T) => {
+        if (next === value) return;
+        haptics.selection();
+        onChange(next);
+    };
+
     const onTrackLayout = (event: LayoutChangeEvent) => setTrackWidth(event.nativeEvent.layout.width);
 
     return (
@@ -64,7 +71,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, c
                         key={option.value}
                         option={option}
                         selected={option.value === value}
-                        onPress={() => onChange(option.value)}
+                        onPress={() => select(option.value)}
                     />
                 ))}
             </View>

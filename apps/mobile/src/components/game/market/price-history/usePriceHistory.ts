@@ -11,36 +11,38 @@ type PriceHistoryState = {
     error: string | null;
 };
 
+type Settled = {
+    request: string;
+    summaries: unknown;
+    history: PriceHistory | null;
+    error: string | null;
+};
+
 export function usePriceHistory(item: ItemRef, rarityId: string, range: PriceRange): PriceHistoryState {
-    const [history, setHistory] = useState<PriceHistory | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const { type, id } = item;
+    const [settled, setSettled] = useState<Settled | null>(null);
     const summaries = useStore(marketStore, (state) => state.summaries);
+    const request = `${type}:${id}:${rarityId}:${range}`;
 
     useEffect(() => {
         let isLatestRequest = true;
 
-        setLoading(true);
-        setError(null);
-
-        fetchPriceHistory(item, rarityId, range)
-            .then((result) => {
-                if (isLatestRequest) setHistory(result);
+        fetchPriceHistory({ type, id }, rarityId, range)
+            .then((history) => {
+                if (isLatestRequest) setSettled({ request, summaries, history, error: null });
             })
             .catch((requestError) => {
-                if (isLatestRequest) setError(errorMessage(requestError));
-            })
-            .finally(() => {
-                if (isLatestRequest) setLoading(false);
+                if (isLatestRequest) setSettled((previous) => ({ request, summaries, history: previous?.history ?? null, error: errorMessage(requestError) }));
             });
 
         return () => {
             isLatestRequest = false;
         };
-    }, [item.type, item.id, rarityId, range, summaries]);
+    }, [type, id, rarityId, range, request, summaries]);
 
-    const isForSelectedRange = history?.range === range;
-    const visibleHistory = isForSelectedRange || loading ? history : null;
+    const loading = settled?.request !== request || settled.summaries !== summaries;
+    const history = settled?.history ?? null;
+    const visibleHistory = history?.range === range || loading ? history : null;
 
-    return { history: visibleHistory, loading, error };
+    return { history: visibleHistory, loading, error: loading ? null : settled.error };
 }

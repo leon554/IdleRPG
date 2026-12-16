@@ -5,6 +5,7 @@ import { Button } from "@/components/primitives/Button";
 import { GameDataUtil } from "@/util/game-data-util";
 import { ItemIcon } from "../item/ItemIcon";
 import { Gold } from "../Gold";
+import { useMountHaptic } from "@/lib/haptics";
 
 export type MarketNotification = Extract<Notification, { type: "market_order_filled" | "market_order_expired" }>;
 
@@ -58,6 +59,7 @@ function MarketUpdateRow({ notification }: { notification: MarketNotification })
 export function MarketUpdateModal({ notifications, onClose }: { notifications: MarketNotification[]; onClose: () => void }) {
     const earned = notifications.reduce((sum, n) =>
         n.type === "market_order_filled" && n.payload.orderType === "sell" ? sum + n.payload.total : sum, 0);
+    useMountHaptic(notifications.some((n) => n.type === "market_order_filled") ? "success" : null);
 
     return (
         <Modal visible onClose={onClose} title="Market update" className="gap-3">

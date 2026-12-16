@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Animated, Pressable, Text, View, useWindowDimensions } from "react-native";
 import { useIsFocused } from "expo-router";
+import { createStore, useStore } from "@/lib/store";
 
 type CompactToastOptions = { duration?: number };
-type CompactToastItem = { id: number; message: React.ReactNode; duration: number };
-type Host = { show: (item: CompactToastItem) => void; release: () => CompactToastItem | null };
+type CompactToastItem = { id: number; message: React.ReactNode; expiresAt: number };
+type CompactToastState = { item: CompactToastItem | null; hostIds: number[] };
 
 const DEFAULT_DURATION_MS = 2500;
 const HIDDEN_OFFSET = 8;
@@ -12,78 +13,68 @@ const MAX_SCREEN_FRACTION = 2 / 3;
 const MIN_HANDOFF_DURATION_MS = 800;
 const FADE_OUT_MS = 150;
 
-const hosts: Host[] = [];
+const compactToastStore = createStore<CompactToastState>({ item: null, hostIds: [] });
 let nextId = 1;
-
-const topHost = () => hosts[hosts.length - 1];
+let nextHostId = 1;
 
 export const compactToast = {
-    show: (message: React.ReactNode, opts?: CompactToastOptions) =>
-        topHost()?.show({ id: nextId++, message, duration: opts?.duration ?? DEFAULT_DURATION_MS }),
+    show: (message: React.ReactNode, opts?: CompactToastOptions) => {
+        if (compactToastStore.getState().hostIds.length === 0) return;
+        const expiresAt = Date.now() + (opts?.duration ?? DEFAULT_DURATION_MS);
+        compactToastStore.setState({ item: { id: nextId++, message, expiresAt } });
+    },
+};
+
+const clearItem = (id: number) =>
+    compactToastStore.setState((state) => (state.item?.id === id ? { item: null } : {}));
+
+const registerHost = (hostId: number) => {
+    compactToastStore.setState((state) => ({ hostIds: [...state.hostIds, hostId] }));
+    return () =>
+        compactToastStore.setState((state) => {
+            const hostIds = state.hostIds.filter((id) => id !== hostId);
+            return hostIds.length === 0 ? { hostIds, item: null } : { hostIds };
+        });
 };
 
 export function CompactToastHost({ active = true }: { active?: boolean } = {}) {
     const { width } = useWindowDimensions();
-    const [item, setItem] = useState<CompactToastItem | null>(null);
-    const opacity = useRef(new Animated.Value(0)).current;
-    const translateY = useRef(new Animated.Value(HIDDEN_OFFSET)).current;
-    const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-    const showing = useRef<{ item: CompactToastItem; expiresAt: number } | null>(null);
-    const displayedId = useRef<number | null>(null);
+    const [hostId] = useState(() => nextHostId++);
+    const [opacity] = useState(() => new Animated.Value(0));
+    const [translateY] = useState(() => new Animated.Value(HIDDEN_OFFSET));
+    const isTop = useStore(compactToastStore, (state) => state.hostIds[state.hostIds.length - 1] === hostId);
+    const storedItem = useStore(compactToastStore, (state) => state.item);
+    const item = isTop ? storedItem : null;
 
-    const hide = useCallback(() => {
-        clearTimeout(timer.current);
-        showing.current = null;
-        const hidingId = displayedId.current;
+    const hide = useCallback((id: number) => {
         Animated.parallel([
             Animated.timing(opacity, { toValue: 0, duration: FADE_OUT_MS, useNativeDriver: true }),
             Animated.timing(translateY, { toValue: HIDDEN_OFFSET, duration: FADE_OUT_MS, useNativeDriver: true }),
-        ]).start();
-        timer.current = setTimeout(() => {
-            setItem((current) => (current?.id === hidingId ? null : current));
-        }, FADE_OUT_MS);
+        ]).start(({ finished }) => {
+            if (finished) clearItem(id);
+        });
     }, [opacity, translateY]);
 
-    const show = useCallback((next: CompactToastItem) => {
-        clearTimeout(timer.current);
-        showing.current = { item: next, expiresAt: Date.now() + next.duration };
-        displayedId.current = next.id;
-        setItem(next);
+    useEffect(() => {
+        if (!active) return;
+        return registerHost(hostId);
+    }, [active, hostId]);
+
+    useEffect(() => {
+        if (!item) return;
         opacity.setValue(0);
         translateY.setValue(HIDDEN_OFFSET);
         Animated.parallel([
             Animated.spring(translateY, { toValue: 0, useNativeDriver: true, bounciness: 8 }),
             Animated.timing(opacity, { toValue: 1, duration: 120, useNativeDriver: true }),
         ]).start();
-        timer.current = setTimeout(hide, next.duration);
-    }, [hide, opacity, translateY]);
-
-    const release = useCallback((): CompactToastItem | null => {
-        const current = showing.current;
-        clearTimeout(timer.current);
-        showing.current = null;
-        displayedId.current = null;
-        opacity.stopAnimation();
-        translateY.stopAnimation();
-        opacity.setValue(0);
-        setItem(null);
-        if (!current) return null;
-        return { ...current.item, duration: Math.max(MIN_HANDOFF_DURATION_MS, current.expiresAt - Date.now()) };
-    }, [opacity, translateY]);
-
-    useEffect(() => {
-        if (!active) return;
-        const host: Host = { show, release };
-        const carried = topHost()?.release();
-        hosts.push(host);
-        if (carried) show(carried);
+        const timer = setTimeout(() => hide(item.id), Math.max(MIN_HANDOFF_DURATION_MS, item.expiresAt - Date.now()));
         return () => {
-            const index = hosts.lastIndexOf(host);
-            if (index !== -1) hosts.splice(index, 1);
-            const pending = release();
-            if (pending) topHost()?.show(pending);
+            clearTimeout(timer);
+            opacity.stopAnimation();
+            translateY.stopAnimation();
         };
-    }, [active, show, release]);
+    }, [item, hide, opacity, translateY]);
 
     if (!item) return null;
 
@@ -103,7 +94,7 @@ export function CompactToastHost({ active = true }: { active?: boolean } = {}) {
         >
             <Pressable
                 key={item.id}
-                onPress={hide}
+                onPress={() => hide(item.id)}
                 className="rounded-md border border-border bg-surfaceRaised px-2 py-1.5 active:opacity-80"
                 style={{
                     maxWidth: width * MAX_SCREEN_FRACTION,

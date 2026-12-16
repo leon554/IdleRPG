@@ -5,6 +5,7 @@ import { taskStore } from "@/stores/task";
 import { claimTask, stopTask } from "@/stores/task";
 import { toast } from "../primitives/Toast";
 import { compactToast } from "../primitives/CompactToast";
+import { haptics } from "@/lib/haptics";
 import { refresh } from "@/stores/refresh";
 import { errorMessage } from "@/lib/api-service-layer/errors";
 import { View, Text } from "react-native";
@@ -30,16 +31,6 @@ export function ActiveTaskBanner() {
     const elapsedMs = taskData.activeTask ? now - taskData.activeTask.lastClaimedAt.getTime() : 0
     const remainingSeconds = taskData.activeTask ? Math.max(0, Math.ceil((taskData.activeTask.cycleMs - elapsedMs) / 1000)) : 0
 
-    useEffect(() => {
-        if (!taskData.activeTask) return
-        if (state === "loading") return
-        if(elapsedMs > taskData.activeTask.cycleMs){
-            onClaim()
-        }
-    }, [now])
-
-    if (!taskData.activeTask) return null;
-
     const onClaim = async () => {
         const lastClaimedAt = taskData.activeTask?.lastClaimedAt.getTime() ?? Date.now();
         try {
@@ -60,6 +51,7 @@ export function ActiveTaskBanner() {
         setStopping(true);
         try {
             const result = await stopTask();
+            haptics.success();
             if (!result || result.items.length === 0) return compactToast.show("Task stopped")
             compactToast.show(<ClaimedItemsList items={result.items} xp={result.xp} centered />)
         } catch (error) {
@@ -69,7 +61,15 @@ export function ActiveTaskBanner() {
         }
     };
 
+    useEffect(() => {
+        if (!taskData.activeTask) return
+        if (state === "loading") return
+        if(elapsedMs > taskData.activeTask.cycleMs){
+            onClaim()
+        }
+    }, [now])
 
+    if (!taskData.activeTask) return null;
 
     return (
         <View className="px-2 pb-2" style={{ backgroundColor: colors.background }}>

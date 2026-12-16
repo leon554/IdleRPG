@@ -3,6 +3,7 @@ import type { NotificationPayloads } from "@idlerpg/shared";
 import { Modal } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 import { Gold } from "../Gold";
+import { useMountHaptic } from "@/lib/haptics";
 
 type LotteryResult = NotificationPayloads["lottery_drawn"];
 
@@ -15,6 +16,7 @@ const plural = (count: number, unit: string) => `${count.toLocaleString()} ${uni
 
 export function LotteryDrawnModal({ result, onClose }: { result: LotteryResult; onClose: () => void }) {
     const won = result.place !== null;
+    useMountHaptic(won ? "success" : null);
     const title = won ? "You won the lottery!" : `Lottery #${result.lotteryNumber} drawn`;
 
     return (

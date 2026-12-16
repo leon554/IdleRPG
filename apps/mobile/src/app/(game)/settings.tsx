@@ -6,6 +6,7 @@ import LogoutCard from '@/components/game/LogoutCard'
 import DeleteAccountCard from '@/components/game/DeleteAccountCard'
 import PageHeader from '@/components/primitives/PageHeader'
 import ProfilePictureSettings from '@/components/game/profile/ProfilePictureSettings'
+import HapticsToggle from '@/components/game/HapticsToggle'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
@@ -22,6 +23,9 @@ export default function settings() {
             <PageHeader name='Settings'/>
             <Section title='Profile'>
                 <ProfilePictureSettings/>
+            </Section>
+            <Section title='Preferences'>
+                <HapticsToggle/>
             </Section>
             <Section title='Account'>
                 <View className='gap-2'>

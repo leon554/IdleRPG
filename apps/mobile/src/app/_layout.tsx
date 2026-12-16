@@ -8,6 +8,7 @@ import { AuthProvider } from '@/providers/AuthProvider';
 import { ToastHost } from '@/components/primitives/Toast';
 import { GameBootstrap } from '@/providers/GameBootstrap';
 import { useAppGate, useIntroFlag } from '@/providers/useAppGate';
+import { loadHapticsPreference } from '@/stores/haptics';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -25,6 +26,10 @@ export default function RootLayout() {
 function RootNavigator() {
     useIntroFlag();
     const { ready, showIntro, verified, banned } = useAppGate();
+
+    useEffect(() => {
+        loadHapticsPreference();
+    }, []);
 
     useEffect(() => {
         if (ready) SplashScreen.hide();

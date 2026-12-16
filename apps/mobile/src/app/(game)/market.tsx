@@ -17,7 +17,7 @@ type MarketTab = "all" | "mine" | "lottery"
 
 const TAB_HELP: Record<MarketTab, HelpTopic> = { all: "market", mine: "market", lottery: "lottery" }
 
-export default function market() {
+export default function Market() {
     const [tab, setTab] = useState<MarketTab>("all")
     const [search, setSearch] = useState("")
     const myOrderCount = useStore(marketStore, (s) => s.myListings.length)

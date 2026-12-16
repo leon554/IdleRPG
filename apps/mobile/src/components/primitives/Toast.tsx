@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { haptics } from "@/lib/haptics";
 
 type ToastType = "success" | "error" | "warning" | "info";
 type ToastOptions = { duration?: number };
@@ -30,6 +31,7 @@ const DEFAULT_DURATION: Record<ToastType, number> = {
 };
 
 function emit(type: ToastType, message: ToastMessage, opts?: ToastOptions) {
+    if (type !== "info") haptics[type]();
     listeners[listeners.length - 1]?.({ id: nextId++, type, message, duration: opts?.duration ?? DEFAULT_DURATION[type] });
 }
 
@@ -47,8 +49,8 @@ const VARIANTS: Record<ToastType, { icon: string; badge: string }> = {
 export function ToastHost({ active = true }: { active?: boolean } = {}) {
     const insets = useSafeAreaInsets();
     const [item, setItem] = useState<ToastItem | null>(null);
-    const y = useRef(new Animated.Value(HIDDEN_Y)).current;
-    const opacity = useRef(new Animated.Value(0)).current;
+    const [y] = useState(() => new Animated.Value(HIDDEN_Y));
+    const [opacity] = useState(() => new Animated.Value(0));
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const showing = useRef<ToastItem | null>(null);
 

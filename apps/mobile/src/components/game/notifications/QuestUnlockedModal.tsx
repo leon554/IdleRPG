@@ -4,6 +4,7 @@ import { Modal } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { QuestRewards } from "@/components/game/quests/QuestRewards";
+import { useMountHaptic } from "@/lib/haptics";
 
 type QuestUnlockedModalProps = {
     questIds: QuestId[];
@@ -27,6 +28,7 @@ function UnlockedQuest({ questId }: { questId: QuestId }) {
 }
 
 export function QuestUnlockedModal({ questIds, onClose }: QuestUnlockedModalProps) {
+    useMountHaptic("success");
     const title = questIds.length === 1 ? "New quest unlocked" : "New quests unlocked";
     return (
         <Modal visible onClose={onClose} title={title} className="gap-4">

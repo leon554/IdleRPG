@@ -11,6 +11,7 @@ import { compactToast } from "@/components/primitives/CompactToast";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { InfoButton } from "@/components/primitives/InfoButton";
 import { errorMessage } from "@/lib/api-service-layer/errors";
+import { haptics } from "@/lib/haptics";
 import { useStore } from "@/lib/store";
 import { claimQuest, questStore } from "@/stores/quests";
 import { colors } from "@/theme";
@@ -69,6 +70,7 @@ export function QuestCard(progress: {questInfo: QuestRow, progress: QuestCounter
     const claim = async () => {
         try {
             await claimQuest(progress.questInfo.questId);
+            haptics.success();
             compactToast.show(
                 <View className="items-center gap-1.5">
                     <Text className="text-sm font-semibold text-textPrimary">{quest.name} complete!</Text>

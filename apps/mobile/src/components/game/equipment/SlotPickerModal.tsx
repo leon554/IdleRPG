@@ -84,7 +84,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
             <Text className="text-textSecondary text-sm">Your items</Text>
             {candidates.length === 0 ? (
                 <Card className="p-3 py-5">
-                    <Text className="text-textMuted">You don't have any items that fit this slot.</Text>
+                    <Text className="text-textMuted">You don&apos;t have any items that fit this slot.</Text>
                 </Card>
             ) : (
                 <ScrollView className="max-h-80" contentContainerClassName="gap-2" showsVerticalScrollIndicator={false}>

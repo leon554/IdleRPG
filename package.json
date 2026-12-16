@@ -13,5 +13,8 @@
     "db:migrate": "docker compose exec api npm run db:migrate -w apps/api",
     "db:push": "docker compose exec api npm run db:push -w apps/api",
     "db:seed": "docker compose exec api npm run db:seed -w apps/api"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
   }
 }

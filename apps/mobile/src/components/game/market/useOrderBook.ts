@@ -11,28 +11,41 @@ type OrderBookState = {
     retry: () => void;
 };
 
+type Settled = {
+    request: string;
+    summaries: unknown;
+    listings: ActiveListing[] | null;
+    error: string | null;
+};
+
 export function useOrderBook(item: ItemRef, rarityId: string): OrderBookState {
-    const [listings, setListings] = useState<ActiveListing[] | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    const { type, id } = item;
     const [attempt, setAttempt] = useState(0);
+    const [settled, setSettled] = useState<Settled | null>(null);
     const summaries = useStore(marketStore, (state) => state.summaries);
+    const request = `${type}:${id}:${rarityId}:${attempt}`;
 
     useEffect(() => {
         let isLatestRequest = true;
-        setError(null);
 
-        fetchOrderBook(item, rarityId)
-            .then((result) => {
-                if (isLatestRequest) setListings(result);
+        fetchOrderBook({ type, id }, rarityId)
+            .then((listings) => {
+                if (isLatestRequest) setSettled({ request, summaries, listings, error: null });
             })
             .catch((requestError) => {
-                if (isLatestRequest) setError(errorMessage(requestError));
+                if (isLatestRequest) setSettled((previous) => ({ request, summaries, listings: previous?.listings ?? null, error: errorMessage(requestError) }));
             });
 
         return () => {
             isLatestRequest = false;
         };
-    }, [item.type, item.id, rarityId, summaries, attempt]);
+    }, [type, id, rarityId, request, summaries]);
 
-    return { listings, error, retry: () => setAttempt((n) => n + 1) };
+    const isCurrent = settled?.request === request && settled.summaries === summaries;
+
+    return {
+        listings: settled?.listings ?? null,
+        error: isCurrent ? settled.error : null,
+        retry: () => setAttempt((n) => n + 1),
+    };
 }

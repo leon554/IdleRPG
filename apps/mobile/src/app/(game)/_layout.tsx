@@ -8,15 +8,16 @@ import { router } from 'expo-router';
 import { ActiveTaskBanner } from '@/components/game/ActiveTaskBanner';
 import { NotificationHost } from '@/components/game/notifications/NotificationHost';
 import { CompactToastHost } from '@/components/primitives/CompactToast';
+import { haptics } from '@/lib/haptics';
 
 function iconColor(color: ColorValue | null) {
     return typeof color === 'string' ? color : colors.textMuted;
 }
 
-const tabIcon =
-    (name: React.ComponentProps<typeof FontAwesome>['name']) =>
-    ({ color }: { color: ColorValue | null }) =>
-        <FontAwesome name={name} color={iconColor(color)} size={22} />;
+const tabIcon = (name: React.ComponentProps<typeof FontAwesome>['name']) =>
+    function TabIcon({ color }: { color: ColorValue | null }) {
+        return <FontAwesome name={name} color={iconColor(color)} size={22} />;
+    };
 
 
 function TabBarWithBanner(props: BottomTabBarProps) {
@@ -35,6 +36,7 @@ export default function GameLayout() {
         <NotificationHost />
         <Tabs
             tabBar={(props) => <TabBarWithBanner {...props} />}
+            screenListeners={{ tabPress: () => haptics.selection() }}
             screenOptions={{
                 headerShown: false,
                 sceneStyle: { backgroundColor: colors.background },

@@ -1,5 +1,6 @@
 import { ActivityIndicator, Pressable, PressableProps, Text, View } from "react-native";
 import { colors } from "@/theme";
+import { haptics } from "@/lib/haptics";
 
 type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
@@ -39,14 +40,21 @@ const spinnerColor: Record<Variant, string> = {
     danger: colors.background,
 };
 
+const TAP_VARIANTS: ReadonlySet<Variant> = new Set(["primary", "danger"]);
+
 const sizeStyles: Record<Size, { container: string; text: string }> = {
     sm: { container: "px-3 py-1.5 rounded-md", text: "text-sm" },
     md: { container: "px-4 py-3 rounded-md", text: "text-base" },
     lg: { container: "px-6 py-4 rounded-md", text: "text-lg" },
 };
 
-export function Button({ title, variant = "primary", size = "md", loading = false,fullWidth = false, leftIcon, rightIcon, disabled,className = "", ...rest}: ButtonProps) {
+export function Button({ title, variant = "primary", size = "md", loading = false,fullWidth = false, leftIcon, rightIcon, disabled,className = "", onPress, ...rest}: ButtonProps) {
     const isDisabled = disabled || loading;
+
+    const handlePress: PressableProps["onPress"] = (event) => {
+        if (TAP_VARIANTS.has(variant)) haptics.tap();
+        onPress?.(event);
+    };
 
     return (
         <Pressable
@@ -62,6 +70,7 @@ export function Button({ title, variant = "primary", size = "md", loading = fals
                 className,
             ].join(" ")}
             {...rest}
+            onPress={handlePress}
         >
             {loading ? (
                 <ActivityIndicator size="small" color={spinnerColor[variant]} />

@@ -43,7 +43,7 @@ export default function DeleteAccountCard() {
 
             <Modal visible={open} onClose={close} title='Delete account?' className='gap-3'>
                 <Text className='text-textSecondary text-sm'>
-                    This permanently deletes your account, inventory, gear, skill levels, quests and market orders. It can't be undone.
+                    This permanently deletes your account, inventory, gear, skill levels, quests and market orders. It can&apos;t be undone.
                 </Text>
                 <TextBox
                     label='Password'

@@ -123,7 +123,7 @@ export function ActiveTaskBanner() {
                     </View>
                     <Button
                         title='Stop'
-                        size='sm'
+                        size='md'
                         variant="secondary"
                         className="self-center"
                         loading={stopping}

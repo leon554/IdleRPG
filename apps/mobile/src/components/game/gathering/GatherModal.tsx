@@ -113,14 +113,14 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
             <View className='flex-row gap-3 mt-2'>
                 <Button
                     title='Reset'
-                    size='sm'
+                    size='md'
                     variant="secondary"
                     className='flex-1'
                     onPress={() => reset()}
                 />
                 <Button
                     title='Start'
-                    size='sm'
+                    size='md'
                     className='flex-[2]'
                     loading={starting}
                     disabled={starting || inventoryFull || !progressMet}

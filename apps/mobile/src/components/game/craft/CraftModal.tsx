@@ -44,7 +44,7 @@ export default function CraftModal({openModal, setOpenModal, group}: Props) {
                 <View className='flex-row w-full'>
                     <Button
                         title='Next'
-                        size='sm'
+                        size='md'
                         fullWidth
                         disabled={!recipe || !enoughResources}
                         onPress={() => setCurrentPage("RotationSelection")}

@@ -38,7 +38,6 @@ export default function GameLayout() {
             screenOptions={{
                 headerShown: false,
                 sceneStyle: { backgroundColor: colors.background },
-                popToTopOnBlur: true,
                 tabBarActiveTintColor: colors.primary,
                 tabBarInactiveTintColor: colors.textMuted,
                 tabBarStyle: {

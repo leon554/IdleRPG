@@ -39,9 +39,9 @@ export function EquipmentTab({ categoryId }: { categoryId: string }) {
                 </Card>
             )}
 
-           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 9 }}>
+            <View className="flex-row flex-wrap -m-1">
                 {slots.map((slot) => (
-                    <View key={slot.slot.id} style={{ width: "49%" }}>
+                    <View key={slot.slot.id} className="w-1/2 p-1">
                         <SlotRow
                             slot={slot}
                             disabled={locked}
@@ -67,9 +67,11 @@ function SlotRow({ slot, disabled, onPress }: { slot: EquippedSlot; disabled: bo
             {equipped ? (
                 <ItemIcon item={{ type: "equipment", id: equipped.equipment.id}} rarity={equipped.rarity} size={52} />
             ) : (
-                <Text className="border h-full rounded-md w-12 text-center flex text-xs text-textMuted justify-center items-center border-border">
-                    Empty
-                </Text>
+                <View className="border h-[52px] rounded-md w-[52px] text-center flex  justify-center items-center border-border">
+                    <Text className="text-xs text-textMuted">
+                        Empty
+                    </Text>
+                </View>
             )}
             <View className="flex-1">
                 <Text className="text-textSecondary" numberOfLines={1}>{equipped ? equipped.equipment.name : slot.slot.name}</Text>

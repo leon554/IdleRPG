@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Image, View } from "react-native";
 import { itemImage } from "./itemImages";
 import type { ItemRef } from "@/util/items";
@@ -12,7 +13,7 @@ type Props = {
     rarity?: { color: string };
 };
 
-export function ItemIcon({ item, size = 32, rarity }: Props) {
+export const ItemIcon = memo(function ItemIcon({ item, size = 32, rarity }: Props) {
     const image = (imageSize: number) => (
         <Image
             source={itemImage(item)}
@@ -40,4 +41,4 @@ export function ItemIcon({ item, size = 32, rarity }: Props) {
             {image(snapToPixelGrid(inner - 2 * FRAME_PADDING, inner - 2 * FRAME_PADDING))}
         </View>
     );
-}
+});

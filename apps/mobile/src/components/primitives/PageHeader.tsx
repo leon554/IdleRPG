@@ -19,7 +19,7 @@ export default function PageHeader({ name, backTo, info }: Props) {
     }
 
     return (
-        <Card className='flex-row items-center px-2 py-1.5'>
+        <Card className='flex-row items-center px-2 py-1.5 h-10'>
             <View className='w-8'>
                 {backTo && (
                     <Pressable

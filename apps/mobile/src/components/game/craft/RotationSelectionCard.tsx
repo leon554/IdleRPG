@@ -116,11 +116,11 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
                 />
             </View>
             <View className='flex-row gap-3 mt-2'>
-                <Button title='Back' size='sm' variant="secondary" className='flex-1' onPress={onBack} />
-                <Button title='Reset' size='sm' variant="secondary" className='flex-1' onPress={() => setUsedActions([])} />
+                <Button title='Back' size='md' variant="secondary" className='flex-1' onPress={onBack} />
+                <Button title='Reset' size='md' variant="secondary" className='flex-1' onPress={() => setUsedActions([])} />
                 <Button
                     title='Start'
-                    size='sm'
+                    size='md'
                     className='flex-[2]'
                     loading={starting}
                     disabled={starting || inventoryFull || !progressMet || !craftCount || craftCount > maxCrafts}

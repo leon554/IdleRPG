@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { equipmentFitsCategory, type CategoryStats, type EquipmentStack, type EquippedSlot } from "@idlerpg/shared";
 import { Modal, MODAL_TOP_OFFSET } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
@@ -8,7 +8,8 @@ import { toast } from "@/components/primitives/Toast";
 import { useStore } from "@/lib/store";
 import { errorMessage } from "@/lib/api-service-layer/errors";
 import { GameDataUtil } from "@/util/game-data-util";
-import { equipItem, equipmentStore, unequipItem } from "@/stores/equipment";
+import { equipItem, equipmentStore, stackTarget, unequipItem, UNEQUIP_TARGET } from "@/stores/equipment";
+import { colors } from "@/theme";
 import { inventoryStore } from "@/stores/inventory";
 import { progressStore } from "@/stores/progress";
 import { StatList } from "./StatList";
@@ -24,7 +25,8 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
     const { slot, equipped } = equippedSlot;
     const stacks = useStore(inventoryStore, (s) => s.inventory?.equipment);
     const level = useStore(progressStore, (p) => p.progress[slot.categoryId]?.level) ?? 1;
-    const pending = useStore(equipmentStore, (s) => s.pendingSlotId === slot.id);
+    const pendingTarget = useStore(equipmentStore, (s) => (s.pendingSlotId === slot.id ? s.pendingTarget : null));
+    const pending = pendingTarget !== null;
 
     const candidates = useMemo<Candidate[]>(() => (stacks ?? [])
         .filter((s) => s.equipment.typeId === slot.equipmentTypeId
@@ -41,6 +43,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
     [stacks, slot, level]);
 
     const run = async (action: () => Promise<void>, message: string) => {
+        if (pending) return;
         try {
             await action();
             toast.success(message);
@@ -66,7 +69,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                             title="Unequip"
                             size="sm"
                             variant="secondary"
-                            loading={pending}
+                            loading={pendingTarget === UNEQUIP_TARGET}
                             disabled={pending}
                             onPress={() => run(() => unequipItem(slot.id), `Unequipped ${equipped.equipment.name}`)}
                         />
@@ -89,7 +92,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                         <Card
                             key={`${stack.equipment.id}:${stack.rarity.id}`}
                             className={`gap-1 p-3 bg-surfaceRaised ${blockedReason ? "opacity-50" : ""}`}
-                            onPress={blockedReason || pending ? undefined
+                            onPress={blockedReason ? undefined
                                 : () => run(() => equipItem(slot.id, stack), `Equipped ${stack.equipment.name}`)}
                         >
                             <View className="flex-row items-center justify-between">
@@ -109,7 +112,9 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                                         </View>
                                     </View>
                                 </View>
-                                {!blockedReason && <Text className="text-primary text-xs">{equipped ? "Swap" : "Equip"}</Text>}
+                                {!blockedReason && (pendingTarget === stackTarget(stack)
+                                    ? <ActivityIndicator size="small" color={colors.primary} />
+                                    : <Text className={`text-primary text-xs ${pending ? "opacity-50" : ""}`}>{equipped ? "Swap" : "Equip"}</Text>)}
                             </View>
                         </Card>
                     ))}

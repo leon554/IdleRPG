@@ -33,7 +33,7 @@ const contentStyles: Record<Variant, string> = {
 };
 
 const animationTypes: Record<Variant, RNModalProps["animationType"]> = {
-    center: "fade",
+    center: "none",
     sheet: "slide",
 };
 

@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { memo, useCallback, useMemo, useState } from "react";
+import { FlatList, Text, View, type ListRenderItem } from "react-native";
 import { listingFee, unitSellPrice, type MarketOrder, type OrderType, type Rarity } from "@idlerpg/shared";
 import { Modal, MODAL_TOP_OFFSET } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
@@ -45,6 +45,8 @@ function PickItemStep({ side, onSideChange, onPick }: {side: OrderType; onSideCh
         return term ? all.filter((c) => c.name.toLowerCase().includes(term)) : all;
     }, [side, inventory, search]);
 
+    const renderChoice = useCallback<ListRenderItem<OrderChoice>>(({ item, index }) => <ChoiceTile choice={item} left={index % 2 === 0} onPick={onPick} />, [onPick]);
+
     return (
         <View className="gap-2 shrink min-h-0">
             <SegmentedControl<OrderType>
@@ -57,23 +59,41 @@ function PickItemStep({ side, onSideChange, onPick }: {side: OrderType; onSideCh
             {choices.length === 0 ? (
                 <EmptyState title={side === "sell" && !search ? "You have nothing to sell" : "No items match your search"} />
             ) : (
-                <ScrollView className="shrink" contentContainerClassName="flex-row flex-wrap gap-2" showsVerticalScrollIndicator={false}>
-                    {choices.map((c) => (
-                        <Card key={c.key} className="w-[49%] flex-row items-center gap-3 p-2" onPress={() => onPick(c)}>
-                            <ItemIcon item={c.item} rarity={c.owned !== undefined ? c.rarities[0] : undefined} size={40} />
-                            <View className="flex-1 gap-1">
-                                <Text className="text-textSecondary text-xs font-medium" numberOfLines={2}>{c.name}</Text>
-                                {c.owned !== undefined && (
-                                    <Text className="text-textMuted text-[10px] font-semibold leading-none">×{GameDataUtil.formatCompactNumber(c.owned)}</Text>
-                                )}
-                            </View>
-                        </Card>
-                    ))}
-                </ScrollView>
+                <FlatList
+                    data={choices}
+                    keyExtractor={choiceKey}
+                    renderItem={renderChoice}
+                    numColumns={2}
+                    className="shrink"
+                    showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                    initialNumToRender={12}
+                    maxToRenderPerBatch={12}
+                    windowSize={5}
+                />
             )}
         </View>
     );
 }
+
+
+const choiceKey = (choice: OrderChoice) => choice.key;
+
+const ChoiceTile = memo(function ChoiceTile({ choice, left, onPick }: { choice: OrderChoice; left: boolean; onPick: (choice: OrderChoice) => void }) {
+    return (
+        <View className={left ? "w-1/2 pr-1 pb-2" : "w-1/2 pl-1 pb-2"}>
+            <Card className="flex-row items-center gap-3 p-2" onPress={() => onPick(choice)}>
+                <ItemIcon item={choice.item} rarity={choice.owned !== undefined ? choice.rarities[0] : undefined} size={40} />
+                <View className="flex-1 gap-1">
+                    <Text className="text-textSecondary text-xs font-medium" numberOfLines={2}>{choice.name}</Text>
+                    {choice.owned !== undefined && (
+                        <Text className="text-textMuted text-[10px] font-semibold leading-none">×{GameDataUtil.formatCompactNumber(choice.owned)}</Text>
+                    )}
+                </View>
+            </Card>
+        </View>
+    );
+});
 
 
 function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType; choice: OrderChoice; onBack: () => void; onPlaced: () => void;}) {
@@ -139,7 +159,7 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
                 <View className="flex-1">
                     <Text className="text-textPrimary text-lg font-semibold" numberOfLines={1}>{choice.name}</Text>
                     <Text className="text-xs" style={{ color: rarity.color }}>
-                        {side === "buy" ? "Buy order" : "Sell order"} · {rarity.name}
+                        {side === "buy" ? "Buy order" : "Sell order"} · {rarity.name} · You have {choice.owned}
                     </Text>
                 </View>
             </View>
@@ -186,6 +206,18 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
                 </View>
             </View>
 
+            <View className="flex-row gap-2">
+                <Button title="Back" variant="secondary" size="md" className="flex-1" onPress={onBack} />
+                <Button
+                    title={side === "buy" ? "Place buy order" : "Place sell order"}
+                    size="md"
+                    className="flex-1"
+                    loading={creating}
+                    disabled={!!problem || creating}
+                    onPress={place}
+                />
+            </View>
+
             <View className="flex-row justify-between">
                 <Gold prefix="Listing fee " amount={fee} />
                 {side === "buy"
@@ -193,18 +225,6 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
                     : <Gold prefix="You receive " amount={(quantity ?? 0) * (price ?? 0)} suffix=" when it sells" />}
             </View>
             {typeof problem === "string" ? <Text className="text-danger text-xs">{problem}</Text> : problem}
-
-            <View className="flex-row gap-2">
-                <Button title="Back" variant="secondary" size="sm" className="flex-1" onPress={onBack} />
-                <Button
-                    title={side === "buy" ? "Place buy order" : "Place sell order"}
-                    size="sm"
-                    className="flex-[2]"
-                    loading={creating}
-                    disabled={!!problem || creating}
-                    onPress={place}
-                />
-            </View>
         </>
     );
 }

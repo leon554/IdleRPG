@@ -55,7 +55,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, c
 
     return (
         <View className={`rounded-md border border-border bg-surface p-0.5 ${className}`}>
-            <View className="h-7 flex-row" onLayout={onTrackLayout} accessibilityRole="tablist">
+            <View className="h-10 flex-row" onLayout={onTrackLayout} accessibilityRole="tablist">
                 {segmentWidth > 0 && (
                     <Animated.View style={[styles.indicator, { width: segmentWidth, transform: [{ translateX }] }]} />
                 )}

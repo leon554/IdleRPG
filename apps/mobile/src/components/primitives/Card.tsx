@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Pressable, PressableProps, Text, View, ViewProps } from "react-native";
 import { twMerge } from "tailwind-merge";
 
@@ -26,7 +27,8 @@ export function Card({
     ...rest
 }: CardProps) {
     const unstyled = variant === "none";
-    const base = unstyled ? className : twMerge(`rounded-md p-4 ${variantStyles[variant]}`, className);
+    const base = useMemo(() => (unstyled ? className : twMerge(`rounded-md p-4 ${variantStyles[variant]}`, className)), [unstyled, variant, className]);
+    const pressableClass = useMemo(() => (unstyled ? base : twMerge("active:bg-surfaceRaised", base)), [unstyled, base]);
 
     const content = (
         <>
@@ -44,7 +46,7 @@ export function Card({
             <Pressable
                 accessibilityRole="button"
                 onPress={onPress}
-                className={unstyled ? base : twMerge("active:bg-surfaceRaised", base)}
+                className={pressableClass}
                 {...(rest as PressableProps)}
             >
                 {content}

@@ -145,6 +145,11 @@ export async function addGold(userId: string, amount: number, entry: GoldEntry, 
     return gold;
 }
 
+export async function forfeitAllGold(userId: string, conn: Connection) {
+    const gold = await inventoryRepo.lockInventoryGold(userId, conn);
+    if (gold > 0) await takeGold(userId, gold, { type: "account-deleted" }, conn);
+}
+
 export async function addGoldToUsers(payouts: { userId: string; amount: number }[], entry: GoldEntry, conn: Connection = db): Promise<void> {
     const seen = new Set<string>()
     for (const { userId, amount } of payouts) {

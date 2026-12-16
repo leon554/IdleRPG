@@ -1,7 +1,8 @@
 import { and, asc, countDistinct, desc, eq, gt, gte, inArray, lte, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { firstOrNull } from "../../db/helpers.js";
-import { equipment, equipmentCollection, equipmentStats, goldLedger, inventory, rarity, resourceCollection, resources, type GoldLedgerType } from "../../db/schema.js";
+import { equipment, equipmentCollection, equipmentStats, goldLedger, inventory, rarity, resourceCollection, resources } from "../../db/schema.js";
+import type { GoldLedgerType } from "@idlerpg/shared";
 import { equipmentColumns } from "../../db/columns.js";
 import type { Connection } from "../../types/db.js";
 import { INVENTORY } from "../../constants.js";
@@ -91,6 +92,11 @@ export async function findInventoryByUser(userId: string, conn: Connection = db)
         .from(inventory)
         .where(eq(inventory.userId, userId));
     return firstOrNull(rows)
+}
+
+export async function lockInventoryGold(userId: string, conn: Connection) {
+    const rows = await conn.select({ gold: inventory.gold }).from(inventory).where(eq(inventory.userId, userId)).for("update");
+    return firstOrNull(rows)?.gold ?? 0;
 }
 
 export async function findResourceStacks(inventoryId: string, conn: Connection = db) {

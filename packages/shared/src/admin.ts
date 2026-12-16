@@ -1,4 +1,5 @@
 import type { Role } from "./index.js";
+import type { GoldLedgerType } from "./economy.js";
 
 export const BAN_DURATION_HOURS = [24, 72, 168, 720] as const;
 export type BanDurationHours = (typeof BAN_DURATION_HOURS)[number];
@@ -34,7 +35,7 @@ export type AdminBan = {
 
 export type AdminLedgerEntry = {
     id: string;
-    type: string;
+    type: GoldLedgerType;
     amount: number;
     balanceAfter: number;
     refId: string | null;

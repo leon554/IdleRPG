@@ -4,6 +4,7 @@ export * from "./gameData/index.js"
 export * from "./errors.js"
 export * from "./avatar.js"
 export * from "./admin.js"
+export * from "./economy.js"
 
 export type HealthResponse = {
     status: 'ok' | 'error';

@@ -9,6 +9,7 @@ import {
     hashPassword, hashSessionToken, verifyPassword,
 } from "./auth.crypto.js";
 import * as authRepo from "./auth.repository.js";
+import * as inventoryService from "../inventory/inventory.service.js";
 
 const PURPOSE = EmailVerificationPurpose.EmailVerification;
 
@@ -165,8 +166,11 @@ export async function deleteAccount(userId: string, password: string) {
 
     if (!passwordHash || !passwordOk) throw forbidden("wrong_password");
 
-    const deleted = await authRepo.deleteUser(userId);
-    if (!deleted) throw unauthorized();
+    await db.transaction(async (tx) => {
+        await inventoryService.forfeitAllGold(userId, tx);
+        const deleted = await authRepo.deleteUser(userId, tx);
+        if (!deleted) throw unauthorized();
+    });
 
     return { deleted: true };
 }

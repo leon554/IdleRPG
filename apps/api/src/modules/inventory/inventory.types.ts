@@ -1,4 +1,4 @@
-import type { GoldLedgerType } from "../../db/schema.js";
+import type { GoldLedgerType } from "@idlerpg/shared";
 
 export type OwnedResource = {
     resourceId: string;

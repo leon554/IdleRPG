@@ -1,46 +1,55 @@
 import { useState, type FormEvent } from "react";
-import { useAuth } from "../lib/auth";
-import { errorMessage } from "../lib/api";
-import { Button, Card, ErrorText, inputClass } from "../components/ui";
+import { useAsyncAction } from "../hooks/useAsyncAction";
+import { useAuth } from "../hooks/useAuth";
+import { Button } from "../components/ui/Button";
+import { Card } from "../components/ui/Card";
+import { ErrorText } from "../components/ui/ErrorText";
+import { FormField } from "../components/ui/FormField";
+import { inputClass } from "../components/ui/classes";
 
 export function LoginPage() {
     const { logIn } = useAuth();
+    const { run, isPending, error } = useAsyncAction(logIn);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [error, setError] = useState<string | null>(null);
-    const [submitting, setSubmitting] = useState(false);
 
-    const submit = async (e: FormEvent) => {
-        e.preventDefault();
-        setSubmitting(true);
-        setError(null);
-        try {
-            await logIn(email.trim(), password);
-        } catch (err) {
-            setError(errorMessage(err));
-        } finally {
-            setSubmitting(false);
-        }
+    const handleSubmit = (event: FormEvent) => {
+        event.preventDefault();
+        void run(email.trim(), password);
     };
 
     return (
         <div className="flex min-h-full items-center justify-center p-6">
             <Card className="w-full max-w-sm">
-                <form onSubmit={submit} className="flex flex-col gap-4">
+                <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                     <div>
                         <h1 className="text-xl font-bold">IdleRPG Admin</h1>
                         <p className="text-sm text-textMuted">Log in with an admin account.</p>
                     </div>
-                    <label className="flex flex-col gap-1 text-sm text-textSecondary">
-                        Email
-                        <input className={inputClass} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                    </label>
-                    <label className="flex flex-col gap-1 text-sm text-textSecondary">
-                        Password
-                        <input className={inputClass} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-                    </label>
+                    <FormField label="Email">
+                        <input
+                            className={inputClass}
+                            type="email"
+                            autoComplete="username"
+                            value={email}
+                            onChange={(event) => setEmail(event.target.value)}
+                            required
+                        />
+                    </FormField>
+                    <FormField label="Password">
+                        <input
+                            className={inputClass}
+                            type="password"
+                            autoComplete="current-password"
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            required
+                        />
+                    </FormField>
                     {error && <ErrorText>{error}</ErrorText>}
-                    <Button type="submit" disabled={submitting}>{submitting ? "Logging in…" : "Log in"}</Button>
+                    <Button type="submit" disabled={isPending}>
+                        {isPending ? "Logging in…" : "Log in"}
+                    </Button>
                 </form>
             </Card>
         </div>

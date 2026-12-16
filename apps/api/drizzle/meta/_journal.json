@@ -330,6 +330,13 @@
       "when": 1797408462871,
       "tag": "0046_user_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797410741113,
+      "tag": "0047_economy_stats",
+      "breakpoints": true
     }
   ]
 }

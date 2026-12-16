@@ -3,12 +3,14 @@ import { marketJobs } from "../modules/market/market.jobs.js";
 import { taskJobs } from "../modules/task/task.jobs.js";
 import { notificationJobs } from "../modules/notification/notification.jobs.js";
 import { lotteryJobs } from "../modules/lottery/lottery.job.js";
+import { economyJobs } from "../modules/economy/economy.jobs.js";
 
 const jobs: Job[] = [
   ...marketJobs,
   ...taskJobs,
   ...notificationJobs,
-  ...lotteryJobs
+  ...lotteryJobs,
+  ...economyJobs,
 ];
 
 export function startJobs() {

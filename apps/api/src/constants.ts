@@ -81,3 +81,8 @@ export const LOTTERY = {
     ticketPrice: 10000,
     historySize: 10,
 } as const;
+
+export const ECONOMY = {
+    AGGREGATE_INTERVAL_MS: 15 * MINUTE_MS,
+    AGGREGATE_LOCK_KEY: 724_101,
+} as const;

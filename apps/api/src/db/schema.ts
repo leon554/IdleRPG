@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
-import {pgTable, uuid, text, integer, bigint, doublePrecision, timestamp, primaryKey, unique, uniqueIndex, index, check, foreignKey, jsonb, numeric,} from "drizzle-orm/pg-core";
-import { ROLES, type NotificationType, type QuestCounters } from "@idlerpg/shared";
+import {pgTable, uuid, text, integer, bigint, doublePrecision, timestamp, date, primaryKey, unique, uniqueIndex, index, check, foreignKey, jsonb, numeric,} from "drizzle-orm/pg-core";
+import { GOLD_LEDGER_TYPES, ROLES, type NotificationType, type QuestCounters } from "@idlerpg/shared";
 
 const timestamptz = () => timestamp({ withTimezone: true });
 
@@ -572,21 +572,6 @@ export const lotteryEntry = pgTable(
   ],
 );
 
-export const GOLD_LEDGER_TYPES = [
-  "opening-balance",
-  "quest-reward",
-  "vendor-sell",
-  "lottery-payout",
-  "market-listing-fee",
-  "inventory-upgrade",
-  "lottery-ticket",
-  "market-escrow",
-  "market-escrow-refund",
-  "market-purchase",
-  "market-sale",
-] as const;
-
-export type GoldLedgerType = (typeof GOLD_LEDGER_TYPES)[number];
 
 export const goldLedger = pgTable(
   "goldLedger",
@@ -606,4 +591,58 @@ export const goldLedger = pgTable(
     index("goldLedger_user_index").on(t.userId, t.createdAt),
     index("goldLedger_type_index").on(t.type, t.createdAt),
   ],
+);
+
+const day = () => date({ mode: "string" });
+
+export const dailyGoldFlow = pgTable(
+  "dailyGoldFlow",
+  {
+    day: day().notNull(),
+    type: text({ enum: GOLD_LEDGER_TYPES }).notNull(),
+    amount: bigint({ mode: "number" }).notNull(),
+    entries: integer().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.day, t.type] }),
+    check("dailyGoldFlow_type_check", sql`${t.type} IN (${sql.raw(GOLD_LEDGER_TYPES.map((v) => `'${v}'`).join(", "))})`),
+    check("dailyGoldFlow_entries_check", sql`${t.entries} > 0`),
+  ],
+);
+
+export const dailyItemMarketStats = pgTable(
+  "dailyItemMarketStats",
+  {
+    day: day().notNull(),
+    itemKind: text({ enum: ["resource", "equipment"] }).notNull(),
+    itemId: text().notNull(),
+    rarityId: text().notNull().references(() => rarity.id, { onDelete: "restrict" }),
+    trades: integer().notNull(),
+    itemsTraded: bigint({ mode: "number" }).notNull(),
+    goldTraded: bigint({ mode: "number" }).notNull(),
+    minUnitPrice: bigint({ mode: "number" }).notNull(),
+    maxUnitPrice: bigint({ mode: "number" }).notNull(),
+    uniqueBuyers: integer().notNull(),
+    uniqueSellers: integer().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.day, t.itemKind, t.itemId, t.rarityId] }),
+    check("dailyItemMarketStats_itemKind_check", sql`${t.itemKind} IN ('resource', 'equipment')`),
+    check("dailyItemMarketStats_counts_check", sql`${t.trades} > 0 AND ${t.itemsTraded} > 0 AND ${t.goldTraded} > 0`),
+    check("dailyItemMarketStats_price_check", sql`${t.minUnitPrice} > 0 AND ${t.maxUnitPrice} >= ${t.minUnitPrice}`),
+    index("dailyItemMarketStats_item_index").on(t.itemKind, t.itemId, t.rarityId, t.day),
+  ],
+);
+
+export const dailyEconomySnapshot = pgTable(
+  "dailyEconomySnapshot",
+  {
+    day: day().primaryKey(),
+    totalGold: bigint({ mode: "number" }).notNull(),
+    ledgerTotal: bigint({ mode: "number" }).notNull(),
+    playersWithGold: integer().notNull(),
+    activePlayers: integer().notNull(),
+    newSignups: integer().notNull(),
+    capturedAt: timestamptz().notNull(),
+  },
 );

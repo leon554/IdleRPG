@@ -80,3 +80,13 @@ export function errorMessage(e: unknown): string {
 
 export const isApiError = (e: unknown, code?: ErrorCode): e is ApiError =>
     e instanceof ApiError && (code === undefined || e.code === code);
+export function isRetryableError(e: unknown): boolean {
+    if (!(e instanceof ApiError)) return true;
+    return e.status === 0 || e.status === 408 || e.status === 429 || e.status >= 500;
+}
+
+export function retryAfterMs(e: unknown): number {
+    if (!(e instanceof ApiError)) return 0;
+    const retryAfter = e.body.retryAfter;
+    return typeof retryAfter === "number" && retryAfter > 0 ? Math.ceil(retryAfter * 1000) : 0;
+}

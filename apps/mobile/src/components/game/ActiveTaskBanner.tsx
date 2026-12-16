@@ -7,7 +7,9 @@ import { toast } from "../primitives/Toast";
 import { compactToast } from "../primitives/CompactToast";
 import { haptics } from "@/lib/haptics";
 import { refresh } from "@/stores/refresh";
-import { errorMessage } from "@/lib/api-service-layer/errors";
+import { errorMessage, isRetryableError, retryAfterMs } from "@/lib/api-service-layer/errors";
+import { useBackoff } from "@/hooks/useBackoff";
+import type { BackoffOptions } from "@/lib/backoff";
 import { View, Text } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Button } from "../primitives/Button";
@@ -20,6 +22,8 @@ import { ClaimedItemsList } from "./ClaimedItemsList";
 import { InfoButton } from '@/components/primitives/InfoButton'
 import { AWAY_CLAIM_CYCLE_THRESHOLD, showAwayClaim } from "@/stores/notifications";
 
+const CLAIM_BACKOFF: BackoffOptions = { baseMs: 2_000, maxMs: 60_000, factor: 2, jitter: 0.2 };
+
 export function ActiveTaskBanner() {
     const taskData = useStore(taskStore, (s) => s);
 
@@ -31,19 +35,33 @@ export function ActiveTaskBanner() {
     const elapsedMs = taskData.activeTask ? now - taskData.activeTask.lastClaimedAt.getTime() : 0
     const remainingSeconds = taskData.activeTask ? Math.max(0, Math.ceil((taskData.activeTask.cycleMs - elapsedMs) / 1000)) : 0
 
+    const claimBackoff = useBackoff(CLAIM_BACKOFF);
+    const taskKey = taskData.activeTask ? `${taskData.activeTask.startTime.getTime()}:${taskData.activeTask.lastClaimedAt.getTime()}` : null;
+
+    useEffect(() => {
+        claimBackoff.reset();
+    }, [taskKey]);
+
     const onClaim = async () => {
         const lastClaimedAt = taskData.activeTask?.lastClaimedAt.getTime() ?? Date.now();
         try {
             const result = await claimTask();
+            if (result.cyclesClaimed === 0) {
+                claimBackoff.fail("nothing_to_claim");
+                return;
+            }
+            claimBackoff.reset();
             if (result.cyclesClaimed > AWAY_CLAIM_CYCLE_THRESHOLD) {
                 return showAwayClaim({ result, awayMs: Date.now() - lastClaimedAt });
             }
-            if (result.cyclesClaimed === 0) return compactToast.show("Nothing to claim yet");
             if (result.items.length === 0) return compactToast.show("No items this claim");
             compactToast.show(<ClaimedItemsList items={result.items} xp={result.xp} overCapacity={result.overCapacity} centered />)
         } catch (error) {
-            refresh("task", "notifications")
-            toast.error(errorMessage(error));
+            const message = errorMessage(error);
+            const retryable = isRetryableError(error);
+            const { shouldNotify } = retryable ? claimBackoff.fail(message, retryAfterMs(error)) : claimBackoff.halt(message);
+            if (!retryable) refresh("task", "notifications");
+            if (shouldNotify) toast.error(message);
         }
     };
 
@@ -64,7 +82,7 @@ export function ActiveTaskBanner() {
     useEffect(() => {
         if (!taskData.activeTask) return
         if (state === "loading") return
-        if(elapsedMs > taskData.activeTask.cycleMs){
+        if (elapsedMs > taskData.activeTask.cycleMs && claimBackoff.canAttempt(now)) {
             onClaim()
         }
     }, [now])

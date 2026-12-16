@@ -1,10 +1,10 @@
 import { Text } from "react-native";
-import type { ClaimResult } from "@idlerpg/shared";
+import type { ClaimData } from "@idlerpg/shared";
 import { Modal } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 import { ClaimedItemsList } from "../ClaimedItemsList";
 
-export function TaskExpiredModal({ payout, onClose }: { payout: ClaimResult; onClose: () => void }) {
+export function TaskExpiredModal({ payout, onClose }: { payout: ClaimData; onClose: () => void }) {
     const earnedSomething = payout.items.length > 0 || payout.xp > 0;
 
     return (

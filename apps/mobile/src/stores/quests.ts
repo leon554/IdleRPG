@@ -24,6 +24,11 @@ export const loadQuests = async () => {
     }
 };
 
+export const addManualQuestLoadData = (questData: APIGetQuestReturn) => {
+    questStore.setState({ quests: questData, status: "ready" });
+    loadNotifications().catch(() => {});
+}
+
 export const claimQuest = async (questId: string) => {
     questStore.setState({ claimingId: questId });
     try {

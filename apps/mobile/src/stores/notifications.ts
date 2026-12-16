@@ -1,12 +1,12 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
-import type { ClaimResult, Notification, NotificationType } from "@idlerpg/shared";
+import type { ClaimData, Notification, NotificationType } from "@idlerpg/shared";
 import { refresh } from "./refresh";
 
 export const AWAY_CLAIM_CYCLE_THRESHOLD = 5;
 
 export type AwayClaim = {
-    result: ClaimResult;
+    result: ClaimData;
     awayMs: number;
 };
 

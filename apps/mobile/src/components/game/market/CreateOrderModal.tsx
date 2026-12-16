@@ -184,7 +184,6 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
                 <View className="flex-1">
                     <TextBox
                         label="Quantity"
-                        helperText={side === "sell" ? `You have ${(choice.owned ?? 0).toLocaleString()}` : undefined}
                         numeric
                         min={1}
                         max={side === "sell" ? Math.max(1, choice.owned ?? 0) : Number.MAX_SAFE_INTEGER}

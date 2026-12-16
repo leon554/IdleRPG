@@ -1,4 +1,4 @@
-import type { PriceRange, QuestId, ResourceDef } from "./gameData/index.js";
+import type { APIGetQuestReturn, PriceRange, QuestId, ResourceDef } from "./gameData/index.js";
 
 export * from "./gameData/index.js"
 export * from "./errors.js"
@@ -211,7 +211,7 @@ export type ClaimedItem =
     | { type: "resource"; resource: Resource; rarity: Rarity; amount: number }
     | { type: "equipment"; equipment: Equipment; rarity: Rarity; amount: number };
 
-export type ClaimResult = {
+export type ClaimData = {
     cyclesClaimed: number;
     successfulCycles: number;
     items: ClaimedItem[];
@@ -220,6 +220,16 @@ export type ClaimResult = {
     xp: number;
     overCapacity: boolean;
 };
+
+export type ClaimResult = {
+   claimResult: ClaimData;
+   activeTask: ActiveTask | null
+   stats: Record<string, CategoryStats>;
+   inventory: Inventory
+   progress: CategoryProgress[]
+   quests: APIGetQuestReturn
+};
+
 
 export type MarketNotificationItem = { type: "resource" | "equipment"; id: string; rarityId: string };
 
@@ -242,7 +252,7 @@ export type NotificationPayloads = {
         unitPrice: number;
         goldReturned: number;
     };
-    task_expired: ClaimResult;
+    task_expired: ClaimData;
     announcement: { title: string; body: string };
     quest_unlocked: { questIds: QuestId[] };
     lottery_drawn: {

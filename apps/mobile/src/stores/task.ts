@@ -1,8 +1,12 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
 import { isApiError } from "@/lib/api-service-layer/errors";
-import type { ActiveTask, RecipeInput, ClaimResult } from "@idlerpg/shared";
+import type { ActiveTask, RecipeInput, ClaimResult, ClaimData } from "@idlerpg/shared";
 import { refresh } from "./refresh";
+import { addManualStatsLoadData } from "./stats";
+import { addManualInventoryLoadData } from "./inventory";
+import { addManualProgressLoadData } from "./progress";
+import { addManualQuestLoadData } from "./quests";
 
 type TaskState = {
     activeTask: ActiveTask | null;
@@ -27,6 +31,10 @@ export const loadActiveTask = async () => {
     }
 };
 
+export const addManualTaskLoadData = (task: ActiveTask | null) => {
+    taskStore.setState({ activeTask: task ? parseDates(task) : null, status: "ready" });
+}
+
 const startTask = async (path: string, body: object) => {
     taskStore.setState({ starting: true });
     try {
@@ -48,21 +56,27 @@ export const startCraftTask = (recipeId: string, craftCount: number, actionIds: 
     startTask("/gamedata/tasks/craft", { recipeId, craftCount, actionIds, inputs });
 
 
-export const claimTask = async (): Promise<ClaimResult> => {
+export const claimTask = async (): Promise<ClaimData> => {
     taskStore.setState({ status: "loading" });
     try {
         const result = await request<ClaimResult>("/gamedata/tasks/claim", { method: "POST" });
-        await refresh("task", "stats", "inventory", "progress", "quests");
-        return result;
+        
+        addManualTaskLoadData(result.activeTask)
+        addManualStatsLoadData(result.stats)
+        addManualInventoryLoadData(result.inventory)
+        addManualProgressLoadData(result.progress)
+        addManualQuestLoadData(result.quests)
+
+        return result.claimResult;
     } finally {
         taskStore.setState({ status: "ready" });
     }
 };
 
-export const stopTask = async (): Promise<ClaimResult | null> => {
+export const stopTask = async (): Promise<ClaimData | null> => {
     taskStore.setState({ status: "loading" });
     try {
-        const result = await request<ClaimResult | null>("/gamedata/tasks/stop-task", { method: "POST" });
+        const result = await request<ClaimData | null>("/gamedata/tasks/stop-task", { method: "POST" });
         await refresh("task", "stats", "inventory", "progress", "quests");
         return result;
     } finally {

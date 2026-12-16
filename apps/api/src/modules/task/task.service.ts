@@ -1,4 +1,4 @@
-import { calculateCraftXp, calculateXp, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimResult, type QuestEvent, type Rarity, type Resource, type TaskTarget } from "@idlerpg/shared";
+import { calculateCraftXp, calculateXp, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimData, type QuestEvent, type Rarity, type Resource, type TaskTarget } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { isUniqueViolation, lockUser } from "../../db/helpers.js";
 import type { Connection } from "../../types/db.js";
@@ -54,8 +54,14 @@ export async function createTask(userId: string, target: TaskTarget, actionIds: 
 }
 
 export async function getActiveTask(userId: string): Promise<ActiveTask> {
-    const activeTask = await taskRepo.findTaskByUser(userId);
+    const activeTask = await findActiveTask(userId);
     if (!activeTask) throw notFound("no_active_task");
+    return activeTask;
+}
+
+export async function findActiveTask(userId: string): Promise<ActiveTask | null> {
+    const activeTask = await taskRepo.findTaskByUser(userId);
+    if (!activeTask) return null;
 
     const { gatheringGroupId, recipeId, ...rest } = activeTask;
     const categoryId = await taskRepo.findTaskCategoryId(userId);
@@ -81,7 +87,7 @@ export async function getActiveTaskCategoryId(userId: string, conn: Connection =
     return taskRepo.findTaskCategoryId(userId, conn);
 }
 
-export async function claimTask(userId: string): Promise<ClaimResult> {
+export async function claimTask(userId: string): Promise<ClaimData> {
     return db.transaction(async (tx) => {
         const task = await taskRepo.findTaskByUserForUpdate(userId, tx);
         if (!task) throw notFound("no_active_task");
@@ -91,9 +97,9 @@ export async function claimTask(userId: string): Promise<ClaimResult> {
 
 type LockedTask = NonNullable<Awaited<ReturnType<typeof taskRepo.findTaskByUserForUpdate>>>;
 
-type Payout = Omit<ClaimResult, "overCapacity">;
+type Payout = Omit<ClaimData, "overCapacity">;
 
-async function claimLockedTask(userId: string, task: LockedTask, tx: Connection): Promise<ClaimResult> {
+async function claimLockedTask(userId: string, task: LockedTask, tx: Connection): Promise<ClaimData> {
     const payout = task.gatheringGroupId !== null
         ? await claimGatherTask(userId, task, task.gatheringGroupId, tx)
         : await claimCraftTask(userId, task, tx);
@@ -272,7 +278,7 @@ async function findRecipeOutput(recipe: Recipe, tx: Connection) {
     return { type: "resource" as const, item, rarityIds: null };
 }
 
-export async function stopTask(userId: string): Promise<ClaimResult | null> {
+export async function stopTask(userId: string): Promise<ClaimData | null> {
     return db.transaction(async (tx) => {
         const task = await taskRepo.findTaskByUserForUpdate(userId, tx);
         if (!task) throw notFound("no_active_task");

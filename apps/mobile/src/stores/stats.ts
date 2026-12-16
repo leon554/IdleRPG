@@ -19,3 +19,7 @@ export const loadStats = async () => {
         throw error;
     }
 };
+
+export const addManualStatsLoadData = (stats: Record<string, CategoryStats>) => {
+    statsStore.setState({ stats, status: "ready" });
+}

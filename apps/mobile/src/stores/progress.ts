@@ -21,6 +21,11 @@ export const loadProgress = async () => {
     }
 };
 
+export const addManualProgressLoadData = (progress: CategoryProgress[]) => {
+    const progressParsed = Object.fromEntries(progress.map((p) => [p.categoryId, p]));
+    progressStore.setState({ progress: progressParsed, status: "ready" });
+}
+
 type ProgressMap = ProgressState["progress"];
 
 export const levelOf = (progress: ProgressMap, categoryId: string) => progress[categoryId]?.level ?? 1;

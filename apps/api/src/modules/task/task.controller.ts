@@ -3,6 +3,11 @@ import { getAuthUser } from "../../middleware/requireAuth.js";
 import { withBody } from "../../validation/validate.js";
 import { craftTaskSchema, gatherTaskSchema } from "./task.schemas.js";
 import * as taskService from "./task.service.js";
+import type { ClaimResult } from "@idlerpg/shared";
+import * as statsService from "../stats/stats.service.js"
+import * as inventoryService from "../inventory/inventory.service.js"
+import * as progressService from "../progress/progress.service.js"
+import * as questService from "../quest/quest.service.js"
 
 export const createGatherTask = withBody(gatherTaskSchema, async (body, _req, res) => {
     const user = getAuthUser(res);
@@ -30,9 +35,19 @@ export const getActiveTask: RequestHandler = async (_req, res) => {
     res.status(200).json(task);
 };
 
-export const claimTask: RequestHandler = async (_req, res) => {
+export const claimTaskAndGetState: RequestHandler = async (_req, res) => {
     const user = getAuthUser(res);
-    res.status(200).json(await taskService.claimTask(user.id));
+
+    const claimResult = await taskService.claimTask(user.id);
+    const [activeTask, stats, inventory, progress, quests] = await Promise.all([
+        taskService.findActiveTask(user.id),
+        statsService.getStatsPerCategory(user.id),
+        inventoryService.getInventory(user.id),
+        progressService.getAllCategoryProgress(user.id),
+        questService.getQuests(user.id)
+    ])
+    const body: ClaimResult = { claimResult, activeTask, stats, inventory, progress, quests };
+    res.status(200).json(body);
 };
 
 export const stopTask: RequestHandler = async (_req, res) => {

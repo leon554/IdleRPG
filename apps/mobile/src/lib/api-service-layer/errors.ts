@@ -33,6 +33,7 @@ const MESSAGES = {
     not_enough_items: "You don't have enough of that item.",
     not_enough_gold: "You don't have enough gold.",
     inventory_full: "Your inventory is full. Sell items to free up space.",
+    inventory_space_maxed: "Your inventory is already at its maximum size.",
     duplicate_user: "The same player was listed more than once.",
     negative_gold_amount: "Gold amounts can't be negative.",
     slot_not_found: "That gear slot doesn't exist.",

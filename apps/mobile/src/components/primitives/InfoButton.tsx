@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
-import Feather from '@expo/vector-icons/Feather'
-import { colors } from '@/theme'
+import { Text, View } from 'react-native'
 import { HELP, type HelpBlock, type HelpTopic } from '@/content/help'
+import { IconButton } from './IconButton'
 import { Modal } from './Modal'
 
 function Block({ block }: { block: HelpBlock }) {
@@ -23,15 +22,7 @@ export function InfoButton({ topic, size = 16 }: { topic: HelpTopic; size?: numb
 
     return (
         <>
-            <Pressable
-                onPress={() => setOpen(true)}
-                hitSlop={10}
-                accessibilityRole='button'
-                accessibilityLabel={`About ${title}`}
-                className='active:opacity-60'
-            >
-                <Feather name='info' size={size} color={colors.textMuted} />
-            </Pressable>
+            <IconButton icon='info' size={size} onPress={() => setOpen(true)} accessibilityLabel={`About ${title}`} />
             <Modal visible={open} onClose={() => setOpen(false)} title={title} className='gap-3'>
                 <View className='gap-2'>
                     {body.map((block, index) => <Block key={index} block={block} />)}

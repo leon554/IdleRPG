@@ -1,3 +1,4 @@
+
 export const unitSellPrice = (vendorPrice: number, tier: number): number => vendorPrice ** tier;
 
 export const LISTING_TAX = 0.10;
@@ -20,4 +21,24 @@ export const PRICE_RANGE_CONFIG: Record<PriceRange, { lookbackMs: number | null;
     "7d": { lookbackMs: 7 * DAY_MS, bucketMs: 6 * HOUR_MS },
     "30d": { lookbackMs: 30 * DAY_MS, bucketMs: DAY_MS },
     all: { lookbackMs: null, bucketMs: 7 * DAY_MS },
+};
+
+
+export const INVENTORY_SPACE_STEP = 5;
+
+const SLOT_PRICE = {
+    firstSlot: 30,
+    lastSlot: 180,
+    firstPrice: 50_000,
+    lastPrice: 30_000_000,
+    roundTo: 1_000,
+} as const;
+
+export const getSlotPrice = (slot: number): number => {
+    const { firstSlot, lastSlot, firstPrice, lastPrice, roundTo } = SLOT_PRICE;
+    if (slot < firstSlot) return 0;
+
+    const progress = (slot - firstSlot) / (lastSlot - firstSlot);
+    const price = firstPrice * (lastPrice / firstPrice) ** progress;
+    return Math.round(price / roundTo) * roundTo;
 };

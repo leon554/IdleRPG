@@ -11,3 +11,7 @@ export const getInventory: RequestHandler = async (_req, res) => {
 export const sellStack = withBody(sellSchema, async (body, _req, res) => {
     res.status(200).json(await inventoryService.sellStack(getAuthUser(res).id, body));
 });
+
+export const increaseInventorySpace: RequestHandler = async (_req, res) => {
+    res.status(200).json(await inventoryService.increaseMaxSpace(getAuthUser(res).id));
+};

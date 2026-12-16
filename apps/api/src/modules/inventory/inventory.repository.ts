@@ -1,9 +1,10 @@
-import { and, asc, countDistinct, desc, eq, gt, gte, inArray, sql } from "drizzle-orm";
+import { and, asc, countDistinct, desc, eq, gt, gte, inArray, lte, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { firstOrNull } from "../../db/helpers.js";
 import { equipment, equipmentCollection, equipmentStats, inventory, rarity, resourceCollection, resources } from "../../db/schema.js";
 import { equipmentColumns } from "../../db/columns.js";
 import type { Connection } from "../../types/db.js";
+import { INVENTORY } from "../../constants.js";
 
 export async function findUserInventoryId(userId: string, conn: Connection = db): Promise<string | null> {
     const rows = await conn
@@ -213,4 +214,17 @@ export async function addGoldToInventories(payouts: { userId: string; amount: nu
             target: inventory.userId,
             set: { gold: sql`${inventory.gold} + excluded."gold"` },
         })
+}
+
+
+export async function increaseInventorySpace(userId: string, increaseAmount: number, conn: Connection = db): Promise<number | null> {
+    const rows = await conn
+        .update(inventory)
+        .set({ maxSpace: sql`${inventory.maxSpace} + ${increaseAmount}` })
+        .where(and(
+            eq(inventory.userId, userId),
+            lte(sql`${inventory.maxSpace} + ${increaseAmount}`, INVENTORY.BOUGHT_MAX_SPACE),
+        ))
+        .returning({ maxSpace: inventory.maxSpace });
+    return firstOrNull(rows)?.maxSpace ?? null;
 }

@@ -8,6 +8,7 @@ import { useStore } from '@/lib/store'
 import { inventoryStore, loadInventory, selectInventoryFull } from '@/stores/inventory'
 import { colors } from '@/theme'
 import { InventoryRow } from '@/components/game/inventory/InventoryRow'
+import { InventorySpaceButton } from '@/components/game/inventory/InventorySpaceButton'
 import { GameDataUtil } from '@/util/game-data-util'
 import { Gold } from "@/components/game/Gold";
 import { useRefresh } from '@/hooks/useRefresh'
@@ -65,10 +66,13 @@ export default function InventoryScreen() {
                     <View className="px-1">
                         <Gold amount={inventory.gold} className="text-xs text-textSecondary" />
                     </View>
-                    <Text className="px-1 text-xs text-textMuted">
-                        Space <Text className={full ? "text-danger" : "text-textSecondary"}>{inventory.usedSpace} / {inventory.maxSpace}</Text>
-                        {full && <Text className="text-danger"> · Full</Text>}
-                    </Text>
+                    <View className="flex-row items-center gap-1.5 px-1">
+                        <Text className="text-xs text-textMuted">
+                            Space <Text className={full ? "text-danger" : "text-textSecondary"}>{inventory.usedSpace} / {inventory.maxSpace}</Text>
+                            {full && <Text className="text-danger"> · Full</Text>}
+                        </Text>
+                        <InventorySpaceButton />
+                    </View>
                 </View>
             </CompactToastAnchor>
         </Screen>

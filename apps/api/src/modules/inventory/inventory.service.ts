@@ -2,7 +2,7 @@ import { db } from "../../db/index.js";
 import { badRequest, conflict, notFound } from "../../http/errors.js";
 import type { Connection } from "../../types/db.js";
 import * as inventoryRepo from "./inventory.repository.js";
-import { unitSellPrice, type Inventory, type VendorSellRequest, type VendorSellResult } from "@idlerpg/shared";
+import { slotPrice, unitSellPrice, type Inventory, type VendorSellRequest, type VendorSellResult } from "@idlerpg/shared";
 import type { OwnedResource } from "./inventory.types.js";
 import { INVENTORY } from "../../constants.js";
 
@@ -149,4 +149,20 @@ export async function addGoldToUsers(payouts: { userId: string; amount: number }
 
     const nonZero = payouts.filter(({ amount }) => amount > 0)
     await inventoryRepo.addGoldToInventories(nonZero, INVENTORY.DEFAULT_MAX_SPACE, conn)
+}
+
+
+export async function increaseMaxSpace(userId: string, conn: Connection = db) {
+    return conn.transaction(async (tx) => {
+        const inv = await inventoryRepo.findInventoryByUser(userId, tx);
+        if (!inv) throw notFound("inventory_not_found");
+
+        const maxSpace = await inventoryRepo.increaseInventorySpace(userId, INVENTORY.SPACE_INCREASE_STEP, tx);
+        if (maxSpace === null) throw conflict("inventory_space_maxed", { max: INVENTORY.BOUGHT_MAX_SPACE });
+
+        const goldCost = slotPrice(maxSpace);
+        const { remainingGold } = await takeGold(userId, goldCost, tx);
+
+        return { maxSpace, gold: remainingGold, goldCost };
+    });
 }

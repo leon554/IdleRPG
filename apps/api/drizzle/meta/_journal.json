@@ -302,6 +302,20 @@
       "when": 1797328168298,
       "tag": "0042_user_bans",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797399606769,
+      "tag": "0043_inventory_max_space_50",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797399709515,
+      "tag": "0044_inventory_max_space_25",
+      "breakpoints": true
     }
   ]
 }

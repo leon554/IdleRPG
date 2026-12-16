@@ -8,9 +8,10 @@ type InventoryState = {
     inventory: Inventory | null;
     status: "idle" | "loading" | "ready" | "error";
     selling: boolean; 
+    upgrading: boolean;
 };
 
-export const inventoryStore = createStore<InventoryState>({ inventory: null, status: "idle", selling: false });
+export const inventoryStore = createStore<InventoryState>({ inventory: null, status: "idle", selling: false, upgrading: false });
 
 export const loadInventory = async () => {
     if (inventoryStore.getState().status !== "ready") inventoryStore.setState({ status: "loading" });
@@ -44,6 +45,19 @@ export const sellStack = async (stack: ItemStack, quantity: number): Promise<Ven
         throw error;
     } finally {
         inventoryStore.setState({ selling: false });
+    }
+};
+
+export const increaseInventorySpace = async () => {
+    inventoryStore.setState({ upgrading: true });
+    try {
+        await request("/gamedata/inventory/upgrade", { method: "POST" });
+        await loadInventory();
+    } catch (error) {
+        if (isApiError(error, "not_enough_gold")) await loadInventory().catch(() => {});
+        throw error;
+    } finally {
+        inventoryStore.setState({ upgrading: false });
     }
 };
 

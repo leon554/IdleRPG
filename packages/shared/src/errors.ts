@@ -30,6 +30,7 @@ export const ERROR_CODES = [
   "not_enough_items",
   "not_enough_gold",
   "inventory_full",
+  "inventory_space_maxed",
   "duplicate_user",
   "negative_gold_amount",
 

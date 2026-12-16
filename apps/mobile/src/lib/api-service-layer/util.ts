@@ -5,6 +5,8 @@ if (!API_URL) throw new Error("EXPO_PUBLIC_API_URL is not set");
 
 const TIMEOUT_MS = 15_000;
 
+const TUNNEL_HEADERS: Record<string, string> = API_URL.includes(".ngrok") ? { "ngrok-skip-browser-warning": "1" } : {};
+
 export class ApiError extends Error {
     constructor(
         public code: string,                       
@@ -39,6 +41,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
         signal: controller.signal,
         headers: {
             "Content-Type": "application/json",
+            ...TUNNEL_HEADERS,
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
             ...(init.headers as Record<string, string> | undefined),
         },

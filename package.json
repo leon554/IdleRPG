@@ -8,6 +8,9 @@
   "scripts": {
     "dev:api": "docker compose up --build --renew-anon-volumes",
     "dev:mobile": "npm run start -w apps/mobile",
+    "dev:phone": "npm run start -w apps/mobile -- --dev-client --tunnel",
+    "dev:phone:clean": "npm run start -w apps/mobile -- --dev-client --tunnel -c",
+    "tunnel:api": "/opt/homebrew/bin/ngrok http 3001 --url https://unstitch-compacter-porcupine.ngrok-free.dev",
     "down": "docker compose down",
     "db:generate": "docker compose exec api npm run db:generate -w apps/api",
     "db:migrate": "docker compose exec api npm run db:migrate -w apps/api",

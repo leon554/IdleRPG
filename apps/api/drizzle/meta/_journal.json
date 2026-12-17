@@ -337,6 +337,13 @@
       "when": 1797410741113,
       "tag": "0047_economy_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797486660668,
+      "tag": "0048_push_notifications",
+      "breakpoints": true
     }
   ]
 }

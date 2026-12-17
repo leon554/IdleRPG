@@ -498,12 +498,25 @@ export const notification = pgTable(
     payload: jsonb().notNull(),
     createdAt: timestamptz().notNull().defaultNow(),
     expiresAt: timestamptz().notNull(),
+    pushedAt: timestamptz(),
   },
   (t) => [
     index("notification_recipient_index").on(t.recipientId, t.createdAt).where(sql`${t.recipientId} IS NOT NULL`),
     index("notification_global_index").on(t.expiresAt).where(sql`${t.recipientId} IS NULL`),
+    index("notification_unpushed_index").on(t.createdAt).where(sql`${t.recipientId} IS NOT NULL AND ${t.pushedAt} IS NULL`),
     check("notification_expiry_check", sql`${t.expiresAt} > ${t.createdAt}`),
   ],
+);
+
+export const pushToken = pgTable(
+  "pushToken",
+  {
+    token: text().primaryKey(),
+    userId: uuid().notNull().references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamptz().notNull().defaultNow(),
+    updatedAt: timestamptz().notNull().defaultNow(),
+  },
+  (t) => [index("pushToken_userId_index").on(t.userId)],
 );
 
 export const notificationDismissal = pgTable(

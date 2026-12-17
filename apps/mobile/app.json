@@ -9,7 +9,10 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.leonsmit.idlerpg"
+      "bundleIdentifier": "com.leonsmit.idlerpg",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -35,6 +38,7 @@
           "backgroundColor": "#121315"
         }
       ],
+      "expo-notifications",
       "expo-font",
       "expo-secure-store"
     ],

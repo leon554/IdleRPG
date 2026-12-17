@@ -1,7 +1,7 @@
-import { and, asc, eq, gt, isNull, lte, notExists, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNotNull, isNull, lte, notExists, sql } from "drizzle-orm";
 import type { NotificationPayloads, NotificationType } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
-import { notification, notificationDismissal } from "../../db/schema.js";
+import { notification, notificationDismissal, pushToken } from "../../db/schema.js";
 import type { Connection } from "../../types/db.js";
 
 const notificationColumns = {
@@ -72,4 +72,52 @@ export async function deleteExpiredNotifications(conn: Connection = db) {
         .where(lte(notification.expiresAt, sql`now()`))
         .returning({ id: notification.id });
     return rows.length;
+}
+
+export async function findUnpushedNotifications(since: Date, limit: number, conn: Connection = db) {
+    return conn
+        .select({
+            id: notification.id,
+            recipientId: notification.recipientId,
+            type: notification.type,
+            payload: notification.payload,
+        })
+        .from(notification)
+        .where(and(
+            isNotNull(notification.recipientId),
+            isNull(notification.pushedAt),
+            gt(notification.createdAt, since),
+            isActive,
+        ))
+        .orderBy(asc(notification.createdAt))
+        .limit(limit);
+}
+
+export async function markNotificationsPushed(ids: string[], conn: Connection = db) {
+    if (ids.length === 0) return;
+    await conn.update(notification).set({ pushedAt: sql`now()` }).where(inArray(notification.id, ids));
+}
+
+export async function upsertPushToken(userId: string, token: string, conn: Connection = db) {
+    await conn
+        .insert(pushToken)
+        .values({ token, userId })
+        .onConflictDoUpdate({ target: pushToken.token, set: { userId, updatedAt: sql`now()` } });
+}
+
+export async function deletePushToken(userId: string, token: string, conn: Connection = db) {
+    await conn.delete(pushToken).where(and(eq(pushToken.token, token), eq(pushToken.userId, userId)));
+}
+
+export async function findPushTokensForUsers(userIds: string[], conn: Connection = db) {
+    if (userIds.length === 0) return [];
+    return conn
+        .select({ token: pushToken.token, userId: pushToken.userId })
+        .from(pushToken)
+        .where(inArray(pushToken.userId, userIds));
+}
+
+export async function deletePushTokens(tokens: string[], conn: Connection = db) {
+    if (tokens.length === 0) return;
+    await conn.delete(pushToken).where(inArray(pushToken.token, tokens));
 }

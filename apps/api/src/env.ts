@@ -47,4 +47,5 @@ export const env = {
     corsOrigins: corsOrigins(),
     isProduction,
     logLevel: logLevel(),
+    expoAccessToken: process.env.EXPO_ACCESS_TOKEN?.trim() || undefined,
 };

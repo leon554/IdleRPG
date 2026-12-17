@@ -7,8 +7,10 @@ import type { ColorValue } from 'react-native';
 import { router } from 'expo-router';
 import { ActiveTaskBanner } from '@/components/game/ActiveTaskBanner';
 import { NotificationHost } from '@/components/game/notifications/NotificationHost';
+import { PushPromptModal } from '@/components/game/notifications/PushPromptModal';
 import { CompactToastHost } from '@/components/primitives/CompactToast';
 import { haptics } from '@/lib/haptics';
+import { useNotificationTaps } from '@/hooks/useNotificationTaps';
 
 function iconColor(color: ColorValue | null) {
     return typeof color === 'string' ? color : colors.textMuted;
@@ -31,9 +33,11 @@ function TabBarWithBanner(props: BottomTabBarProps) {
 }
 
 export default function GameLayout() {
+    useNotificationTaps();
     return (
         <>
         <NotificationHost />
+        <PushPromptModal />
         <Tabs
             tabBar={(props) => <TabBarWithBanner {...props} />}
             screenListeners={{ tabPress: () => haptics.selection() }}

@@ -1,4 +1,5 @@
 import { clearToken, getToken, saveToken } from "@/auth/token";
+import { unregisterPush } from "@/lib/push";
 import { getAuthState } from "@/auth/util";
 import { request, setAccountStatusHandler, setUnauthorizedHandler } from "@/lib/api-service-layer/util";
 import { AuthState, User, type BanFields, type UpdateProfileStringRequest, type UpdateProfileStringResult } from "@idlerpg/shared";
@@ -123,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const logOut = useCallback(async () => {
+        await unregisterPush().catch(() => {});
         await request("/auth/logout", { method: "POST" });
         clearToken()
         setUser(null)

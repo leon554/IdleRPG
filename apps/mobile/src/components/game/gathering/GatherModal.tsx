@@ -17,6 +17,7 @@ import { ActionList } from '../rotation/ActionList'
 import { RotationList } from '../rotation/RotationList'
 import { SectionHeading } from '@/components/primitives/SectionHeading'
 import { readPreference, writePreference } from '@/lib/preferences'
+import { maybeAskForPush } from '@/stores/pushPrompt'
 import { HELP } from '@/content/help'
 import { Block } from '@/components/primitives/InfoButton'
 
@@ -80,6 +81,7 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
             toast.success(`Started gathering ${selectedGatheringGroup.mainResource.itemName}`)
             await writePreference(KEY, "seen")
             setOpenModal(false)
+            maybeAskForPush({ item: { type: 'resource', id: resource.id }, name: resource.itemName }).catch(() => {})
         } catch (error) {
             toast.error(errorMessage(error))
         }

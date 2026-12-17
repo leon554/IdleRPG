@@ -49,6 +49,14 @@ export async function notifyMany<T extends NotificationType>(
     );
 }
 
+export async function registerPushToken(userId: string, token: string): Promise<void> {
+    await notificationRepo.upsertPushToken(userId, token);
+}
+
+export async function unregisterPushToken(userId: string, token: string): Promise<void> {
+    await notificationRepo.deletePushToken(userId, token);
+}
+
 export async function deleteExpiredNotifications(): Promise<number> {
     return notificationRepo.deleteExpiredNotifications();
 }

@@ -5,6 +5,8 @@ import { toast } from "@/components/primitives/Toast";
 import { errorMessage } from "@/lib/api-service-layer/errors";
 import { refreshAll, resetAllStores } from "@/stores/refresh";
 import { loadStaticData } from "@/stores/staticData";
+import { onPushWhileOpen, syncPushToken } from "@/lib/push";
+import { loadNotifications } from "@/stores/notifications";
 
 export function GameBootstrap() {
     const auth = useAuth();
@@ -18,6 +20,7 @@ export function GameBootstrap() {
         }
         loadStaticData().catch((error) => toast.error(errorMessage(error)));
         refreshAll().catch((error) => toast.error(errorMessage(error)));
+        syncPushToken().catch((error) => console.warn("Push token sync failed", error));
     }, [auth.isLoading, playable]);
 
     useEffect(() => {
@@ -26,6 +29,13 @@ export function GameBootstrap() {
             if (state === "active") refreshAll().catch(() => {});
         });
         return () => sub.remove();
+    }, [playable]);
+
+    useEffect(() => {
+        if (!playable) return;
+        return onPushWhileOpen(() => {
+            loadNotifications().catch(() => {});
+        });
     }, [playable]);
 
     return null;

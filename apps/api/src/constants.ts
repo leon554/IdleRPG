@@ -76,6 +76,9 @@ export const CACHE = {
 export const NOTIFICATION = {
     PERSONAL_TTL_MS: 30 * DAY_MS,
     CLEANUP_INTERVAL_MS: HOUR_MS,
+    PUSH_INTERVAL_MS: 5_000,
+    PUSH_BATCH_SIZE: 200,
+    PUSH_MAX_AGE_MS: 15 * 60_000,
 } as const;
 
 export const LOTTERY = {

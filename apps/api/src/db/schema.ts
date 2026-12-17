@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {pgTable, uuid, text, integer, bigint, doublePrecision, timestamp, date, primaryKey, unique, uniqueIndex, index, check, foreignKey, jsonb, numeric,} from "drizzle-orm/pg-core";
 import { GOLD_LEDGER_TYPES, ROLES, type NotificationType, type QuestCounters } from "@idlerpg/shared";
+import { LOTTERY } from "../constants.js";
 
 const timestamptz = () => timestamp({ withTimezone: true });
 
@@ -551,7 +552,7 @@ export const lottery = pgTable(
     houseFee: numeric({ mode: "number" }).default(0.3).notNull(),
     drawTime: timestamptz().notNull(),
     drawnAt: timestamptz(),
-    maxUserTickets: integer().default(5000).notNull(),
+    maxUserTickets: integer().default(LOTTERY.maxUserTickets).notNull(),
     winnerId: uuid().references(() => users.id, { onDelete: "set null" }),
     ticketPrice: integer().default(10000).notNull(),
     winningAmount: bigint({ mode: "number" }),

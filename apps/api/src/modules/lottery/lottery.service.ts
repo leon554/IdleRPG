@@ -3,7 +3,7 @@ import type { Lottery, LotteryEntry } from "@idlerpg/shared/src/gameData/types.j
 import { db } from "../../db/index.js"
 import type { Connection } from "../../types/db.js"
 import { badRequest, conflict, notFound } from "../../http/errors.js"
-import { LOTTERY } from "../../constants.js"
+import { LOTTERY, LOTTERY_CREATION_DATA } from "../../constants.js"
 import { lotteryPrizePool, lotteryWinnerCount, type APIGetLotteryReturn } from "@idlerpg/shared"
 import * as inventoryService from "../inventory/inventory.service.js"
 import * as notificationService from "../notification/notification.service.js"
@@ -94,6 +94,8 @@ export async function drawLotteries(conn: Connection = db){
             await inventoryService.addGoldToUsers(payouts, { type: "lottery-payout", refId: lottery.id }, tx)
             await notifyTicketHolders(lottery.number, ticketsSold, ticketHolders, payouts, tx)
         }
+
+        await createLottery(LOTTERY_CREATION_DATA(), tx)
     })
 }
 

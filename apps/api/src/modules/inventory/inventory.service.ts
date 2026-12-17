@@ -1,4 +1,5 @@
 import { db } from "../../db/index.js";
+import { withTransaction } from "../../db/transaction.js";
 import { badRequest, conflict, notFound } from "../../http/errors.js";
 import type { Connection } from "../../types/db.js";
 import * as inventoryRepo from "./inventory.repository.js";
@@ -118,7 +119,7 @@ export async function getInventory(userId: string): Promise<Inventory> {
 
 
 export async function sellStack(userId: string, { itemType, itemId, rarityId, quantity }: VendorSellRequest): Promise<VendorSellResult> {
-    return db.transaction(async (tx) => {
+    return withTransaction(async (tx) => {
         const inventoryId = await inventoryRepo.findUserInventoryId(userId, tx);
         if (!inventoryId) throw badRequest("not_enough_items"); 
 
@@ -169,7 +170,7 @@ export async function addGoldToUsers(payouts: { userId: string; amount: number }
 
 
 export async function increaseMaxSpace(userId: string, conn: Connection = db) {
-    return conn.transaction(async (tx) => {
+    return withTransaction(async (tx) => {
         const inv = await inventoryRepo.findInventoryByUser(userId, tx);
         if (!inv) throw notFound("inventory_not_found");
 
@@ -180,5 +181,5 @@ export async function increaseMaxSpace(userId: string, conn: Connection = db) {
         const { remainingGold } = await takeGold(userId, goldCost, { type: "inventory-upgrade" }, tx);
 
         return { maxSpace, gold: remainingGold, goldCost };
-    });
+    }, { conn });
 }

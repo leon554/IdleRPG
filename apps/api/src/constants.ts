@@ -95,3 +95,8 @@ export const ECONOMY = {
     AGGREGATE_INTERVAL_MS: 15 * MINUTE_MS,
     AGGREGATE_LOCK_KEY: 724_101,
 } as const;
+
+export const TRANSACTION = {
+    MAX_ATTEMPTS: 3,
+    RETRY_BASE_DELAY_MS: 20,
+} as const;

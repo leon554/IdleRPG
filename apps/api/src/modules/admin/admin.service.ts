@@ -3,6 +3,7 @@ import {
     type AdminItemRef, type AdminUserDetail, type AdminUserPage, type AdminUserSummary, type BanDurationHours,
 } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
+import { withTransaction } from "../../db/transaction.js";
 import { badRequest, notFound } from "../../http/errors.js";
 import type { Connection } from "../../types/db.js";
 import * as adminRepo from "./admin.repository.js";
@@ -61,24 +62,24 @@ export async function getUserDetail(userId: string): Promise<AdminUserDetail> {
 
 export async function banUser(adminId: string, userId: string, reason: string, durationHours: BanDurationHours | null, conn: Connection = db) {
     if (adminId === userId) throw badRequest("cannot_ban_admin");
-    await conn.transaction(async (tx) => {
+    await withTransaction(async (tx) => {
         const target = await adminRepo.lockUser(userId, tx);
         if (!target) throw notFound("user_not_found");
         if (target.role === "admin") throw badRequest("cannot_ban_admin");
         const now = new Date();
         const until = durationHours === null ? null : new Date(now.getTime() + durationHours * HOUR_MS);
         await adminRepo.setBan(userId, reason, now, until, tx);
-    });
+    }, { conn });
     return getUserDetail(userId);
 }
 
 export async function unbanUser(userId: string, conn: Connection = db) {
-    await conn.transaction(async (tx) => {
+    await withTransaction(async (tx) => {
         const target = await adminRepo.lockUser(userId, tx);
         if (!target) throw notFound("user_not_found");
         if (!target.bannedAt) throw badRequest("user_not_banned");
         await adminRepo.clearBan(userId, tx);
-    });
+    }, { conn });
     return getUserDetail(userId);
 }
 

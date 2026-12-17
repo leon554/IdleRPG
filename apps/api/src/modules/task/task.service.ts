@@ -1,5 +1,6 @@
 import { calculateCraftXp, calculateXp, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimData, type QuestEvent, type Rarity, type Resource, type TaskTarget } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
+import { withTransaction } from "../../db/transaction.js";
 import { isUniqueViolation, lockUser } from "../../db/helpers.js";
 import type { Connection } from "../../types/db.js";
 import { badRequest, conflict, forbidden, notFound } from "../../http/errors.js";
@@ -17,7 +18,7 @@ type RotationAction = Pick<Action, "progressMultiplier" | "qualityMultiplier" | 
 export async function createTask(userId: string, target: TaskTarget, actionIds: string[]) {
     let outcome;
     try {
-        outcome = await db.transaction(async (tx) => {
+        outcome = await withTransaction(async (tx) => {
             await lockUser(userId, tx);
             const current = await taskRepo.findTaskByUserForUpdate(userId, tx);
             const claim = current ? await claimLockedTask(userId, current, tx) : null;
@@ -88,7 +89,7 @@ export async function getActiveTaskCategoryId(userId: string, conn: Connection =
 }
 
 export async function claimTask(userId: string): Promise<ClaimData> {
-    return db.transaction(async (tx) => {
+    return withTransaction(async (tx) => {
         const task = await taskRepo.findTaskByUserForUpdate(userId, tx);
         if (!task) throw notFound("no_active_task");
         return claimLockedTask(userId, task, tx);
@@ -279,7 +280,7 @@ async function findRecipeOutput(recipe: Recipe, tx: Connection) {
 }
 
 export async function stopTask(userId: string): Promise<ClaimData | null> {
-    return db.transaction(async (tx) => {
+    return withTransaction(async (tx) => {
         const task = await taskRepo.findTaskByUserForUpdate(userId, tx);
         if (!task) throw notFound("no_active_task");
 
@@ -306,7 +307,7 @@ export async function expireOverdueTasks(): Promise<number> {
 }
 
 async function expireTask(userId: string, lastClaimedBefore: Date): Promise<boolean> {
-    return db.transaction(async (tx) => {
+    return withTransaction(async (tx) => {
         const task = await taskRepo.findTaskByUserForUpdate(userId, tx);
         if (!task || task.lastClaimedAt > lastClaimedBefore) return false;
 

@@ -1,5 +1,5 @@
 import type { AuthUser, UpdateProfileStringResult } from "@idlerpg/shared";
-import { db } from "../../db/index.js";
+import { withTransaction } from "../../db/transaction.js";
 import { isUniqueViolation } from "../../db/helpers.js";
 import { badRequest, conflict, forbidden, HttpError, notFound, tooManyRequests, unauthorized } from "../../http/errors.js";
 import { Util } from "../../util/generalUtil/util.js";
@@ -22,7 +22,7 @@ export async function signUp(data: { userName: string; email: string; password: 
     const emailCode = generateEmailCode();
 
     try {
-        await db.transaction(async (tx) => {
+        await withTransaction(async (tx) => {
             const user = await authRepo.insertUser({
                 userName: data.userName,
                 email: data.email,
@@ -63,7 +63,7 @@ export async function verifyEmailCode(user: AuthUser, emailCode: string) {
     if (latestCode.attempts >= AUTH.MAX_EMAIL_CODE_ATTEMPTS) throw tooManyRequests("too_many_attempts");
 
     if (emailCodesMatch(emailCode, latestCode.tokenHash)) {
-        await db.transaction(async (tx) => {
+        await withTransaction(async (tx) => {
             await authRepo.markEmailVerified(user.id, tx);
             await authRepo.deleteEmailVerifications(user.id, PURPOSE, tx);
         });
@@ -104,7 +104,7 @@ export async function resetPassword(email: string, code: string, password: strin
 
     const passwordHash = await hashPassword(password);
 
-    await db.transaction(async (tx) => {
+    await withTransaction(async (tx) => {
         const consumed = await authRepo.deleteEmailVerificationById(attempt.id, tx);
         if (!consumed) throw invalidCode;
 
@@ -165,7 +165,7 @@ async function sendNewEmailCode(userId: string, purpose: Purpose) {
 
     const emailCode = generateEmailCode();
 
-    await db.transaction(async (tx) => {
+    await withTransaction(async (tx) => {
         await authRepo.deleteEmailVerifications(userId, purpose, tx);
         await authRepo.insertEmailVerification({
             userId,
@@ -209,7 +209,7 @@ export async function deleteAccount(userId: string, password: string) {
 
     if (!passwordHash || !passwordOk) throw forbidden("wrong_password");
 
-    await db.transaction(async (tx) => {
+    await withTransaction(async (tx) => {
         await inventoryService.forfeitAllGold(userId, tx);
         const deleted = await authRepo.deleteUser(userId, tx);
         if (!deleted) throw unauthorized();

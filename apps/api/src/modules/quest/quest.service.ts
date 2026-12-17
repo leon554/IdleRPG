@@ -1,5 +1,6 @@
 import { QUESTS, type QuestCounters, type QuestEvent, type QuestId, type CategoryId, QuestUtils, type APIGetQuestReturn, type QuestRow, type QuestDef } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
+import { withTransaction } from "../../db/transaction.js";
 import { badRequest, conflict, forbidden, notFound } from "../../http/errors.js";
 import type { Connection } from "../../types/db.js";
 import * as inventoryService from "../inventory/inventory.service.js";
@@ -25,7 +26,7 @@ export async function recordEvents(userId: string, events: QuestEvent[], conn: C
 }
 
 export async function claimQuest(userId: string, questId: string, conn: Connection = db) {
-    return conn.transaction(async (tx) => {
+    return withTransaction(async (tx) => {
         if(!Object.hasOwn(QUESTS, questId)) throw notFound("quest_not_found", { questId })
 
         const quest = await questRepo.getQuest(userId, questId, tx)
@@ -63,7 +64,7 @@ export async function claimQuest(userId: string, questId: string, conn: Connecti
                 await progressService.addXp(userId, reward.categoryId, reward.amount, tx)
             }
         }
-    });
+    }, { conn });
 }
 
 

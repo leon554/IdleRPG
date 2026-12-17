@@ -3,7 +3,7 @@ import {
     type EconomyDay, type EconomyOverview, type EconomyRangeDays, type EconomySnapshot, type GoldFlowTotal, type GoldLedgerType,
     type ItemMarketDetail, type ItemMarketList, type ItemMarketSort, type ItemMarketSummary, type MarketTotals,
 } from "@idlerpg/shared";
-import { db } from "../../db/index.js";
+import { withTransaction } from "../../db/transaction.js";
 import { notFound } from "../../http/errors.js";
 import { DAY_MS, ECONOMY } from "../../constants.js";
 import * as economyRepo from "./economy.repository.js";
@@ -12,7 +12,7 @@ export async function aggregateEconomy(now: Date = new Date()) {
     const today = toUtcDay(now);
     const yesterday = addDays(today, -1);
 
-    return db.transaction(async (tx) => {
+    return withTransaction(async (tx) => {
         if (!(await economyRepo.tryLock(ECONOMY.AGGREGATE_LOCK_KEY, tx))) return { skipped: true as const };
 
         const [latestGoldFlow, latestItems, earliestLedger, earliestTrade] = await Promise.all([

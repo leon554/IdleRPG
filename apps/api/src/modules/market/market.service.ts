@@ -1,5 +1,6 @@
 import { type Connection } from "../../types/db.js";
 import { db } from "../../db/index.js";
+import { withTransaction } from "../../db/transaction.js";
 import type { CreateListingResult, MarketOrder, MarketStats, OrderType } from "@idlerpg/shared";
 import * as marketRepo from "./market.repository.js"
 import * as inventoryService from "../inventory/inventory.service.js"
@@ -20,7 +21,7 @@ const MATCHING_SIDE = { buy: "sell", sell: "buy" } as const satisfies Record<Ord
 export async function createMarketListing(userId: string, orderInfo: MarketOrder, conn: Connection = db): Promise<CreateListingResult> {
     const item = parseItem(orderInfo);
 
-    const result = await conn.transaction(async (tx) => {
+    const result = await withTransaction(async (tx) => {
         await inventoryService.takeGold(userId, calculateListingFee(orderInfo.unitPrice, orderInfo.quantity), { type: "market-listing-fee" }, tx)
 
         const filled = await autoFillListing(userId, item, orderInfo, tx)
@@ -33,7 +34,7 @@ export async function createMarketListing(userId: string, orderInfo: MarketOrder
         else await inventoryService.takeGold(userId, orderInfo.unitPrice * listed, { type: "market-escrow", refId: listingId }, tx)
 
         return { filled, listed }
-    });
+    }, { conn });
 
     if (result.filled > 0) priceHistoryCache.invalidatePrefix(priceHistoryKey(item, orderInfo.rarityId));
     return result;
@@ -109,7 +110,7 @@ export async function getMarketSummary(): Promise<MarketSummary[]> {
 }
 
 export async function cancelMarketListing(userId: string, listingId: string, conn: Connection = db) {
-    await conn.transaction(async (tx) => {
+    await withTransaction(async (tx) => {
         const listing = await marketRepo.findListing(listingId, tx)
         if (!listing || listing.userId !== userId) throw notFound("listing_not_found");
         if (listing.status !== "active") throw badRequest("listing_not_active");
@@ -121,7 +122,7 @@ export async function cancelMarketListing(userId: string, listingId: string, con
         }
 
         await marketRepo.markListingCancelled(listingId, tx)
-    });
+    }, { conn });
 }
 
 async function giveItems(userId: string, item: ListingItem, rarityId: string, amount: number, tx: Connection) {
@@ -135,7 +136,7 @@ async function takeItems(userId: string, item: ListingItem, rarityId: string, am
 }
 
 export async function fillListing(userId: string, listingId: string, amount: number, conn: Connection = db): Promise<FillResult> {
-    const { result, historyKey } = await conn.transaction(async (tx) => {
+    const { result, historyKey } = await withTransaction(async (tx) => {
         const listing = await marketRepo.findListing(listingId, tx);  
 
         if (!listing) throw notFound("listing_not_found");
@@ -186,7 +187,7 @@ export async function fillListing(userId: string, listingId: string, amount: num
             result: { listingId, filled: amount, total, remainingQuantity: remaining },
             historyKey: priceHistoryKey(item, listing.rarityId),
         };
-    });
+    }, { conn });
 
     priceHistoryCache.invalidatePrefix(historyKey);
     return result;
@@ -224,7 +225,7 @@ export async function getMarketStats(): Promise<MarketStats> {
 export async function settleExpiredListings(batchSize = 100): Promise<number> {
     let settled = 0;
     for (;;) {
-        const count = await db.transaction(async (tx) => {
+        const count = await withTransaction(async (tx) => {
             const expired = await marketRepo.lockExpiredListings(batchSize, tx);
 
             for (const listing of expired) {

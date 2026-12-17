@@ -1,6 +1,7 @@
 import * as lotteryRepo from "./lottery.repository.js"
 import type { Lottery, LotteryEntry } from "@idlerpg/shared/src/gameData/types.js"
 import { db } from "../../db/index.js"
+import { withTransaction } from "../../db/transaction.js";
 import type { Connection } from "../../types/db.js"
 import { badRequest, conflict, notFound } from "../../http/errors.js"
 import { LOTTERY, LOTTERY_CREATION_DATA } from "../../constants.js"
@@ -52,7 +53,7 @@ export async function getLotteries(userId: string): Promise<APIGetLotteryReturn>
 }
 
 export async function addTickets(userId: string, lotteryId: string, amount: number, conn: Connection = db){
-    await conn.transaction(async (tx) => {
+    await withTransaction(async (tx) => {
         const lottery = await lotteryRepo.getLottery(lotteryId, tx)
         if(!lottery) throw notFound("lottery_not_found")
         if(lottery.drawnAt || lottery.drawTime.getTime() <= Date.now()) throw conflict("lottery_closed")
@@ -63,11 +64,11 @@ export async function addTickets(userId: string, lotteryId: string, amount: numb
         await inventoryService.takeGold(userId, amount * lottery.ticketPrice, { type: "lottery-ticket", refId: lotteryId }, tx)
         const entry = await lotteryRepo.addTickets(userId, lotteryId, amount, lottery.maxUserTickets, tx)
         if(!entry) throw limitError
-    })
+    }, { conn })
 }
 
 export async function drawLotteries(conn: Connection = db){
-    await conn.transaction(async (tx) => {
+    await withTransaction(async (tx) => {
         const lotteries = await lotteryRepo.getPendingLotteries(tx)
         if(lotteries.length === 0) return
 
@@ -96,7 +97,7 @@ export async function drawLotteries(conn: Connection = db){
         }
 
         await createLottery(LOTTERY_CREATION_DATA(), tx)
-    })
+    }, { conn })
 }
 
 async function notifyTicketHolders(lotteryNumber: number, totalTickets: number, ticketHolders: LotteryEntry[], payouts: { userId: string; amount: number }[], conn: Connection,){

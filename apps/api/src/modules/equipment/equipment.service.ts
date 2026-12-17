@@ -1,6 +1,7 @@
 import type { EquipmentId, EquippedSlot, EquipRequest, RarityId, UnequipRequest } from "@idlerpg/shared";
 import { equipmentFitsCategory } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
+import { withTransaction } from "../../db/transaction.js";
 import { lockUser } from "../../db/helpers.js";
 import { badRequest, conflict, forbidden, notFound } from "../../http/errors.js";
 import type { Connection } from "../../types/db.js";
@@ -19,7 +20,7 @@ export async function getEquipment(userId: string, conn: Connection = db): Promi
 }
 
 export async function equip(userId: string, { slotId, equipmentId, rarityId }: EquipRequest): Promise<EquippedSlot[]> {
-    return db.transaction(async (tx) => {
+    return withTransaction(async (tx) => {
         await lockUser(userId, tx);
         const slot = await findUnlockedSlot(userId, slotId, tx);
 
@@ -51,7 +52,7 @@ export async function equip(userId: string, { slotId, equipmentId, rarityId }: E
 }
 
 export async function unequip(userId: string, { slotId }: UnequipRequest): Promise<EquippedSlot[]> {
-    return db.transaction(async (tx) => {
+    return withTransaction(async (tx) => {
         await lockUser(userId, tx);
         await findUnlockedSlot(userId, slotId, tx);
 

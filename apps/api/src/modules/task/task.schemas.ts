@@ -9,7 +9,7 @@ export const gatherTaskSchema = {
 
 export const craftTaskSchema = {
     recipeId: str(),
-    craftCount: int(1, Infinity),
+    craftCount: int(1, 1_000_000),
     actionIds: arrayOf(str(), 1, TASK.MAX_ACTIONS),
     inputs: optional(arrayOf(object({ resourceId: str(), rarityId: str() }), 0, 50)),
 } satisfies Schema;

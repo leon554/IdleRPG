@@ -16,6 +16,7 @@ export default function AuthLayout() {
             <Stack.Protected guard={loggedOut}>
                 <Stack.Screen name="login" />
                 <Stack.Screen name="signup" />
+                <Stack.Screen name="forgot-password" />
             </Stack.Protected>
             <Stack.Protected guard={!loggedOut}>
                 <Stack.Screen name="verify-email" />

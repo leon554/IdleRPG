@@ -13,6 +13,7 @@ const MESSAGES = {
     resend_cooldown: "Please wait before requesting a new code.",
     wrong_code: "That code is incorrect. Try again.",
     code_expired: "That code has expired. Request a new one.",
+    invalid_or_expired_code: "That code is wrong or has expired. Check it or request a new one.",
     invalid_credentials: "Email or password is incorrect.",
     already_verified: "Your email is already verified.",
     wrong_password: "That password is incorrect.",

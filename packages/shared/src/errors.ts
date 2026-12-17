@@ -10,6 +10,7 @@ export const ERROR_CODES = [
   "resend_cooldown",
   "wrong_code",
   "code_expired",
+  "invalid_or_expired_code",
   "invalid_credentials",
   "already_verified",
   "wrong_password",

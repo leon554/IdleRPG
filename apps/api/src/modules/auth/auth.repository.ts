@@ -1,13 +1,11 @@
-import { and, desc, eq, gt, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, lt, lte, sql } from "drizzle-orm";
 import type { AuthRow } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { firstOrNull } from "../../db/helpers.js";
 import { emailVerification, session, users } from "../../db/schema.js";
 import type { Connection } from "../../types/db.js";
 import type { EmailVerificationPurpose } from "../../constants.js";
-
-type Purpose = (typeof EmailVerificationPurpose)[keyof typeof EmailVerificationPurpose];
-
+import type { Purpose } from "./auth.types.js";
 
 export async function insertUser(values: { userName: string; email: string; passwordHash: string; profileString: string }, conn: Connection = db) {
     const [user] = await conn.insert(users).values(values).returning({ id: users.id });
@@ -16,6 +14,11 @@ export async function insertUser(values: { userName: string; email: string; pass
 
 export async function findUserById(userId: string, conn: Connection = db) {
     const rows = await conn.select().from(users).where(eq(users.id, userId));
+    return firstOrNull(rows)
+}
+
+export async function findUserIdByEmail(email: string, conn: Connection = db) {
+    const rows = await conn.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
     return firstOrNull(rows)
 }
 
@@ -28,8 +31,12 @@ export async function findUserCredentialsByEmail(email: string, conn: Connection
     return firstOrNull(rows)
 }
 
+export async function updatePasswordHash(userId: string, passwordHash: string, conn: Connection = db) {
+    await conn.update(users).set({ passwordHash }).where(eq(users.id, userId));
+}
+
 export async function markEmailVerified(userId: string, conn: Connection = db) {
-    await conn.update(users).set({ emailVerifiedAt: new Date() }).where(eq(users.id, userId));
+    await conn.update(users).set({ emailVerifiedAt: new Date() }).where(and(eq(users.id, userId), isNull(users.emailVerifiedAt)));
 }
 
 
@@ -68,6 +75,10 @@ export async function deleteSession(userId: string, sessionHash: string, conn: C
     await conn.delete(session).where(and(eq(session.userId, userId), eq(session.sessionHash, sessionHash)));
 }
 
+export async function deleteAllSessions(userId: string, conn: Connection = db) {
+    await conn.delete(session).where(eq(session.userId, userId));
+}
+
 export async function insertEmailVerification(
     values: { userId: string; purpose: Purpose; tokenHash: string; expiresAt: Date },
     conn: Connection = db,
@@ -94,6 +105,34 @@ export async function incrementEmailCodeAttempts(userId: string, verificationId:
         .update(emailVerification)
         .set({ attempts: sql`${emailVerification.attempts} + 1` })
         .where(and(eq(emailVerification.userId, userId), eq(emailVerification.id, verificationId)));
+}
+
+export async function claimEmailCodeAttempt(userId: string, purpose: Purpose, now: Date, maxAttempts: number, conn: Connection = db) {
+    const latest = conn
+        .select({ id: emailVerification.id })
+        .from(emailVerification)
+        .where(and(eq(emailVerification.userId, userId), eq(emailVerification.purpose, purpose)))
+        .orderBy(desc(emailVerification.createdAt))
+        .limit(1);
+
+    const rows = await conn
+        .update(emailVerification)
+        .set({ attempts: sql`${emailVerification.attempts} + 1` })
+        .where(and(
+            inArray(emailVerification.id, latest),
+            lt(emailVerification.attempts, maxAttempts),
+            gt(emailVerification.expiresAt, now),
+        ))
+        .returning({ id: emailVerification.id, tokenHash: emailVerification.tokenHash });
+    return firstOrNull(rows)
+}
+
+export async function deleteEmailVerificationById(verificationId: string, conn: Connection = db) {
+    const rows = await conn
+        .delete(emailVerification)
+        .where(eq(emailVerification.id, verificationId))
+        .returning({ id: emailVerification.id });
+    return rows.length > 0
 }
 
 export async function deleteEmailVerifications(userId: string, purpose: Purpose, conn: Connection = db) {

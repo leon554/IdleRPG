@@ -5,6 +5,11 @@ import { AuthState, User, type BanFields, type UpdateProfileStringRequest, type 
 import {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode,} from "react";
 
 const DEFAULT_RESEND_COOLDOWN_MS = 60 * 1000;
+
+type SendCodeResult = { sent: boolean; retryAfter: number };
+
+const resendAvailableAtFrom = ({ retryAfter }: SendCodeResult) => Date.now() + retryAfter * 1000;
+
 export type PublicUser = Omit<User, "passwordHash" | "emailVerifiedAt" | keyof BanFields> & BanFields<string> & {
   emailVerifiedAt: string | null;
 };
@@ -19,6 +24,8 @@ type AuthContextType = {
   login: (email: string, password: string) => Promise<void>;
   verifyEmail: (code: string) => Promise<void>;
   resendCode: () => Promise<void>;
+  requestPasswordReset: (email: string) => Promise<number>;
+  resetPassword: (email: string, code: string, password: string) => Promise<void>;
   logOut: () => Promise<void>;
   deleteAccount: (password: string) => Promise<void>;
   updateProfileString: (profileString: string) => Promise<void>;
@@ -96,11 +103,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const resendCode = useCallback(async () => {
-        const { retryAfter } = await request<{ sent: boolean; retryAfter: number }>(
-            "/auth/send-new-email-code",
-            { method: "POST" },
-        );
-        setResendAvailableAt(Date.now() + retryAfter * 1000);
+        const result = await request<SendCodeResult>("/auth/send-new-email-code", { method: "POST" });
+        setResendAvailableAt(resendAvailableAtFrom(result));
+    }, []);
+
+    const requestPasswordReset = useCallback(async (email: string) => {
+        const result = await request<SendCodeResult>("/auth/forgot-password", {
+            method: "POST",
+            body: JSON.stringify({ email }),
+        });
+        return resendAvailableAtFrom(result);
+    }, []);
+
+    const resetPassword = useCallback(async (email: string, code: string, password: string) => {
+        await request("/auth/reset-password", {
+            method: "POST",
+            body: JSON.stringify({ email, code, password }),
+        });
     }, []);
 
     const logOut = useCallback(async () => {
@@ -137,12 +156,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             login,
             verifyEmail,
             resendCode,
+            requestPasswordReset,
+            resetPassword,
             logOut,
             deleteAccount,
             updateProfileString,
             reloadUser: loadUser,
         }),
-        [user, isLoading, authState, resendAvailableAt, signUp, login, verifyEmail, resendCode, logOut, deleteAccount, updateProfileString, loadUser],
+        [
+            user, isLoading, authState, resendAvailableAt, signUp, login, verifyEmail, resendCode,
+            requestPasswordReset, resetPassword, logOut, deleteAccount, updateProfileString, loadUser,
+        ],
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,12 +1,13 @@
 import { useRef, useState } from "react";
-import { Text, View } from "react-native";
-import { Button } from "../primitives/Button";
-import { Card } from "../primitives/Card";
-import { TextBox, TextBoxRef } from "../primitives/TextBox";
-import { useAuth } from "@/providers/AuthProvider";
-import { toast } from "../primitives/Toast";
-import { errorMessage } from "@/lib/api-service-layer/errors";
+import { AuthCard } from "./AuthCard";
 import { AuthLink } from "./AuthLink";
+import { EmailField, NewPasswordFields } from "./AuthFields";
+import { Button } from "../primitives/Button";
+import { TextBox, TextBoxRef } from "../primitives/TextBox";
+import { toast } from "../primitives/Toast";
+import { useAuth } from "@/providers/AuthProvider";
+import { useNewPassword } from "@/hooks/useNewPassword";
+import { useSubmit } from "@/hooks/useSubmit";
 import { randomProfileString } from "@idlerpg/shared";
 import ProfileIconCard from "../game/profile/ProfileIconCard";
 
@@ -14,42 +15,26 @@ export function SignupCard() {
     const [profileString, setProfileString] = useState(randomProfileString);
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
+    const newPassword = useNewPassword();
 
     const emailRef = useRef<TextBoxRef>(null);
     const passwordRef = useRef<TextBoxRef>(null);
-    const confirmRef = useRef<TextBoxRef>(null);
-
-    const [submitting, setSubmitting] = useState(false);
 
     const authContext = useAuth()
 
-    const passwordsMatch = confirmPassword.length === 0 || password === confirmPassword;
-    const canSubmit = username.trim() !== "" && email.trim() !== "" && password !== "" && password === confirmPassword;
+    const canSubmit = username.trim() !== "" && email.trim() !== "" && newPassword.isComplete;
 
-    const handleSignup = async () => {
-        if (submitting) return;
-        if (password !== confirmPassword) {
+    const { submitting, submit } = useSubmit(async () => {
+        if (!newPassword.matches) {
             toast.error("Passwords don't match.")
             return
         }
-        setSubmitting(true)
-        try {
-            await authContext.signUp(username, email, password, profileString)
-            toast.success("Account created. Check your email for a code.")
-        } catch (error) {
-            toast.error(errorMessage(error))
-        } finally {
-            setSubmitting(false)
-        }
-    };
+        await authContext.signUp(username, email, newPassword.password, profileString)
+        toast.success("Account created. Check your email for a code.")
+    });
 
     return (
-        <Card className="gap-4 p-6 w-[80%] ">
-            <View className="gap-1 items-center">
-                <Text className="text-2xl font-bold text-textPrimary">Create account</Text>
-            </View>
+        <AuthCard title="Create account">
             <ProfileIconCard profileString={profileString} onChange={setProfileString}/>
             <TextBox
                 label="Username"
@@ -63,56 +48,25 @@ export function SignupCard() {
                 onSubmitEditing={() => emailRef.current?.focus()}
             />
 
-            <TextBox
+            <EmailField
                 ref={emailRef}
-                label="Email"
                 value={email}
                 onChangeText={setEmail}
-                placeholder="you@example.com"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-                autoCorrect={false}
                 returnKeyType="next"
                 onSubmitEditing={() => passwordRef.current?.focus()}
             />
 
-            <TextBox
-                ref={passwordRef}
-                label="Password"
-                value={password}
-                onChangeText={setPassword}
-                placeholder="Create a password"
-                secureTextEntry
-                autoCapitalize="none"
-                autoComplete="new-password"
-                returnKeyType="next"
-                onSubmitEditing={() => confirmRef.current?.focus()}
-            />
-
-            <TextBox
-                ref={confirmRef}
-                label="Confirm password"
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                placeholder="Re-enter your password"
-                secureTextEntry
-                autoCapitalize="none"
-                autoComplete="new-password"
-                returnKeyType="done"
-                onSubmitEditing={handleSignup}
-                error={passwordsMatch ? undefined : "Passwords don't match."}
-            />
+            <NewPasswordFields ref={passwordRef} state={newPassword} onSubmitEditing={submit} />
 
             <Button
                 title="Sign up"
                 fullWidth
                 loading={submitting}
                 disabled={!canSubmit}
-                onPress={handleSignup}
+                onPress={submit}
             />
 
             <AuthLink prompt="Already have an account?" label="Log in" href="/login"/>
-        </Card>
+        </AuthCard>
     );
 }

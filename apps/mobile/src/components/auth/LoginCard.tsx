@@ -1,49 +1,27 @@
 import { useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import { AuthCard } from "./AuthCard";
 import { AuthLink } from "./AuthLink";
+import { EmailField } from "./AuthFields";
 import { Button } from "../primitives/Button";
-import { Card } from "../primitives/Card";
 import { TextBox, TextBoxRef } from "../primitives/TextBox";
 import { useAuth } from "@/providers/AuthProvider";
-import { toast } from "../primitives/Toast";
-import { errorMessage } from "@/lib/api-service-layer/errors";
+import { useSubmit } from "@/hooks/useSubmit";
 
 export function LoginCard() {
-    const [email, setEmail] = useState("");
+    const params = useLocalSearchParams<{ email?: string }>();
+    const [email, setEmail] = useState(params.email ?? "");
     const [password, setPassword] = useState("");
     const passwordRef = useRef<TextBoxRef>(null);
 
-    const [submitting, setSubmitting] = useState(false);
-
     const auth = useAuth()
-
-    const handleLogin = async () => {
-        if (submitting) return;
-        setSubmitting(true)
-        try {
-            await auth.login(email, password)
-        } catch (error) {
-            toast.error(errorMessage(error))
-        } finally {
-            setSubmitting(false)
-        }
-    };
+    const { submitting, submit } = useSubmit(() => auth.login(email, password));
 
     return (
-        <Card className="gap-4 p-6 w-[80%]">
-            <View className="gap-1 items-center">
-                <Text className="text-2xl font-bold text-textPrimary">Welcome back</Text>
-            </View>
-
-            <TextBox
-                label="Email"
+        <AuthCard title="Welcome back">
+            <EmailField
                 value={email}
                 onChangeText={setEmail}
-                placeholder="you@example.com"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-                autoCorrect={false}
                 returnKeyType="next"
                 onSubmitEditing={() => passwordRef.current?.focus()}
             />
@@ -57,8 +35,9 @@ export function LoginCard() {
                 secureTextEntry
                 autoCapitalize="none"
                 autoComplete="password"
+                autoFocus={!!params.email}
                 returnKeyType="done"
-                onSubmitEditing={handleLogin}
+                onSubmitEditing={submit}
             />
 
             <Button
@@ -66,10 +45,15 @@ export function LoginCard() {
                 fullWidth
                 loading={submitting}
                 disabled={email.trim() === "" || password === ""}
-                onPress={handleLogin}
+                onPress={submit}
             />
 
+            <AuthLink
+                prompt="Forgot your password?"
+                label="Reset it"
+                href={{ pathname: "/forgot-password", params: { email: email.trim() } }}
+            />
             <AuthLink prompt="New here?" label="Create an account" href="/signup"/>
-        </Card>
+        </AuthCard>
     );
 }

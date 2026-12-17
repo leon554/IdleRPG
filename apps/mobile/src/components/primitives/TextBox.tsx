@@ -3,7 +3,7 @@ import { Pressable, Text, TextInput, TextInputProps, View } from "react-native";
 import { colors } from "@/theme";
 import { ComponentRef } from "react";
 
-type TextBoxProps = TextInputProps & {
+export type TextBoxProps = TextInputProps & {
     label?: string;
     helperText?: string;
     error?: string;

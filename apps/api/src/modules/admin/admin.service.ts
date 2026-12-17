@@ -6,31 +6,7 @@ import { db } from "../../db/index.js";
 import { badRequest, notFound } from "../../http/errors.js";
 import type { Connection } from "../../types/db.js";
 import * as adminRepo from "./admin.repository.js";
-
-const iso = (d: Date) => d.toISOString();
-const isoOrNull = (d: Date | null) => (d ? d.toISOString() : null);
-
-type SummaryRow = Awaited<ReturnType<typeof adminRepo.searchUsers>>["rows"][number];
-
-const toSummary = (row: SummaryRow): AdminUserSummary => ({
-    id: row.id,
-    userName: row.userName,
-    email: row.email,
-    role: row.role,
-    emailVerifiedAt: isoOrNull(row.emailVerifiedAt),
-    createdAt: iso(row.createdAt),
-    lastLoggedIn: iso(row.lastLoggedIn),
-    bannedAt: isoOrNull(row.bannedAt),
-    bannedUntil: isoOrNull(row.bannedUntil),
-});
-
-const itemRef = (row: { resourceId: string | null; equipmentId: string | null; itemName: string; rarityId: string; rarityName: string }): AdminItemRef => ({
-    kind: row.resourceId ? "resource" : "equipment",
-    id: (row.resourceId ?? row.equipmentId)!,
-    name: row.itemName,
-    rarityId: row.rarityId,
-    rarityName: row.rarityName,
-});
+import { HOUR_MS } from "../../constants.js";
 
 export async function searchUsers(search: string | undefined, page = 1): Promise<AdminUserPage> {
     const { rows, total } = await adminRepo.searchUsers(search, ADMIN_USER_PAGE_SIZE, (page - 1) * ADMIN_USER_PAGE_SIZE);
@@ -83,8 +59,6 @@ export async function getUserDetail(userId: string): Promise<AdminUserDetail> {
     };
 }
 
-const HOUR_MS = 3_600_000;
-
 export async function banUser(adminId: string, userId: string, reason: string, durationHours: BanDurationHours | null, conn: Connection = db) {
     if (adminId === userId) throw badRequest("cannot_ban_admin");
     await conn.transaction(async (tx) => {
@@ -107,3 +81,30 @@ export async function unbanUser(userId: string, conn: Connection = db) {
     });
     return getUserDetail(userId);
 }
+
+const iso = (d: Date) => d.toISOString();
+const isoOrNull = (d: Date | null) => (d ? d.toISOString() : null);
+
+type SummaryRow = Awaited<ReturnType<typeof adminRepo.searchUsers>>["rows"][number];
+
+const toSummary = (row: SummaryRow): AdminUserSummary => ({
+    id: row.id,
+    userName: row.userName,
+    email: row.email,
+    role: row.role,
+    emailVerifiedAt: isoOrNull(row.emailVerifiedAt),
+    createdAt: iso(row.createdAt),
+    lastLoggedIn: iso(row.lastLoggedIn),
+    bannedAt: isoOrNull(row.bannedAt),
+    bannedUntil: isoOrNull(row.bannedUntil),
+});
+
+const itemRef = (row: { resourceId: string | null; equipmentId: string | null; itemName: string; rarityId: string; rarityName: string }): AdminItemRef => ({
+    kind: row.resourceId ? "resource" : "equipment",
+    id: (row.resourceId ?? row.equipmentId)!,
+    name: row.itemName,
+    rarityId: row.rarityId,
+    rarityName: row.rarityName,
+});
+
+

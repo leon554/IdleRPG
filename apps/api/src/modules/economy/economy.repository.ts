@@ -13,7 +13,7 @@ export async function tryLock(key: number, conn: Connection) {
     return result.rows[0]?.locked === true;
 }
 
-export async function latestFlowDay(conn: Connection) {
+export async function latestGoldFlowDay(conn: Connection) {
     const result = await conn.execute<{ day: string | null }>(sql`select max("day")::text as day from "dailyGoldFlow"`);
     return result.rows[0]?.day ?? null;
 }
@@ -88,7 +88,7 @@ export async function writeSnapshot(today: string, conn: Connection) {
     `);
 }
 
-export async function findFlows(fromDay: string, toDay: string, conn: Connection = db) {
+export async function findGoldFlows(fromDay: string, toDay: string, conn: Connection = db) {
     return conn.select().from(dailyGoldFlow)
         .where(and(gte(dailyGoldFlow.day, fromDay), lte(dailyGoldFlow.day, toDay)))
         .orderBy(asc(dailyGoldFlow.day));
@@ -107,13 +107,13 @@ export async function findDailyMarketTotals(fromDay: string, toDay: string, conn
         .groupBy(dailyItemMarketStats.day);
 }
 
-export async function findSnapshots(fromDay: string, toDay: string, conn: Connection = db) {
+export async function findEconomySnapshots(fromDay: string, toDay: string, conn: Connection = db) {
     return conn.select().from(dailyEconomySnapshot)
         .where(and(gte(dailyEconomySnapshot.day, fromDay), lte(dailyEconomySnapshot.day, toDay)))
         .orderBy(asc(dailyEconomySnapshot.day));
 }
 
-export async function findLatestSnapshot(conn: Connection = db) {
+export async function findLatestEconomySnapshot(conn: Connection = db) {
     const rows = await conn.select().from(dailyEconomySnapshot).orderBy(desc(dailyEconomySnapshot.day)).limit(1);
     return firstOrNull(rows);
 }

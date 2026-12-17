@@ -21,7 +21,7 @@ export default function LogoutCard() {
             <Button
                 title="Log out"
                 onPress={logOut}
-                size="sm"
+                size="md"
                 fullWidth
                 variant="secondary"
             />

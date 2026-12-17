@@ -50,14 +50,14 @@ export function BuyTicketsModal({ lottery, onClose }: { lottery: LotteryOverview
                 onChangeText={setAmountText}
                 onChangeNumber={setAmount}
             />
+            {typeof problem === "string" ? <Text className="text-danger text-xs">{problem}</Text> : problem}
+            <Button title="Buy tickets" fullWidth loading={buying} disabled={!!problem} onPress={buy} size="md"/>
             <View className="flex-row justify-between">
                 <Text className="text-textMuted text-xs">
                     You hold {lottery.yourTickets.toLocaleString()} / {lottery.maxUserTickets.toLocaleString()}
                 </Text>
                 <Gold prefix="Cost " amount={cost} exact />
             </View>
-            {typeof problem === "string" ? <Text className="text-danger text-xs">{problem}</Text> : problem}
-            <Button title="Buy tickets" fullWidth loading={buying} disabled={!!problem} onPress={buy} size="sm"/>
         </Modal>
     );
 }

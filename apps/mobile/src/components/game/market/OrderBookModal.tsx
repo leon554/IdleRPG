@@ -108,7 +108,7 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef & { na
                             `Sell ${GameDataUtil.formatCompactNumber(amount ?? 0)} for ${GameDataUtil.formatCompactNumber((amount ?? 0) * selectedListing.unitPrice)}` :
                             `Buy ${GameDataUtil.formatCompactNumber(amount ?? 0)} for ${GameDataUtil.formatCompactNumber((amount ?? 0) * selectedListing.unitPrice)}`}
                         rightIcon={<CoinIcon />}
-                        size="sm"
+                        size="md"
                         fullWidth
                         disabled={!amount}
                         loading={listingStatus == "loading"}

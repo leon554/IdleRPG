@@ -40,21 +40,21 @@ export default function ProfilePictureSettings() {
                     <Button
                         title='New colour'
                         onPress={() => setDraft(withRandomColor(draft))}
-                        size='sm'
+                        size='md'
                         variant='secondary'
                         className='flex-1'
                     />
                     <Button
                         title='New shape'
                         onPress={() => setDraft(withRandomShape(draft))}
-                        size='sm'
+                        size='md'
                         variant='secondary'
                         className='flex-1'
                     />
                 </View>
                 <Button
                     title={hasChanges ? 'Save avatar' : 'Saved'}
-                    size='sm'
+                    size='md'
                     fullWidth
                     loading={saving}
                     disabled={!hasChanges}

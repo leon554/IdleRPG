@@ -36,7 +36,7 @@ export default function DeleteAccountCard() {
             <Button
                 title="Delete account"
                 onPress={() => setOpen(true)}
-                size="sm"
+                size="md"
                 fullWidth
                 variant="danger"
             />

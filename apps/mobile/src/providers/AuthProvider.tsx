@@ -104,9 +104,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const logOut = useCallback(async () => {
+        clearToken()
         await request("/auth/logout", { method: "POST" });
-       clearToken()
-       setUser(null)
+        setUser(null)
     }, []);
 
     const deleteAccount = useCallback(async (password: string) => {

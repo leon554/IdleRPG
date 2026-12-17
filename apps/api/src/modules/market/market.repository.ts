@@ -102,7 +102,14 @@ const ACCEPTABLE_PRICE = {
 
 type MatchableOrder = Pick<MarketOrder, "rarityId" | "unitPrice">;
 
-export async function lockMatchingListings(side: OrderType, item: ListingItem, order: MatchableOrder, excludeUserId: string, conn: Connection) {
+export async function lockMatchingListings(
+    side: OrderType,
+    item: ListingItem,
+    order: MatchableOrder,
+    excludeUserId: string,
+    limit: number,
+    conn: Connection,
+) {
     return conn
         .select({ id: marketListing.id, quantity: marketListing.quantity })
         .from(marketListing)
@@ -115,6 +122,7 @@ export async function lockMatchingListings(side: OrderType, item: ListingItem, o
             ACCEPTABLE_PRICE[side](order.unitPrice),
         ))
         .orderBy(...BEST_PRICE_FIRST[side])
+        .limit(limit)
         .for("update", { skipLocked: true });
 }
 

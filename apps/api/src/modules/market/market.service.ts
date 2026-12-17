@@ -41,14 +41,20 @@ export async function createMarketListing(userId: string, orderInfo: MarketOrder
 }
 
 async function autoFillListing(userId: string, item: ListingItem, order: MarketOrder, tx: Connection): Promise<number> {
-    const matches = await marketRepo.lockMatchingListings(MATCHING_SIDE[order.orderType], item, order, userId, tx)
-
+    const side = MATCHING_SIDE[order.orderType]
     let filled = 0
-    for (const listing of matches) {
-        if (filled === order.quantity) break
-        const units = Math.min(order.quantity - filled, listing.quantity)
-        await fillListing(userId, listing.id, units, tx)
-        filled += units
+
+    while (filled < order.quantity) {
+        const batch = await marketRepo.lockMatchingListings(side, item, order, userId, MARKET.MATCH_BATCH_SIZE, tx)
+
+        for (const listing of batch) {
+            if (filled === order.quantity) break
+            const units = Math.min(order.quantity - filled, listing.quantity)
+            await fillListing(userId, listing.id, units, tx)
+            filled += units
+        }
+
+        if (batch.length < MARKET.MATCH_BATCH_SIZE) break
     }
     return filled
 }

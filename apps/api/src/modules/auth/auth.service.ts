@@ -11,10 +11,17 @@ import {
 import * as authRepo from "./auth.repository.js";
 import * as inventoryService from "../inventory/inventory.service.js";
 import type { Purpose } from "./auth.types.js";
+import { env } from "../../env.js";
+import { getLogger } from "../../logging/requestContext.js";
 
 const PURPOSE = EmailVerificationPurpose.EmailVerification;
 const DUMMY_HASH = await hashPassword("timing-safety-placeholder");
 
+
+function logDevEmailCode(purpose: Purpose, emailCode: string, userId?: string) {
+    if (env.isProduction) return;
+    getLogger().debug({ purpose, userId, devCode: emailCode }, "email code issued");
+}
 
 export async function signUp(data: { userName: string; email: string; password: string; profileString: string }) {
     const passwordHash = await hashPassword(data.password);
@@ -49,7 +56,7 @@ export async function signUp(data: { userName: string; email: string; password: 
         throw err;
     }
 
-    console.log(emailCode)
+    logDevEmailCode(PURPOSE, emailCode);
 
     return { token: sessionToken };
 }
@@ -75,7 +82,7 @@ export async function verifyEmailCode(user: AuthUser, emailCode: string) {
 }
 
 export function sendForgotPasswordEmailCode(email: string) {
-    issuePasswordResetCode(email).catch((err) => console.error("password reset code failed", err));
+    issuePasswordResetCode(email).catch((err) => getLogger().error({ err }, "password reset code failed"));
     return { sent: true, retryAfter: AUTH.EMAIL_CODE_RESEND_COOLDOWN_MS / 1000 };
 }
 
@@ -175,9 +182,7 @@ async function sendNewEmailCode(userId: string, purpose: Purpose) {
         }, tx);
     });
 
-    if (process.env.NODE_ENV !== "production") {
-        console.log(`[dev] ${purpose} code for ${userId}: ${emailCode}`);
-    }
+    logDevEmailCode(purpose, emailCode, userId);
 
     return { sent: true, retryAfter: AUTH.EMAIL_CODE_RESEND_COOLDOWN_MS / 1000 };
 }

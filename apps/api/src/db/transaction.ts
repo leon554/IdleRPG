@@ -2,6 +2,7 @@ import { TRANSACTION } from "../constants.js";
 import type { Connection, Tx } from "../types/db.js";
 import { hasPgErrorCode, pgErrorCode } from "./helpers.js";
 import { db } from "./index.js";
+import { getLogger } from "../logging/requestContext.js";
 
 const SERIALIZATION_FAILURE = "40001";
 const DEADLOCK_DETECTED = "40P01";
@@ -26,7 +27,7 @@ export async function withTransaction<T>(fn: (tx: Tx) => Promise<T>, { conn = db
         } catch (err) {
             if (attempt >= TRANSACTION.MAX_ATTEMPTS || !isRetryableTransactionError(err)) throw err;
             const delayMs = retryDelayMs(attempt);
-            console.warn("Retrying transaction", { code: pgErrorCode(err), attempt, delayMs: Math.round(delayMs) });
+            getLogger().warn({ code: pgErrorCode(err), attempt, delayMs: Math.round(delayMs) }, "retrying transaction");
             await sleep(delayMs);
         }
     }

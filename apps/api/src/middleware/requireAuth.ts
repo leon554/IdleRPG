@@ -1,6 +1,7 @@
 import type { RequestHandler, Response } from "express";
 import type { AuthUser } from "@idlerpg/shared";
 import { authenticate } from "../modules/auth/auth.service.js";
+import { addLogFields } from "../logging/requestContext.js";
 
 export const requireAuth: RequestHandler = async (req, res, next) => {
     const header = req.get("Authorization");
@@ -10,6 +11,8 @@ export const requireAuth: RequestHandler = async (req, res, next) => {
 
     res.locals.user = user satisfies AuthUser;
     res.locals.sessionId = sessionId;
+    req.log = req.log.child({ userId: user.id });
+    addLogFields({ userId: user.id });
     next();
 };
 

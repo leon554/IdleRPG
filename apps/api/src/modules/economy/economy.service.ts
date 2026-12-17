@@ -15,12 +15,10 @@ export async function aggregateEconomy(now: Date = new Date()) {
     return withTransaction(async (tx) => {
         if (!(await economyRepo.tryLock(ECONOMY.AGGREGATE_LOCK_KEY, tx))) return { skipped: true as const };
 
-        const [latestGoldFlow, latestItems, earliestLedger, earliestTrade] = await Promise.all([
-            economyRepo.latestGoldFlowDay(tx),
-            economyRepo.latestItemStatsDay(tx),
-            economyRepo.earliestLedgerDay(tx),
-            economyRepo.earliestTradeDay(tx),
-        ]);
+        const latestGoldFlow = await economyRepo.latestGoldFlowDay(tx);
+        const latestItems = await economyRepo.latestItemStatsDay(tx);
+        const earliestLedger = await economyRepo.earliestLedgerDay(tx);
+        const earliestTrade = await economyRepo.earliestTradeDay(tx);
 
         const goldFlowsFrom = findAggregationStartDate(latestGoldFlow, earliestLedger, yesterday);
         const itemsFrom = findAggregationStartDate(latestItems, earliestTrade, yesterday);

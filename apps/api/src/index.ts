@@ -23,10 +23,16 @@ import { lotteryRouter } from './modules/lottery/lottery.routes.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
 import { requireRole } from './middleware/requireRole.js';
 import { economyRouter } from './modules/economy/economy.routes.js';
+import { httpLogger, markRequestStart } from './logging/httpLogger.js';
+import { logger } from './logging/logger.js';
+import { requestContext } from './logging/requestContext.js';
 
 const app = express();
 app.set("trust proxy", env.trustProxy);
 
+app.use(markRequestStart);
+app.use(httpLogger);
+app.use(requestContext);
 app.use(cors({ origin: env.corsOrigins }));
 app.use(express.json());
 
@@ -39,7 +45,7 @@ app.use("/api/admin", requireAuth, requireNotBanned, requireVerified, requireRol
 app.use(errorHandler);
 
 const server = app.listen(env.port, '0.0.0.0', () => {
-    console.log(`API listening on port ${env.port}`);
+    logger.info({ port: env.port }, "API listening");
 });
 
 const stopJobs = env.enableJobs ? startJobs() : async () => {};
@@ -50,7 +56,7 @@ async function shutdown(signal: string) {
     if (shuttingDown) return; 
     shuttingDown = true;
 
-    console.log(`Shutting down (${signal})`);
+    logger.info({ signal }, "Shutting down");
     setTimeout(() => process.exit(1), 10_000).unref(); 
 
     try {
@@ -59,9 +65,11 @@ async function shutdown(signal: string) {
             stopJobs(),                                                   
         ]);
         await db.$client.end(); 
+        logger.flush();
         process.exit(0);
     } catch (err) {
-        console.error("Error during shutdown", err);
+        logger.error({ err }, "Error during shutdown");
+        logger.flush();
         process.exit(1);
     }
 }

@@ -1,4 +1,5 @@
 import { scheduleJob, type Job } from "./scheduler.js";
+import { logger } from "../logging/logger.js";
 import { marketJobs } from "../modules/market/market.jobs.js";
 import { taskJobs } from "../modules/task/task.jobs.js";
 import { notificationJobs } from "../modules/notification/notification.jobs.js";
@@ -15,6 +16,6 @@ const jobs: Job[] = [
 
 export function startJobs() {
   const running = jobs.map(scheduleJob);
-  console.log("Background jobs started", { jobs: jobs.map((j) => j.name) });
+  logger.info({ jobs: jobs.map((j) => j.name) }, "background jobs started");
   return () => Promise.all(running.map((j) => j.stop()));
 }

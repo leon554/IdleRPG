@@ -101,3 +101,8 @@ export const TRANSACTION = {
     MAX_ATTEMPTS: 3,
     RETRY_BASE_DELAY_MS: 20,
 } as const;
+
+export const LOGGING = {
+    SLOW_REQUEST_MS: 1000,
+    REQUEST_ID_HEADER: "X-Request-Id",
+} as const;

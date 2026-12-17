@@ -12,7 +12,7 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     return res.status(err.status).json({ ...err.details, error: err.code });
   }
 
-  console.error(`${req.method} ${req.path}`, err);
+  res.err = err instanceof Error ? err : new Error(String(err));
   const code: ErrorCode = "internal_error";
-  res.status(500).json({ error: code });
+  res.status(500).json({ error: code, requestId: req.id });
 };

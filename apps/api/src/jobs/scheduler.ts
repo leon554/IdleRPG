@@ -1,3 +1,7 @@
+import { randomUUID } from "node:crypto";
+import { logger } from "../logging/logger.js";
+import { runWithLogger } from "../logging/requestContext.js";
+
 export type Job = {
     name: string;
     intervalMs: number;
@@ -11,9 +15,10 @@ export function scheduleJob({ name, intervalMs, run }: Job) {
 
     const tick = async () => {
         const startedAt = Date.now();
-        inFlight = run()
-            .then(() => console.log("Job finished", { job: name, ms: Date.now() - startedAt }))
-            .catch((err) => console.log("Job failed", { job: name, err }));
+        const jobLogger = logger.child({ job: name, runId: randomUUID() });
+        inFlight = runWithLogger(jobLogger, run)
+            .then(() => jobLogger.debug({ ms: Date.now() - startedAt }, "job finished"))
+            .catch((err) => jobLogger.error({ err, ms: Date.now() - startedAt }, "job failed"));
 
         await inFlight;
         inFlight = null;

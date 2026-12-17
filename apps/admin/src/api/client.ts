@@ -5,6 +5,7 @@ export class ApiError extends Error {
     constructor(
         public readonly code: string,
         public readonly status: number,
+        public readonly requestId?: string,
     ) {
         super(code);
     }
@@ -65,7 +66,7 @@ async function request<T>(path: string, { method = "GET", body, signal }: Reques
         tokenStore.clear();
         unauthorizedHandler?.();
     }
-    if (!response.ok) throw new ApiError(json.error ?? "internal_error", response.status);
+    if (!response.ok) throw new ApiError(json.error ?? "internal_error", response.status, json.requestId);
     return json as T;
 }
 

@@ -17,6 +17,19 @@ function trustProxy(): number | string | false {
     return value;
 }
 
+const isProduction = process.env.NODE_ENV === 'production';
+
+const LOG_LEVELS = ['trace', 'debug', 'info', 'warn', 'error', 'fatal', 'silent'] as const;
+type LogLevel = (typeof LOG_LEVELS)[number];
+
+function logLevel(): LogLevel {
+    const value = process.env.LOG_LEVEL?.trim();
+    if (!value) return isProduction ? 'info' : 'debug';
+    const level = LOG_LEVELS.find((l) => l === value);
+    if (!level) throw new Error(`LOG_LEVEL must be one of ${LOG_LEVELS.join(', ')}`);
+    return level;
+}
+
 const DEFAULT_CORS_ORIGINS = ['http://localhost:8081', 'http://localhost:5173'];
 
 function corsOrigins(): string[] {
@@ -32,4 +45,6 @@ export const env = {
     enableJobs: process.env.ENABLE_JOBS !== 'false',
     trustProxy: trustProxy(),
     corsOrigins: corsOrigins(),
+    isProduction,
+    logLevel: logLevel(),
 };

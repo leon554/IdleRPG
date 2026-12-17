@@ -1,6 +1,7 @@
 import { calculateCraftXp, calculateXp, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimData, type QuestEvent, type Rarity, type Resource, type TaskTarget } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { withTransaction } from "../../db/transaction.js";
+import { getLogger } from "../../logging/requestContext.js";
 import { isUniqueViolation, lockUser } from "../../db/helpers.js";
 import type { Connection } from "../../types/db.js";
 import { badRequest, conflict, forbidden, notFound } from "../../http/errors.js";
@@ -300,7 +301,7 @@ export async function expireOverdueTasks(): Promise<number> {
         try {
             if (await expireTask(userId, lastClaimedBefore)) expired++;
         } catch (err) {
-            console.log("Task expiry failed", { userId, err });
+            getLogger().error({ userId, err }, "task expiry failed");
         }
     }
     return expired;

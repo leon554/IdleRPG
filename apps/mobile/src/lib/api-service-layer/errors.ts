@@ -74,11 +74,19 @@ function rateLimitedMessage(e: ApiError): string {
     return `You're doing that too fast. Try again in ${formatWait(Math.ceil(retryAfter))}.`;
 }
 
+const REQUEST_REF_LENGTH = 8;
+
+function withRequestRef(message: string, e: ApiError): string {
+    const requestId = e.body.requestId;
+    if (e.status < 500 || typeof requestId !== "string") return message;
+    return `${message} (ref ${requestId.slice(0, REQUEST_REF_LENGTH)})`;
+}
+
 export function errorMessage(e: unknown): string {
     if (e instanceof ApiError) {
         if (e.code === "rate_limited") return rateLimitedMessage(e);
         const known = (MESSAGES as Record<string, string>)[e.code];
-        return known ?? (e.status >= 500 ? MESSAGES.internal_error : "Something went wrong.");
+        return withRequestRef(known ?? (e.status >= 500 ? MESSAGES.internal_error : "Something went wrong."), e);
     }
     return "Something went wrong.";
 }

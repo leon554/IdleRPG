@@ -4,7 +4,7 @@ import { HELP, type HelpBlock, type HelpTopic } from '@/content/help'
 import { IconButton } from './IconButton'
 import { Modal } from './Modal'
 
-function Block({ block }: { block: HelpBlock }) {
+export function Block({ block }: { block: HelpBlock }) {
     if (typeof block === 'string') {
         return <Text className='text-textSecondary text-sm'>{block}</Text>
     }

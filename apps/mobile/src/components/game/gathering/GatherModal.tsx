@@ -16,6 +16,9 @@ import { RarityOdds } from '../rotation/RarityOdds'
 import { ActionList } from '../rotation/ActionList'
 import { RotationList } from '../rotation/RotationList'
 import { SectionHeading } from '@/components/primitives/SectionHeading'
+import { readPreference, writePreference } from '@/lib/preferences'
+import { HELP } from '@/content/help'
+import { Block } from '@/components/primitives/InfoButton'
 
 interface Props{
     openModal: boolean
@@ -23,6 +26,7 @@ interface Props{
     categoryId: string
     selectedGatheringGroup: GatheringGroup
 }
+const KEY = "TutorialSeen"
 
 export default function GatherModal({openModal, setOpenModal, categoryId, selectedGatheringGroup}: Props) {
     const actions = useStore(staticDataStore, (s) => s.actions);
@@ -34,6 +38,7 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
         quality: 0,
         yield: 0
     })
+    const [tutorialSeen, setTutorialSeen] = useState(true)
 
     const resource = selectedGatheringGroup.mainResource
     const [usedGP, setUsedGP] = useState(0)
@@ -42,6 +47,11 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
     const rarityOdds = gatheringRarityOdds(RARITY_LIST, { quality: progress.quality, requirement: selectedGatheringGroup.mainResource.qualityRequirement })
 
     useEffect(() => {
+        const getSeen = async () => await readPreference(KEY).then((v) =>
+            setTutorialSeen(v == "seen")
+        ).catch(() => setTutorialSeen(false))
+
+        getSeen()
         if(usedGP >= stats.gatheringPoints && progress.progress < selectedGatheringGroup.mainResource.progressRequirement){
             toast.warning("Out of GP before reaching Progress. Rotation reset.")
             reset()
@@ -68,6 +78,7 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
         try {
             await startGatherTask(selectedGatheringGroup.id, usedActions.map((a) => a.id))
             toast.success(`Started gathering ${selectedGatheringGroup.mainResource.itemName}`)
+            await writePreference(KEY, "seen")
             setOpenModal(false)
         } catch (error) {
             toast.error(errorMessage(error))
@@ -106,6 +117,11 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
                     { label: `Yield ×${calculateYieldMultiplier()}`, value: progress.yield, max: resource.yieldRequirement, met: progress.yield >= resource.yieldRequirement },
                     { label: 'GP left', value: (stats?.gatheringPoints ?? 0) - usedGP, max: stats?.gatheringPoints ?? 0 },
                 ]} />
+                {!tutorialSeen && 
+                    <Text className='text-xs text-textMuted'>
+                        To successfully start a gathering rotation you must have the progress bar at 100%. Click on the info icon next to the heading for more information
+                    </Text>
+                }
             </View>
             <RarityOdds odds={rarityOdds} />
             <ActionList actions={actions} stats={stats} showYield onSelect={useAction} />

@@ -163,7 +163,7 @@ export async function getPriceHistory(item: ListingItem, rarityId: string, from:
             avg: sql<number>`(sum(${trades.unitPrice} * ${trades.quantity})::float8 / sum(${trades.quantity}))`.mapWith(Number),
             low: sql<number>`min(${trades.unitPrice})`.mapWith(Number),
             high: sql<number>`max(${trades.unitPrice})`.mapWith(Number),
-            volume: sql<number>`sum(${trades.quantity})`.mapWith(Number),
+            volume: sql<number>`sum(${trades.quantity} * ${trades.unitPrice})`.mapWith(Number),
             trades: sql<number>`count(*)`.mapWith(Number),
         })
         .from(trades)

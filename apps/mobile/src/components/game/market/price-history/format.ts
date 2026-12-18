@@ -35,3 +35,13 @@ export function formatAxisTime(timestamp: number, range: PriceRange) {
     const isPastYear = date.getFullYear() !== new Date().getFullYear();
     return range === "all" && isPastYear ? `${dayAndMonth} ${date.getFullYear()}` : dayAndMonth;
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function formatPointTime(bucket: string, bucketMs: number) {
+    const date = new Date(Date.parse(bucket));
+    const dayAndMonth = `${date.getDate()} ${MONTHS[date.getMonth()]}`;
+    const withYear = date.getFullYear() !== new Date().getFullYear() ? `${dayAndMonth} ${date.getFullYear()}` : dayAndMonth;
+    if (bucketMs >= DAY_MS) return withYear;
+    return `${withYear}, ${padTwoDigits(date.getHours())}:${padTwoDigits(date.getMinutes())}`;
+}

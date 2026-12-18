@@ -20,7 +20,7 @@ export function PriceRangeStats({ points }: { points: PricePoint[] }) {
                 <Gold amount={high} className={VALUE_TEXT} />
             </PriceStat>
             <PriceStat label="Volume">
-                <Text className={VALUE_TEXT}>{GameDataUtil.formatCompactNumber(volume)}</Text>
+                <Gold amount={volume} className={VALUE_TEXT} />
             </PriceStat>
             <PriceStat label="Trades">
                 <Text className={VALUE_TEXT}>{GameDataUtil.formatCompactNumber(trades)}</Text>

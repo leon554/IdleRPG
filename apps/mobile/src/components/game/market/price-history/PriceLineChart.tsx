@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
-import { Text, View, type LayoutChangeEvent } from "react-native";
+import { Text, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
 import Svg, { Circle, Line, Path } from "react-native-svg";
 import type { PriceHistory } from "@idlerpg/shared";
 import { GameDataUtil } from "@/util/game-data-util";
 import { colors } from "@/theme";
+import { haptics } from "@/lib/haptics";
 import {
     buildChartGeometry,
+    nearestPointIndex,
     CHART_HEIGHT,
     PRICE_LABEL_GUTTER,
     TIME_AXIS_GAP,
@@ -20,18 +22,45 @@ const PRICE_LABEL_OFFSET = 4;
 const priceLabelTop = (gridLine: GridLine) =>
     Math.min(Math.max(gridLine.y - PRICE_LABEL_HEIGHT / 2, 0), CHART_HEIGHT - PRICE_LABEL_HEIGHT);
 
-export function PriceLineChart({ history }: { history: PriceHistory }) {
+type PriceLineChartProps = {
+    history: PriceHistory;
+    selectedIndex: number | null;
+    onSelect: (index: number | null) => void;
+};
+
+export function PriceLineChart({ history, selectedIndex, onSelect }: PriceLineChartProps) {
     const [width, setWidth] = useState(0);
     const chart = useMemo(() => (width > 0 ? buildChartGeometry(history, width) : null), [history, width]);
+
+    const selectAt = (event: GestureResponderEvent) => {
+        if (!chart) return;
+        const index = nearestPointIndex(chart.pointCoordinates, event.nativeEvent.locationX);
+        if (index !== selectedIndex) {
+            haptics.selection();
+            onSelect(index);
+        }
+    };
+    const clearSelection = () => onSelect(null);
+
+    const selected = chart && selectedIndex !== null ? chart.pointCoordinates[selectedIndex] ?? null : null;
 
     const handleLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
 
     return (
         <View>
-            <View style={{ height: CHART_HEIGHT }} onLayout={handleLayout}>
+            <View
+                style={{ height: CHART_HEIGHT }}
+                onLayout={handleLayout}
+                onStartShouldSetResponder={() => true}
+                onResponderGrant={selectAt}
+                onResponderMove={selectAt}
+                onResponderRelease={clearSelection}
+                onResponderTerminate={clearSelection}
+                onResponderTerminationRequest={() => true}
+            >
                 {chart && (
                     <>
-                        <Svg width={width} height={CHART_HEIGHT}>
+                        <Svg width={width} height={CHART_HEIGHT} pointerEvents="none">
                             {chart.gridLines.map((gridLine) => (
                                 <Line
                                     key={gridLine.y}
@@ -69,16 +98,38 @@ export function PriceLineChart({ history }: { history: PriceHistory }) {
                                 strokeLinecap="round"
                             />
 
-                            <Circle
-                                cx={chart.latestPoint.x}
-                                cy={chart.latestPoint.y}
-                                r={4}
-                                fill={colors.primary}
-                                stroke={colors.surface}
-                                strokeWidth={2}
-                            />
+                            {selected ? (
+                                <>
+                                    <Line
+                                        x1={selected.x}
+                                        x2={selected.x}
+                                        y1={0}
+                                        y2={CHART_HEIGHT}
+                                        stroke={colors.textMuted}
+                                        strokeWidth={1}
+                                    />
+                                    <Circle
+                                        cx={selected.x}
+                                        cy={selected.y}
+                                        r={5}
+                                        fill={colors.textPrimary}
+                                        stroke={colors.primary}
+                                        strokeWidth={2}
+                                    />
+                                </>
+                            ) : (
+                                <Circle
+                                    cx={chart.latestPoint.x}
+                                    cy={chart.latestPoint.y}
+                                    r={4}
+                                    fill={colors.primary}
+                                    stroke={colors.surface}
+                                    strokeWidth={2}
+                                />
+                            )}
                         </Svg>
 
+                        <View pointerEvents="none" className="absolute inset-0">
                         {chart.gridLines.map((gridLine) => (
                             <Text
                                 key={gridLine.y}
@@ -89,6 +140,7 @@ export function PriceLineChart({ history }: { history: PriceHistory }) {
                                 {GameDataUtil.formatCompactNumber(gridLine.price, 1)}
                             </Text>
                         ))}
+                        </View>
                     </>
                 )}
             </View>

@@ -10,7 +10,7 @@ const PADDING_BOTTOM = 8;
 const LATEST_DOT_ROOM = 6;
 const PRICE_HEADROOM_RATIO = 0.1;
 
-type Coordinate = { x: number; y: number };
+export type Coordinate = { x: number; y: number };
 
 export type GridLine = { price: number; y: number };
 
@@ -18,6 +18,7 @@ type ChartGeometry = {
     averageLinePath: string;
     priceRangeBandPath: string;
     latestPoint: Coordinate;
+    pointCoordinates: Coordinate[];
     singlePointRange: { x: number; top: number; bottom: number } | null;
     gridLines: GridLine[];
     gridWidth: number;
@@ -66,6 +67,14 @@ function createPriceAxis(points: PricePoint[]) {
     return { toY, gridLines: gridPrices.map((price) => ({ price, y: toY(price) })) };
 }
 
+export function nearestPointIndex(coordinates: Coordinate[], x: number): number {
+    let nearest = 0;
+    for (let i = 1; i < coordinates.length; i++) {
+        if (Math.abs(coordinates[i].x - x) < Math.abs(coordinates[nearest].x - x)) nearest = i;
+    }
+    return nearest;
+}
+
 export function buildChartGeometry(history: PriceHistory, width: number): ChartGeometry {
     const { points } = history;
     const plotWidth = Math.max(width - PRICE_LABEL_GUTTER - LATEST_DOT_ROOM, 1);
@@ -87,6 +96,7 @@ export function buildChartGeometry(history: PriceHistory, width: number): ChartG
         averageLinePath: toSvgPath(averageLine),
         priceRangeBandPath: `${toSvgPath([...highEdge, ...lowEdge])} Z`,
         latestPoint: averageLine[averageLine.length - 1],
+        pointCoordinates: averageLine,
         singlePointRange,
         gridLines: priceAxis.gridLines,
         gridWidth: plotWidth + LATEST_DOT_ROOM,

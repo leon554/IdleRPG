@@ -28,7 +28,9 @@ type PriceHistoryPanelProps = {
 
 export function PriceHistoryPanel({ item, rarityId }: PriceHistoryPanelProps) {
     const [range, setRange] = useState<PriceRange>(DEFAULT_RANGE);
+    const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
     const { history, loading, error } = usePriceHistory(item, rarityId, range);
+    const selectedPoint = history && selectedIndex !== null ? history.points[selectedIndex] ?? null : null;
 
     function renderContent() {
         if (error) {
@@ -45,8 +47,8 @@ export function PriceHistoryPanel({ item, rarityId }: PriceHistoryPanelProps) {
 
         return (
             <View className={loading ? `${CONTENT_BOX} opacity-50` : CONTENT_BOX}>
-                <PriceSummary points={history.points} range={history.range} />
-                <PriceLineChart history={history} />
+                <PriceSummary points={history.points} range={history.range} bucketMs={history.bucketMs} selected={selectedPoint} />
+                <PriceLineChart history={history} selectedIndex={selectedIndex} onSelect={setSelectedIndex} />
                 <PriceRangeStats points={history.points} />
             </View>
         );

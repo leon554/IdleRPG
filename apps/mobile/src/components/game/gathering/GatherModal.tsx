@@ -1,7 +1,7 @@
 import { View, Text } from 'react-native'
 import { InfoButton } from '@/components/primitives/InfoButton'
 import { useEffect, useState } from 'react'
-import { Modal } from '@/components/primitives/Modal'
+import { Modal, ModalFooter } from '@/components/primitives/Modal'
 import { useStore } from '@/lib/store'
 import { inventoryStore, selectInventoryFull } from '@/stores/inventory'
 import { staticDataStore } from '@/stores/staticData'
@@ -128,26 +128,28 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
             <RarityOdds odds={rarityOdds} />
             <ActionList actions={actions} stats={stats} showYield onSelect={useAction} />
             <RotationList actions={usedActions}/>
-            <View className='flex-row gap-3 mt-2'>
-                <Button
-                    title='Reset'
-                    size='md'
-                    variant="secondary"
-                    className='flex-1'
-                    onPress={() => reset()}
-                />
-                <Button
-                    title='Start'
-                    size='md'
-                    className='flex-[2]'
-                    loading={starting}
-                    disabled={starting || inventoryFull || !progressMet}
-                    onPress={start}
-                />
-            </View>
-            {inventoryFull && (
-                <Text className="text-danger text-xs text-center">Inventory full: sell items to start a task</Text>
-            )}
+            <ModalFooter>
+                <View className='flex-row gap-3 mt-2'>
+                    <Button
+                        title='Reset'
+                        size='md'
+                        variant="secondary"
+                        className='flex-1'
+                        onPress={() => reset()}
+                    />
+                    <Button
+                        title='Start'
+                        size='md'
+                        className='flex-[2]'
+                        loading={starting}
+                        disabled={starting || inventoryFull || !progressMet}
+                        onPress={start}
+                    />
+                </View>
+                {inventoryFull && (
+                    <Text className="text-danger text-xs text-center">Inventory full: sell items to start a task</Text>
+                )}
+            </ModalFooter>
         </Modal>
     )
 }

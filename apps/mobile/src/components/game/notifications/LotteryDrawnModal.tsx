@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import type { NotificationPayloads } from "@idlerpg/shared";
-import { Modal } from "@/components/primitives/Modal";
+import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 import { Gold } from "../Gold";
 import { useMountHaptic } from "@/lib/haptics";
@@ -35,7 +35,9 @@ export function LotteryDrawnModal({ result, onClose }: { result: LotteryResult; 
             <Text className="text-textMuted text-xs">
                 You held {plural(result.ticketsBought, "ticket")} of {plural(result.totalTickets, "ticket")} sold.
             </Text>
-            <Button title={won ? "Collect" : "Got it"} fullWidth onPress={onClose} />
+            <ModalFooter>
+                <Button title={won ? "Collect" : "Got it"} fullWidth onPress={onClose} />
+            </ModalFooter>
         </Modal>
     );
 }

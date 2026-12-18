@@ -16,6 +16,7 @@ import { RarityOdds } from '../rotation/RarityOdds'
 import { ActionList } from '../rotation/ActionList'
 import { RotationList } from '../rotation/RotationList'
 import { SectionHeading } from '@/components/primitives/SectionHeading'
+import { ModalFooter } from '@/components/primitives/Modal'
 
 interface Props {
     selectedRecipe: Recipe
@@ -115,21 +116,23 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
                     onChangeNumber={setCraftCount}
                 />
             </View>
-            <View className='flex-row gap-3 mt-2'>
-                <Button title='Back' size='md' variant="secondary" className='flex-1' onPress={onBack} />
-                <Button title='Reset' size='md' variant="secondary" className='flex-1' onPress={() => setUsedActions([])} />
-                <Button
-                    title='Start'
-                    size='md'
-                    className='flex-[2]'
-                    loading={starting}
-                    disabled={starting || inventoryFull || !progressMet || !craftCount || craftCount > maxCrafts}
-                    onPress={start}
-                />
-            </View>
-            {inventoryFull && (
-                <Text className="text-danger text-xs text-center">Inventory full: sell items to start a task</Text>
-            )}
+            <ModalFooter>
+                <View className='flex-row gap-3'>
+                    <Button title='Back' size='md' variant="secondary" className='flex-1' onPress={onBack} />
+                    <Button title='Reset' size='md' variant="secondary" className='flex-1' onPress={() => setUsedActions([])} />
+                    <Button
+                        title='Start'
+                        size='md'
+                        className='flex-[2]'
+                        loading={starting}
+                        disabled={starting || inventoryFull || !progressMet || !craftCount || craftCount > maxCrafts}
+                        onPress={start}
+                    />
+                </View>
+                {inventoryFull && (
+                    <Text className="text-danger text-xs text-center">Inventory full: sell items to start a task</Text>
+                )}
+            </ModalFooter>
         </View>
     )
 }

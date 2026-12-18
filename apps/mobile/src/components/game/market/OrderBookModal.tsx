@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import type { ActiveListing, Rarity } from "@idlerpg/shared";
-import { Modal, MODAL_TOP_OFFSET } from "@/components/primitives/Modal";
+import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { GameDataUtil } from "@/util/game-data-util";
 import { ItemIcon } from "../item/ItemIcon";
 import { SegmentedControl } from "@/components/primitives/SegmentedControl";
@@ -55,7 +55,7 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef & { na
     const buyOrders = useMemo(() => listings.filter(l => l.orderType == "sell").sort((a, b) => a.unitPrice - b.unitPrice), [listings])
 
     return (
-        <Modal visible onClose={onClose} topOffset={MODAL_TOP_OFFSET} title={`${rarity.name} ${item.name ?? ''}`.trim()} className="gap-2 max-h-[65%]">
+        <Modal visible onClose={onClose} title={`${rarity.name} ${item.name ?? ''}`.trim()} scrollable={false} maxHeightRatio={0.65} className="gap-2">
             <SegmentedControl
                 options={[{ value: "buy", label: "Buy" }, { value: "sell", label: "Sell" }, { value: "stats", label: "Info" }]}
                 value={tab}
@@ -103,17 +103,19 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef & { na
                         onChangeText={setAmountText}
                         onChangeNumber={setAmount}
                     />
-                    <Button
-                        title={selectedListing.orderType == "buy" ? 
-                            `Sell ${GameDataUtil.formatCompactNumber(amount ?? 0)} for ${GameDataUtil.formatCompactNumber((amount ?? 0) * selectedListing.unitPrice)}` :
-                            `Buy ${GameDataUtil.formatCompactNumber(amount ?? 0)} for ${GameDataUtil.formatCompactNumber((amount ?? 0) * selectedListing.unitPrice)}`}
-                        rightIcon={<CoinIcon />}
-                        size="md"
-                        fullWidth
-                        disabled={!amount}
-                        loading={listingStatus == "loading"}
-                        onPress={() => actionOrder(selectedListing, amount ?? 0)}
-                    />
+                    <ModalFooter>
+                        <Button
+                            title={selectedListing.orderType == "buy" ? 
+                                `Sell ${GameDataUtil.formatCompactNumber(amount ?? 0)} for ${GameDataUtil.formatCompactNumber((amount ?? 0) * selectedListing.unitPrice)}` :
+                                `Buy ${GameDataUtil.formatCompactNumber(amount ?? 0)} for ${GameDataUtil.formatCompactNumber((amount ?? 0) * selectedListing.unitPrice)}`}
+                            rightIcon={<CoinIcon />}
+                            size="md"
+                            fullWidth
+                            disabled={!amount}
+                            loading={listingStatus == "loading"}
+                            onPress={() => actionOrder(selectedListing, amount ?? 0)}
+                        />
+                    </ModalFooter>
                 </Modal>
             )}
         </Modal>

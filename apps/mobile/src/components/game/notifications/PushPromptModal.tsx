@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Image, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { EQUIPMENT, RARITIES } from "@idlerpg/shared";
-import { Modal } from "@/components/primitives/Modal";
+import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 import { ItemIcon } from "@/components/game/item/ItemIcon";
 import { CoinIcon, Gold } from "@/components/game/Gold";
@@ -112,8 +112,10 @@ export function PushPromptModal() {
             <Text className="text-textSecondary text-sm">
                 Get a ping when your gathering finishes, your market orders sell, or the lottery is drawn. No spam, only things that need you.
             </Text>
-            <Button title="Turn on notifications" fullWidth onPress={accept} />
-            <Button title="Maybe later" variant="secondary" fullWidth onPress={decline} />
+            <ModalFooter>
+                <Button title="Turn on notifications" fullWidth onPress={accept} />
+                <Button title="Maybe later" variant="secondary" fullWidth onPress={decline} />
+            </ModalFooter>
         </Modal>
     );
 }

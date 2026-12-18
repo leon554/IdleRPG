@@ -3,7 +3,7 @@ import { Text, View } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import { INVENTORY_SPACE_STEP, slotPrice } from '@idlerpg/shared'
 import { IconButton } from '@/components/primitives/IconButton'
-import { Modal } from '@/components/primitives/Modal'
+import { Modal, ModalFooter } from '@/components/primitives/Modal'
 import { Button } from '@/components/primitives/Button'
 import { toast } from '@/components/primitives/Toast'
 import { Gold } from '@/components/game/Gold'
@@ -59,13 +59,15 @@ export function InventorySpaceButton({ size = 14 }: { size?: number }) {
                         ) : (
                             <Text className='text-textSecondary text-xs'>Inventory not loaded yet.</Text>
                         )}
-                        <Button
-                            title='Buy'
-                            fullWidth
-                            onPress={buy}
-                            loading={upgrading}
-                            disabled={maxSpace === null}
-                        />
+                        <ModalFooter>
+                            <Button
+                                title='Buy'
+                                fullWidth
+                                onPress={buy}
+                                loading={upgrading}
+                                disabled={maxSpace === null}
+                            />
+                        </ModalFooter>
                     </View>
                 </>
                 }

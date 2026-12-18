@@ -1,6 +1,8 @@
 import '../global.css';
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { colors } from '@/theme';
@@ -14,12 +16,16 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
     return (
-        <AuthProvider>
-            <GameBootstrap />
-            <RootNavigator />
-            <ToastHost />
-            <StatusBar style="light" />
-        </AuthProvider>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+            <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
+                <AuthProvider>
+                    <GameBootstrap />
+                    <RootNavigator />
+                    <ToastHost />
+                    <StatusBar style="light" />
+                </AuthProvider>
+            </KeyboardProvider>
+        </GestureHandlerRootView>
     );
 }
 
@@ -37,6 +43,8 @@ function RootNavigator() {
 
     if (!ready) return null;
 
+    const entryGroup = showIntro ? '(onboarding)' : banned ? 'banned' : verified ? '(game)' : '(auth)';
+
     return (
         <Stack
             screenOptions={{
@@ -45,16 +53,16 @@ function RootNavigator() {
             }}
         >
             <Stack.Screen name="index" />
-            <Stack.Protected guard={showIntro}>
+            <Stack.Protected guard={showIntro} redirectTo={entryGroup}>
                 <Stack.Screen name="(onboarding)" />
             </Stack.Protected>
-            <Stack.Protected guard={!verified && !banned}>
+            <Stack.Protected guard={!verified && !banned} redirectTo={entryGroup}>
                 <Stack.Screen name="(auth)" />
             </Stack.Protected>
-            <Stack.Protected guard={banned}>
+            <Stack.Protected guard={banned} redirectTo={entryGroup}>
                 <Stack.Screen name="banned" />
             </Stack.Protected>
-            <Stack.Protected guard={verified}>
+            <Stack.Protected guard={verified} redirectTo={entryGroup}>
                 <Stack.Screen name="(game)" />
             </Stack.Protected>
         </Stack>

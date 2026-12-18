@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Text, View } from "react-native";
 import type { LeaderboardEntry } from "@idlerpg/shared";
-import { Modal, MODAL_TOP_OFFSET } from "@/components/primitives/Modal";
+import { Modal } from "@/components/primitives/Modal";
 import { PixelCircle } from "@/components/primitives/PixelCircle";
 import { LoadState } from "@/components/primitives/LoadState";
 import { PlayerTotals, SkillSection } from "@/components/game/SkillSection";
@@ -37,7 +37,7 @@ export function UserStatsModal({ entry, isMe, onClose }: Props) {
         <Modal
             visible
             onClose={onClose}
-            topOffset={MODAL_TOP_OFFSET}
+           
             header={
                 <View className="flex-row items-center gap-3">
                     <PixelCircle profileString={entry.profileString} size={48} />

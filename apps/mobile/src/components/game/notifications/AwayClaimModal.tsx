@@ -1,5 +1,5 @@
 import { Text, View } from "react-native";
-import { Modal } from "@/components/primitives/Modal";
+import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 import { GameDataUtil } from "@/util/game-data-util";
 import type { AwayClaim } from "@/stores/notifications";
@@ -28,7 +28,9 @@ export function AwayClaimModal({ awayClaim, onClose }: { awayClaim: AwayClaim; o
             ) : (
                 <Text className="text-textMuted text-sm">Your task didn&apos;t earn anything this time.</Text>
             )}
-            <Button title="Collect" fullWidth onPress={onClose} />
+            <ModalFooter>
+                <Button title="Collect" fullWidth onPress={onClose} />
+            </ModalFooter>
         </Modal>
     );
 }

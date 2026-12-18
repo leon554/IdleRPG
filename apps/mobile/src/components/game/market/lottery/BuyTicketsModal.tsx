@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import type { LotteryOverview } from "@idlerpg/shared";
-import { Modal } from "@/components/primitives/Modal";
+import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 import { AmountInput } from "@/components/primitives/AmountInput";
 import { toast } from "@/components/primitives/Toast";
@@ -51,13 +51,15 @@ export function BuyTicketsModal({ lottery, onClose }: { lottery: LotteryOverview
                 onChangeNumber={setAmount}
             />
             {typeof problem === "string" ? <Text className="text-danger text-xs">{problem}</Text> : problem}
-            <Button title="Buy tickets" fullWidth loading={buying} disabled={!!problem} onPress={buy} size="md"/>
             <View className="flex-row justify-between">
                 <Text className="text-textMuted text-xs">
                     You hold {lottery.yourTickets.toLocaleString()} / {lottery.maxUserTickets.toLocaleString()}
                 </Text>
                 <Gold prefix="Cost " amount={cost} exact />
             </View>
+            <ModalFooter>
+                <Button title="Buy tickets" fullWidth loading={buying} disabled={!!problem} onPress={buy} size="md"/>
+            </ModalFooter>
         </Modal>
     );
 }

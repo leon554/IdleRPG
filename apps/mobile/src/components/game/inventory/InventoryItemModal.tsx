@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import type { EquipmentStack, ItemStack } from "@idlerpg/shared";
-import { Modal, MODAL_TOP_OFFSET } from "@/components/primitives/Modal";
+import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
 import { AmountInput } from "@/components/primitives/AmountInput";
@@ -29,7 +29,7 @@ export function InventoryItemModal({ stacks, onClose }: { stacks: ItemStack[]; o
     const total = stacks.reduce((sum, s) => sum + s.quantity, 0);
 
     return (
-        <Modal visible onClose={onClose} topOffset={MODAL_TOP_OFFSET} title={itemNameOf(stacks[0])} className="gap-3">
+        <Modal visible onClose={onClose} title={itemNameOf(stacks[0])} className="gap-3">
             <View className="flex-row items-center gap-3">
                 <ItemIcon item={itemRefOf(stacks[0])} size={48} />
                 <Text className="text-textSecondary text-sm flex-1">{exact(total)} owned</Text>
@@ -53,14 +53,14 @@ export function InventoryItemModal({ stacks, onClose }: { stacks: ItemStack[]; o
             )}
 
             <View className={tab === "owned" ? "gap-3" : "hidden"}>
-                <SellPanel stacks={stacks} />
+                <SellPanel stacks={stacks} active={tab === "owned"} />
             </View>
             {isEquipment && tab === "stats" && <EquipmentRarityStats stacks={equipmentStacks} />}
         </Modal>
     );
 }
 
-function SellPanel({ stacks }: { stacks: ItemStack[] }) {
+function SellPanel({ stacks, active }: { stacks: ItemStack[]; active: boolean }) {
     const selling = useStore(inventoryStore, (s) => s.selling);
     const [selectedRarityId, setSelectedRarityId] = useState<string | null>(stacks.length === 1 ? stacks[0].rarity.id : null);
     const [amountText, setAmountText] = useState("");
@@ -117,7 +117,7 @@ function SellPanel({ stacks }: { stacks: ItemStack[] }) {
             </View>
 
             {selected ? (
-                <View className="gap-2">
+                <>
                     <AmountInput
                         placeholder="Amount"
                         max={selected.quantity}
@@ -125,17 +125,21 @@ function SellPanel({ stacks }: { stacks: ItemStack[] }) {
                         onChangeText={setAmountText}
                         onChangeNumber={setAmount}
                     />
-                    <Button
-                        title={canSell
-                            ? `Sell ${GameDataUtil.formatCompactNumber(amount)} ${selected.rarity.name} for ${GameDataUtil.formatCompactNumber(unitPrice * amount!)}`
-                            : `Sell ${selected.rarity.name}`}
-                        rightIcon={canSell ? <CoinIcon /> : undefined}
-                        fullWidth
-                        loading={selling}
-                        disabled={!canSell || selling}
-                        onPress={sell}
-                    />
-                </View>
+                    {active && (
+                        <ModalFooter>
+                            <Button
+                                title={canSell
+                                    ? `Sell ${GameDataUtil.formatCompactNumber(amount)} ${selected.rarity.name} for ${GameDataUtil.formatCompactNumber(unitPrice * amount!)}`
+                                    : `Sell ${selected.rarity.name}`}
+                                rightIcon={canSell ? <CoinIcon /> : undefined}
+                                fullWidth
+                                loading={selling}
+                                disabled={!canSell || selling}
+                                onPress={sell}
+                            />
+                        </ModalFooter>
+                    )}
+                </>
             ) : (
                 <Text className="text-textMuted text-xs text-center">Tap a rarity to sell it.</Text>
             )}

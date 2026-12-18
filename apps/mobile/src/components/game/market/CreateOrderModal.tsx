@@ -1,7 +1,8 @@
 import { memo, useCallback, useMemo, useState } from "react";
-import { FlatList, Text, View, type ListRenderItem } from "react-native";
+import { Text, View, type ListRenderItem } from "react-native";
+import { ModalFlatList } from "@/components/primitives/ModalScroll";
 import { listingFee, unitSellPrice, type MarketOrder, type OrderType, type Rarity } from "@idlerpg/shared";
-import { Modal, MODAL_TOP_OFFSET } from "@/components/primitives/Modal";
+import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
 import { TextBox } from "@/components/primitives/TextBox";
@@ -24,7 +25,7 @@ export function CreateOrderModal({ onClose }: { onClose: () => void }) {
     const [choice, setChoice] = useState<OrderChoice | null>(null);
 
     return (
-        <Modal visible onClose={onClose} topOffset={MODAL_TOP_OFFSET} title="Create order" titleAccessory={<InfoButton topic="createOrder" />} className="gap-3 max-h-[75%]">
+        <Modal visible onClose={onClose} title="Create order" titleAccessory={<InfoButton topic="createOrder" />} scrollable={choice !== null} maxHeightRatio={0.75} className="gap-3">
             {choice ? (
                 <OrderDetailsStep side={side} choice={choice} onBack={() => setChoice(null)} onPlaced={onClose} />
             ) : (
@@ -59,7 +60,7 @@ function PickItemStep({ side, onSideChange, onPick }: {side: OrderType; onSideCh
             {choices.length === 0 ? (
                 <EmptyState title={side === "sell" && !search ? "You have nothing to sell" : "No items match your search"} />
             ) : (
-                <FlatList
+                <ModalFlatList
                     data={choices}
                     keyExtractor={choiceKey}
                     renderItem={renderChoice}
@@ -205,17 +206,19 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
                 </View>
             </View>
 
-            <View className="flex-row gap-2">
-                <Button title="Back" variant="secondary" size="md" className="flex-1" onPress={onBack} />
-                <Button
-                    title={side === "buy" ? "Place buy order" : "Place sell order"}
-                    size="md"
-                    className="flex-1"
-                    loading={creating}
-                    disabled={!!problem || creating}
-                    onPress={place}
-                />
-            </View>
+            <ModalFooter>
+                <View className="flex-row gap-2">
+                    <Button title="Back" variant="secondary" size="md" className="flex-1" onPress={onBack} />
+                    <Button
+                        title={side === "buy" ? "Place buy order" : "Place sell order"}
+                        size="md"
+                        className="flex-1"
+                        loading={creating}
+                        disabled={!!problem || creating}
+                        onPress={place}
+                    />
+                </View>
+            </ModalFooter>
 
             <View className="flex-row justify-between">
                 <Gold prefix="Listing fee " amount={fee} />

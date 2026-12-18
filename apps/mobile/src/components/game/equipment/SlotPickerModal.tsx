@@ -1,7 +1,8 @@
 import { useMemo } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
+import { ModalScrollView } from "@/components/primitives/ModalScroll";
 import { equipmentFitsCategory, type CategoryStats, type EquipmentStack, type EquippedSlot } from "@idlerpg/shared";
-import { Modal, MODAL_TOP_OFFSET } from "@/components/primitives/Modal";
+import { Modal } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
 import { toast } from "@/components/primitives/Toast";
@@ -53,7 +54,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
     };
 
     return (
-        <Modal visible onClose={onClose} topOffset={MODAL_TOP_OFFSET} title={slot.name} className="gap-2">
+        <Modal visible onClose={onClose} title={slot.name} scrollable={false} className="gap-2">
 
             {equipped ? (
                 <Card className="bg-surfaceRaised p-3">
@@ -87,7 +88,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                     <Text className="text-textMuted">You don&apos;t have any items that fit this slot.</Text>
                 </Card>
             ) : (
-                <ScrollView className="max-h-80" contentContainerClassName="gap-2" showsVerticalScrollIndicator={false}>
+                <ModalScrollView className="max-h-80" contentContainerClassName="gap-2" showsVerticalScrollIndicator={false}>
                     {candidates.map(({ stack, blockedReason }) => (
                         <Card
                             key={`${stack.equipment.id}:${stack.rarity.id}`}
@@ -118,7 +119,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                             </View>
                         </Card>
                     ))}
-                </ScrollView>
+                </ModalScrollView>
             )}
         </Modal>
     );

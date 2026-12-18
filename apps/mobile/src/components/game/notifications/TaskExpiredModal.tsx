@@ -1,6 +1,6 @@
 import { Text } from "react-native";
 import type { ClaimData } from "@idlerpg/shared";
-import { Modal } from "@/components/primitives/Modal";
+import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 import { ClaimedItemsList } from "../ClaimedItemsList";
 
@@ -17,7 +17,9 @@ export function TaskExpiredModal({ payout, onClose }: { payout: ClaimData; onClo
             ) : (
                 <Text className="text-textMuted text-sm">It didn&apos;t earn anything before it stopped.</Text>
             )}
-            <Button title="Got it" fullWidth onPress={onClose} />
+            <ModalFooter>
+                <Button title="Got it" fullWidth onPress={onClose} />
+            </ModalFooter>
         </Modal>
     );
 }

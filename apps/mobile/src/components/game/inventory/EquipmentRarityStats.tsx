@@ -1,4 +1,5 @@
-import { ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { ModalScrollView } from "@/components/primitives/ModalScroll";
 import { EQUIPMENT, RARITIES, type EquipmentStack, type EquipmentId, type RarityDef, type RarityId } from "@idlerpg/shared";
 import { StatList } from "@/components/game/equipment/StatList";
 import { GameDataUtil } from "@/util/game-data-util";
@@ -17,7 +18,7 @@ export function EquipmentRarityStats({ stacks }: { stacks: EquipmentStack[] }) {
     }
 
     return (
-        <ScrollView className="max-h-96" contentContainerClassName="gap-2" showsVerticalScrollIndicator={false}>
+        <ModalScrollView className="max-h-96" contentContainerClassName="gap-2" showsVerticalScrollIndicator={false}>
             {rows.map(({ rarityId, rarity, stats }) => {
                 const owned = ownedByRarity.get(rarityId);
                 return (
@@ -40,6 +41,6 @@ export function EquipmentRarityStats({ stacks }: { stacks: EquipmentStack[] }) {
                     </View>
                 );
             })}
-        </ScrollView>
+        </ModalScrollView>
     );
 }

@@ -1,6 +1,7 @@
-import { ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { ModalScrollView } from "@/components/primitives/ModalScroll";
 import { EQUIPMENT, RARITIES, RESOURCES, type MarketNotificationItem, type Notification } from "@idlerpg/shared";
-import { Modal } from "@/components/primitives/Modal";
+import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 import { GameDataUtil } from "@/util/game-data-util";
 import { ItemIcon } from "../item/ItemIcon";
@@ -62,7 +63,7 @@ export function MarketUpdateModal({ notifications, onClose }: { notifications: M
     useMountHaptic(notifications.some((n) => n.type === "market_order_filled") ? "success" : null);
 
     return (
-        <Modal visible onClose={onClose} title="Market update" className="gap-3">
+        <Modal visible onClose={onClose} title="Market update" scrollable={false} className="gap-3">
             {earned > 0 && (
                 <View className="flex-row items-center gap-1">
                     <Text className="text-textSecondary text-sm">You earned</Text>
@@ -70,10 +71,12 @@ export function MarketUpdateModal({ notifications, onClose }: { notifications: M
                     <Text className="text-textSecondary text-sm">from sales.</Text>
                 </View>
             )}
-            <ScrollView className="max-h-[320px]" showsVerticalScrollIndicator={false}>
+            <ModalScrollView className="max-h-[320px]" showsVerticalScrollIndicator={false}>
                 {notifications.map((n) => <MarketUpdateRow key={n.id} notification={n} />)}
-            </ScrollView>
-            <Button title="Got it" fullWidth onPress={onClose} />
+            </ModalScrollView>
+            <ModalFooter>
+                <Button title="Got it" fullWidth onPress={onClose} />
+            </ModalFooter>
         </Modal>
     );
 }

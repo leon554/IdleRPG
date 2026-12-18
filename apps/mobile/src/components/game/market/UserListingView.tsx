@@ -8,7 +8,7 @@ import { ActiveListing } from '@idlerpg/shared'
 import { ItemIcon } from '../item/ItemIcon'
 import { GameDataUtil } from '@/util/game-data-util'
 import { Gold } from '@/components/game/Gold'
-import { Modal } from '@/components/primitives/Modal'
+import { Modal, ModalFooter } from '@/components/primitives/Modal'
 import { Button } from '@/components/primitives/Button'
 import { toast } from '@/components/primitives/Toast'
 import { EmptyState } from '@/components/primitives/EmptyState'
@@ -109,14 +109,16 @@ export default function UserListingView({ search, onSearchChange }: UserListingV
                             </View>
                         </View>
                     </View>
-                    <Button
-                        title='Cancel order'
-                        size='sm'
-                        variant='secondary'
-                        fullWidth
-                        loading={status == "loading"}
-                        onPress={() => cancelOrder(selectedListing)}
-                    />
+                    <ModalFooter>
+                        <Button
+                            title='Cancel order'
+                            size='sm'
+                            variant='secondary'
+                            fullWidth
+                            loading={status == "loading"}
+                            onPress={() => cancelOrder(selectedListing)}
+                        />
+                    </ModalFooter>
                 </Modal>}
         </View>
     )

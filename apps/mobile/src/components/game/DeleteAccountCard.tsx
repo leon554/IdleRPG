@@ -4,7 +4,7 @@ import { useAuth } from '@/providers/AuthProvider'
 import { errorMessage } from '@/lib/api-service-layer/errors'
 import { Button } from '../primitives/Button'
 import { Card } from '../primitives/Card'
-import { Modal } from '../primitives/Modal'
+import { Modal, ModalFooter } from '../primitives/Modal'
 import { TextBox } from '../primitives/TextBox'
 import { toast } from '../primitives/Toast'
 
@@ -56,23 +56,25 @@ export default function DeleteAccountCard() {
                     returnKeyType='done'
                     onSubmitEditing={password ? deleteAccount : undefined}
                 />
-                <View className='flex-row gap-2'>
-                    <Button
-                        title='Cancel'
-                        variant='secondary'
-                        className='flex-1'
-                        disabled={deleting}
-                        onPress={close}
-                    />
-                    <Button
-                        title='Delete forever'
-                        variant='danger'
-                        className='flex-1'
-                        loading={deleting}
-                        disabled={!password}
-                        onPress={deleteAccount}
-                    />
-                </View>
+                <ModalFooter>
+                    <View className='flex-row gap-2'>
+                        <Button
+                            title='Cancel'
+                            variant='secondary'
+                            className='flex-1'
+                            disabled={deleting}
+                            onPress={close}
+                        />
+                        <Button
+                            title='Delete forever'
+                            variant='danger'
+                            className='flex-1'
+                            loading={deleting}
+                            disabled={!password}
+                            onPress={deleteAccount}
+                        />
+                    </View>
+                </ModalFooter>
             </Modal>
         </Card>
     )

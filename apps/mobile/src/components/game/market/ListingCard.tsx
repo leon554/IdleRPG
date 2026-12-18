@@ -1,5 +1,6 @@
 import { ActiveListing } from '@idlerpg/shared'
-import { View, Text, FlatList} from 'react-native'
+import { View, Text } from 'react-native'
+import { ModalFlatList } from '@/components/primitives/ModalScroll'
 import { Card } from '@/components/primitives/Card'
 import { EmptyState } from '@/components/primitives/EmptyState'
 import { ItemIcon } from '../item/ItemIcon'
@@ -25,7 +26,7 @@ export default function ListingCard({listings, selectListing}: Props) {
     }
     
     return (
-        <FlatList
+        <ModalFlatList
             data={listings}
             showsVerticalScrollIndicator={false}
             className="grow-0 rounded-md border border-border"

@@ -1,4 +1,5 @@
-import { View, Text, FlatList} from 'react-native'
+import { View, Text } from 'react-native'
+import { ModalFlatList } from '@/components/primitives/ModalScroll'
 import { useEffect, useMemo } from 'react'
 import { Card } from '../../primitives/Card'
 import { useStore } from '@/lib/store'
@@ -102,7 +103,7 @@ export default function ResourceSelectionCard({group, selectedRecipe, setSelecte
             </View>
 
             <View className='shrink'>
-                <FlatList
+                <ModalFlatList
                     data={resourceGroups}
                     keyExtractor={(group) => group[0].resource.id}
                     showsVerticalScrollIndicator={false}

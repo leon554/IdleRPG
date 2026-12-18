@@ -13,12 +13,12 @@ export default function AuthLayout() {
                 contentStyle: { backgroundColor: colors.background },
             }}
         >
-            <Stack.Protected guard={loggedOut}>
+            <Stack.Protected guard={loggedOut} redirectTo="verify-email">
                 <Stack.Screen name="login" />
                 <Stack.Screen name="signup" />
                 <Stack.Screen name="forgot-password" />
             </Stack.Protected>
-            <Stack.Protected guard={!loggedOut}>
+            <Stack.Protected guard={!loggedOut} redirectTo="login">
                 <Stack.Screen name="verify-email" />
             </Stack.Protected>
         </Stack>

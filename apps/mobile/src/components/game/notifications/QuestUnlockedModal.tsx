@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import { QUESTS, type QuestId } from "@idlerpg/shared";
-import { Modal } from "@/components/primitives/Modal";
+import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { QuestRewards } from "@/components/game/quests/QuestRewards";
@@ -33,7 +33,9 @@ export function QuestUnlockedModal({ questIds, onClose }: QuestUnlockedModalProp
     return (
         <Modal visible onClose={onClose} title={title} className="gap-4">
             {questIds.map((questId) => <UnlockedQuest key={questId} questId={questId} />)}
-            <Button title="Let's go" fullWidth onPress={onClose} />
+            <ModalFooter>
+                <Button title="Let's go" fullWidth onPress={onClose} />
+            </ModalFooter>
         </Modal>
     );
 }

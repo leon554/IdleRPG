@@ -1,4 +1,4 @@
-import { View, Text, FlatList } from 'react-native'
+import { View, Text } from 'react-native'
 import type { Action, CategoryStats } from '@idlerpg/shared'
 import { Card } from '@/components/primitives/Card'
 import { SectionHeading } from '@/components/primitives/SectionHeading'
@@ -25,12 +25,10 @@ export function ActionList({ actions, stats, showYield, onSelect }: ActionListPr
     return (
         <View className='gap-1.5'>
             <SectionHeading>Actions</SectionHeading>
-            <FlatList
-                data={actions}
-                keyExtractor={(action) => action.id}
-                ItemSeparatorComponent={() => <View className="h-2" />}
-                renderItem={({ item }) => (
+            <View className='gap-2'>
+                {actions.map((item) => (
                     <Card
+                        key={item.id}
                         className="py-1.5 px-2 flex-row items-center justify-between rounded-md border bg-surfaceRaised border-border active:bg-border"
                         onPress={() => onSelect(item)}
                         variant="none"
@@ -41,8 +39,8 @@ export function ActionList({ actions, stats, showYield, onSelect }: ActionListPr
                         </View>
                         <Text className="text-primary text-sm font-semibold">{item.gatheringPointCost} GP</Text>
                     </Card>
-                )}
-            />
+                ))}
+            </View>
         </View>
     )
 }

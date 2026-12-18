@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 import { useState } from 'react'
-import { Modal } from '../../primitives/Modal'
+import { Modal, ModalFooter } from '../../primitives/Modal'
 import type { Action, Recipe, ResourceStack } from '@idlerpg/shared'
 import { Button } from '../../primitives/Button'
 import ResourceSelectionCard from './ResourceSelectionCard'
@@ -30,6 +30,7 @@ export default function CraftModal({openModal, setOpenModal, group}: Props) {
             title={`Craft ${recipe?.recipe.name ?? outputName}`}
             titleAccessory={<InfoButton topic='crafting' />}
             subtitle={recipe ? `Makes ${recipe.recipe.outputQuantity} ${outputName} per craft` : "Choose the materials to use"}
+            scrollable={currentPage === "RotationSelection"}
             className='gap-3'
         >
             {currentPage == "ResourceSelection" && <>
@@ -41,7 +42,7 @@ export default function CraftModal({openModal, setOpenModal, group}: Props) {
                     setSelectedResources={setSelectedResources}
                     setEnoughResources={setEnoughResources}
                 />
-                <View className='flex-row w-full'>
+                <ModalFooter>
                     <Button
                         title='Next'
                         size='md'
@@ -49,7 +50,7 @@ export default function CraftModal({openModal, setOpenModal, group}: Props) {
                         disabled={!recipe || !enoughResources}
                         onPress={() => setCurrentPage("RotationSelection")}
                     />
-                </View>
+                </ModalFooter>
             </>}
             {currentPage == "RotationSelection" && recipe &&
                 <RotationSelectionCard

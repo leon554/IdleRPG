@@ -1,5 +1,5 @@
 import { Text } from "react-native";
-import { Modal } from "@/components/primitives/Modal";
+import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 
 type AnnouncementModalProps = {
@@ -12,7 +12,9 @@ export function AnnouncementModal({ title, body, onClose }: AnnouncementModalPro
     return (
         <Modal visible onClose={onClose} title={title} className="gap-3">
             <Text className="text-textSecondary text-sm">{body}</Text>
-            <Button title="Got it" fullWidth onPress={onClose} />
+            <ModalFooter>
+                <Button title="Got it" fullWidth onPress={onClose} />
+            </ModalFooter>
         </Modal>
     );
 }

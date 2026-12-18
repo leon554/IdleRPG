@@ -344,6 +344,13 @@
       "when": 1797486660668,
       "tag": "0048_push_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797558802769,
+      "tag": "0049_recalculate_total_xp",
+      "breakpoints": true
     }
   ]
 }

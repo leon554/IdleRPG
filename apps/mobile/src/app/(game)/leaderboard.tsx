@@ -1,5 +1,5 @@
-import { useCallback } from 'react'
-import { FlatList, RefreshControl, Text, View } from 'react-native'
+import { useCallback, useState } from 'react'
+import { FlatList, RefreshControl, View } from 'react-native'
 import { useFocusEffect } from 'expo-router'
 import { Screen } from '@/components/primitives/Screen'
 import PageHeader from '@/components/primitives/PageHeader'
@@ -8,16 +8,19 @@ import { LoadState } from '@/components/primitives/LoadState'
 import { EmptyState } from '@/components/primitives/EmptyState'
 import { toast } from '@/components/primitives/Toast'
 import { LeaderboardRow } from '@/components/game/leaderboard/LeaderboardRow'
+import { UserStatsModal } from '@/components/game/leaderboard/UserStatsModal'
 import { useStore } from '@/lib/store'
 import { errorMessage } from '@/lib/api-service-layer/errors'
 import { useRefresh } from '@/hooks/useRefresh'
 import { leaderboardStore, loadLeaderboard } from '@/stores/leaderboard'
 import { colors } from '@/theme'
+import type { LeaderboardEntry } from '@idlerpg/shared'
 
 export default function LeaderboardScreen() {
     const leaderboard = useStore(leaderboardStore, (s) => s.leaderboard)
     const status = useStore(leaderboardStore, (s) => s.status)
     const { refreshing, onRefresh } = useRefresh(loadLeaderboard)
+    const [selected, setSelected] = useState<LeaderboardEntry | null>(null)
 
     useFocusEffect(useCallback(() => {
         loadLeaderboard().catch((error) => toast.error(errorMessage(error)))
@@ -41,7 +44,7 @@ export default function LeaderboardScreen() {
 
             {meOutsideTop && (
                 <Card className="overflow-hidden p-0">
-                    <LeaderboardRow entry={me} isMe />
+                    <LeaderboardRow entry={me} isMe onPress={setSelected} />
                 </Card>
             )}
 
@@ -51,7 +54,7 @@ export default function LeaderboardScreen() {
                     showsVerticalScrollIndicator={false}
                     keyExtractor={(entry) => entry.userId}
                     renderItem={({ item, index }) => (
-                        <LeaderboardRow entry={item} isMe={item.userId === me?.userId} isLast={index === top.length - 1} />
+                        <LeaderboardRow entry={item} isMe={item.userId === me?.userId} isLast={index === top.length - 1} onPress={setSelected} />
                     )}
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
                     ListEmptyComponent={
@@ -59,6 +62,8 @@ export default function LeaderboardScreen() {
                     }
                 />
             </View>
+
+            <UserStatsModal entry={selected} isMe={selected?.userId === me?.userId} onClose={() => setSelected(null)} />
         </Screen>
     )
 }

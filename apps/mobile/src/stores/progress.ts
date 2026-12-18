@@ -2,31 +2,56 @@ import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
 import type { CategoryProgress } from "@idlerpg/shared";
 
+type ProgressMap = Partial<Record<string, CategoryProgress>>;
+type LoadStatus = "idle" | "loading" | "ready" | "error";
+
 type ProgressState = {
-    progress: Partial<Record<string, CategoryProgress>>;
-    status: "idle" | "loading" | "ready" | "error";
+    progress: ProgressMap;
+    status: LoadStatus;
+    selectedUserId: string | null;
+    selectedUserProgress: ProgressMap;
+    selectedUserStatus: LoadStatus;
 };
 
-export const progressStore = createStore<ProgressState>({ progress: {}, status: "idle" });
+export const progressStore = createStore<ProgressState>({
+    progress: {},
+    status: "idle",
+    selectedUserId: null,
+    selectedUserProgress: {},
+    selectedUserStatus: "idle",
+});
+
+const toProgressMap = (rows: CategoryProgress[]): ProgressMap => Object.fromEntries(rows.map((p) => [p.categoryId, p]));
 
 export const loadProgress = async () => {
     if (progressStore.getState().status !== "ready") progressStore.setState({ status: "loading" });
     try {
         const rows = await request<CategoryProgress[]>("/gamedata/progress");
-        const progress = Object.fromEntries(rows.map((p) => [p.categoryId, p]));
-        progressStore.setState({ progress, status: "ready" });
+        progressStore.setState({ progress: toProgressMap(rows), status: "ready" });
     } catch (error) {
         progressStore.setState({ status: "error" });
         throw error;
     }
 };
 
-export const addManualProgressLoadData = (progress: CategoryProgress[]) => {
-    const progressParsed = Object.fromEntries(progress.map((p) => [p.categoryId, p]));
-    progressStore.setState({ progress: progressParsed, status: "ready" });
-}
+export const loadSelectedUserProgress = async (userId: string) => {
+    progressStore.setState({ selectedUserId: userId, selectedUserProgress: {}, selectedUserStatus: "loading" });
+    const isStale = () => progressStore.getState().selectedUserId !== userId;
 
-type ProgressMap = ProgressState["progress"];
+    try {
+        const rows = await request<CategoryProgress[]>(`/gamedata/progress/user`, { method: "POST", body: JSON.stringify({ userId }) });
+        if (isStale()) return;
+        progressStore.setState({ selectedUserProgress: toProgressMap(rows), selectedUserStatus: "ready" });
+    } catch (error) {
+        if (isStale()) return;
+        progressStore.setState({ selectedUserStatus: "error" });
+        throw error;
+    }
+};
+
+export const addManualProgressLoadData = (progress: CategoryProgress[]) => {
+    progressStore.setState({ progress: toProgressMap(progress), status: "ready" });
+};
 
 export const levelOf = (progress: ProgressMap, categoryId: string) => progress[categoryId]?.level ?? 1;
 

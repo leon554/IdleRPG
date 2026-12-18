@@ -15,6 +15,7 @@ type ModalProps = Omit<RNModalProps, "visible" | "onRequestClose"> & {
     title?: string;
     titleAccessory?: ReactNode;
     subtitle?: string;
+    header?: ReactNode;
     className?: string;
 };
 
@@ -46,6 +47,7 @@ export function Modal({
     title,
     titleAccessory,
     subtitle,
+    header,
     className = "",
     children,
     ...rest
@@ -75,6 +77,7 @@ export function Modal({
                 >
                     <View className="flex-row items-start gap-3">
                         <View className="flex-1">
+                            {header}
                             {title && (
                                 <View className="flex-row items-center gap-1.5">
                                     <Text className="text-textPrimary text-lg font-semibold shrink">{title}</Text>

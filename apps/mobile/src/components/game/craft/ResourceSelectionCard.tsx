@@ -124,7 +124,7 @@ export default function ResourceSelectionCard({group, selectedRecipe, setSelecte
                                             <View key={item.rarity.id} className='flex-1'>
                                                 <Card
                                                     variant='raised'
-                                                    className='w-full flex-row items-center gap-1.5 px-2 py-1.5'
+                                                    className='w-full flex-row items-center gap-1.5 px-2 py-3'
                                                     onPress={locked ? undefined : () => addResource(item)}
                                                     style={isSelected(item) ? { borderColor: colors.primary } : undefined}
                                                 >

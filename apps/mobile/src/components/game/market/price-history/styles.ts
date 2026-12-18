@@ -1,4 +1,4 @@
-export const CONTENT_BOX = "gap-3 rounded-md border border-border p-3";
+export const CONTENT_BOX = "gap-3 rounded-md border border-border bg-surfaceRaised p-3";
 
 export const SUMMARY_ROW = "flex-row items-end justify-between";
 export const SUMMARY_LABEL_TEXT = "text-xs";

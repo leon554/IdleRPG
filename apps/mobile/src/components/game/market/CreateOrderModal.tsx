@@ -54,6 +54,7 @@ function PickItemStep({ side, onSideChange, onPick }: {side: OrderType; onSideCh
                 options={[{ value: "sell", label: "Sell" }, { value: "buy", label: "Buy" }]}
                 value={side}
                 onChange={onSideChange}
+                raised
             />
             <TextBox placeholder="Search items" value={search} onChangeText={setSearch} />
 
@@ -83,7 +84,7 @@ const choiceKey = (choice: OrderChoice) => choice.key;
 const ChoiceTile = memo(function ChoiceTile({ choice, left, onPick }: { choice: OrderChoice; left: boolean; onPick: (choice: OrderChoice) => void }) {
     return (
         <View className={left ? "w-1/2 pr-1 pb-2" : "w-1/2 pl-1 pb-2"}>
-            <Card className="flex-row items-center gap-3 p-2" onPress={() => onPick(choice)}>
+            <Card className="flex-row items-center gap-3 p-2 bg-surfaceRaised" onPress={() => onPick(choice)}>
                 <ItemIcon item={choice.item} rarity={choice.owned !== undefined ? choice.rarities[0] : undefined} size={40} />
                 <View className="flex-1 gap-1">
                     <Text className="text-textSecondary text-xs font-medium" numberOfLines={2}>{choice.name}</Text>
@@ -96,6 +97,14 @@ const ChoiceTile = memo(function ChoiceTile({ choice, left, onPick }: { choice: 
     );
 });
 
+
+const RARITY_COLUMNS = 3;
+
+function rarityRows(rarities: Rarity[]): Rarity[][] {
+    const rows: Rarity[][] = [];
+    for (let i = 0; i < rarities.length; i += RARITY_COLUMNS) rows.push(rarities.slice(i, i + RARITY_COLUMNS));
+    return rows;
+}
 
 function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType; choice: OrderChoice; onBack: () => void; onPlaced: () => void;}) {
     const summaries = useStore(marketStore, (s) => s.summaries);
@@ -160,23 +169,29 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
                 <View className="flex-1">
                     <Text className="text-textPrimary text-lg font-semibold" numberOfLines={1}>{choice.name}</Text>
                     <Text className="text-xs" style={{ color: rarity.color }}>
-                        {side === "buy" ? "Buy order" : "Sell order"} · {rarity.name} · You have {choice.owned}
+                        {side === "buy" ? "Buy order" : "Sell order"} · {rarity.name}{side === "sell" ? ` · You have ${choice.owned}` :``}
                     </Text>
                 </View>
             </View>
 
             {choice.rarities.length > 1 && (
-                <View className="flex-row flex-wrap gap-2">
-                    {choice.rarities.map((r) => (
-                        <Card
-                            key={r.id}
-                            className="flex-row items-center gap-1.5 px-2.5 py-1.5"
-                            style={r.id === rarity.id ? { borderColor: r.color } : undefined}
-                            onPress={() => pickRarity(r)}
-                        >
-                            <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: r.color }} />
-                            <Text className="text-textSecondary text-xs">{r.name}</Text>
-                        </Card>
+                <View className="gap-2">
+                    {rarityRows(choice.rarities).map((row) => (
+                        <View key={row[0].id} className="flex-row gap-2">
+                            {row.map((r) => (
+                                <View key={r.id} className="flex-1">
+                                    <Card
+                                        className="flex-row items-center gap-1.5 px-2.5 py-3 bg-surfaceRaised"
+                                        style={r.id === rarity.id ? { borderColor: r.color } : undefined}
+                                        onPress={() => pickRarity(r)}
+                                    >
+                                        <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: r.color }} />
+                                        <Text className="text-textSecondary text-xs">{r.name}</Text>
+                                    </Card>
+                                </View>
+                            ))}
+                            {row.length < RARITY_COLUMNS && <View className="flex-1" />}
+                        </View>
                     ))}
                 </View>
             )}

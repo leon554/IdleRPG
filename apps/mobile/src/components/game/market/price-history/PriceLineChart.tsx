@@ -123,7 +123,7 @@ export function PriceLineChart({ history, selectedIndex, onSelect }: PriceLineCh
                                     cy={chart.latestPoint.y}
                                     r={4}
                                     fill={colors.primary}
-                                    stroke={colors.surface}
+                                    stroke={colors.surfaceRaised}
                                     strokeWidth={2}
                                 />
                             )}

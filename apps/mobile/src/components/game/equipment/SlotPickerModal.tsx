@@ -4,7 +4,6 @@ import { ModalScrollView } from "@/components/primitives/ModalScroll";
 import { equipmentFitsCategory, type CategoryStats, type EquipmentStack, type EquippedSlot } from "@idlerpg/shared";
 import { Modal } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
-import { Button } from "@/components/primitives/Button";
 import { toast } from "@/components/primitives/Toast";
 import { useStore } from "@/lib/store";
 import { errorMessage } from "@/lib/api-service-layer/errors";
@@ -57,7 +56,11 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
         <Modal visible onClose={onClose} title={slot.name} scrollable={false} className="gap-2">
 
             {equipped ? (
-                <Card className="bg-surfaceRaised p-3">
+                <Card
+                    variant="raised"
+                    className="p-3"
+                    onPress={pending ? undefined : () => run(() => unequipItem(slot.id), `Unequipped ${equipped.equipment.name}`)}
+                >
                     <View className="flex-row items-center justify-between">
                         <View className="flex-row items-center gap-1.5 flex-1">
                             <ItemIcon item={{ type: "equipment", id: equipped.equipment.id }} rarity={equipped.rarity} size={36} />
@@ -66,25 +69,20 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                                 <StatList stats={equipped.stats} />
                             </View>
                         </View>
-                        <Button
-                            title="Unequip"
-                            size="sm"
-                            variant="secondary"
-                            loading={pendingTarget === UNEQUIP_TARGET}
-                            disabled={pending}
-                            onPress={() => run(() => unequipItem(slot.id), `Unequipped ${equipped.equipment.name}`)}
-                        />
+                        {pendingTarget === UNEQUIP_TARGET
+                            ? <ActivityIndicator size="small" color={colors.primary} />
+                            : <Text className={`text-primary text-xs ${pending ? "opacity-50" : ""}`}>Unequip</Text>}
                     </View>
                 </Card>
             ) : 
-                <Card className="p-3 py-5">
+                <Card variant="raised" className="p-3 py-5">
                     <Text className="text-textMuted">Empty</Text>
                 </Card>
             }
 
             <Text className="text-textSecondary text-sm">Your items</Text>
             {candidates.length === 0 ? (
-                <Card className="p-3 py-5">
+                <Card variant="raised" className="p-3 py-5">
                     <Text className="text-textMuted">You don&apos;t have any items that fit this slot.</Text>
                 </Card>
             ) : (
@@ -92,7 +90,8 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                     {candidates.map(({ stack, blockedReason }) => (
                         <Card
                             key={`${stack.equipment.id}:${stack.rarity.id}`}
-                            className={`gap-1 p-3 bg-surfaceRaised ${blockedReason ? "opacity-50" : ""}`}
+                            variant="raised"
+                            className={`gap-1 p-3 ${blockedReason ? "opacity-50" : ""}`}
                             onPress={blockedReason ? undefined
                                 : () => run(() => equipItem(slot.id, stack), `Equipped ${stack.equipment.name}`)}
                         >

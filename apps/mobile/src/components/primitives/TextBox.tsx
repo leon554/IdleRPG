@@ -1,4 +1,4 @@
-import { forwardRef, useState } from "react";
+import { createContext, forwardRef, useContext, useState } from "react";
 import { Pressable, Text, TextInput, TextInputProps, View } from "react-native";
 import { colors } from "@/theme";
 import { ComponentRef } from "react";
@@ -8,6 +8,7 @@ export type TextBoxProps = TextInputProps & {
     helperText?: string;
     error?: string;
     className?: string;
+    raisedSurface?: boolean
 
     numeric?: boolean;
     allowDecimals?: boolean;
@@ -16,6 +17,8 @@ export type TextBoxProps = TextInputProps & {
     onChangeNumber?: (value: number | null) => void;
 };
 export type TextBoxRef = ComponentRef<typeof TextInput>;
+
+export const RaisedSurfaceContext = createContext(false);
 
 function sanitizeNumber(text: string, allowDecimals: boolean, allowNegative: boolean) {
     const negative = allowNegative && text.trimStart().startsWith("-");
@@ -56,11 +59,13 @@ export const TextBox = forwardRef<TextBoxRef, TextBoxProps>(function TextBox(
   {
     label, helperText, error, secureTextEntry, editable = true, className = "",
     numeric = false, allowDecimals = false, min, max, onChangeNumber,
-    onChangeText, onBlur, keyboardType, inputMode,
+    onChangeText, onBlur, keyboardType, inputMode, raisedSurface,
     ...rest
   },
   ref
 ) {
+    const inRaisedSurface = useContext(RaisedSurfaceContext);
+    const raised = raisedSurface ?? inRaisedSurface;
     const [hidden, setHidden] = useState(true);
     const isPassword = !!secureTextEntry;
     const hasError = !!error;
@@ -109,10 +114,12 @@ export const TextBox = forwardRef<TextBoxRef, TextBoxProps>(function TextBox(
                 onChangeText={handleChangeText}
                 onBlur={handleBlur}
                 className={[
-                    "rounded-md border bg-surface px-4 py-3  text-textPrimary outline-none  o",
+                    `rounded-md border ${raised ? "bg-surfaceRaised" : "bg-surface"} px-4 py-3  text-textPrimary outline-none  o`,
                     hasError
                     ? "border-danger focus:border-danger"
-                    : "border-border focus:borderStrong",
+                    : raised
+                    ? "border-borderStrong/50 focus:border-borderStrong"
+                    : "border-border focus:border-borderStrong",
                     isPassword ? "pr-16" : "",
                     editable ? "" : "opacity-50",
                 ].join(" ")}

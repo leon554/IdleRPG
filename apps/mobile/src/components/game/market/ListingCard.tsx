@@ -29,7 +29,7 @@ export default function ListingCard({listings, selectListing}: Props) {
         <ModalFlatList
             data={listings}
             showsVerticalScrollIndicator={false}
-            className="grow-0 rounded-md border border-border"
+            className="grow-0 rounded-md border border-border bg-surfaceRaised"
             keyExtractor={(listing) => listing.id}
             ItemSeparatorComponent={() => <View className="h-px bg-border" />}
             renderItem={({ item }) => (

@@ -24,6 +24,7 @@ import { twMerge } from "tailwind-merge";
 import { colors } from "@/theme";
 import { createStore, useStore } from "@/lib/store";
 import { ToastHost } from "./Toast";
+import { RaisedSurfaceContext } from "./TextBox";
 import { ModalScrollView, NO_ACTIVE_SCROLL, SheetGestureContext, type SheetGesture } from "./ModalScroll";
 
 export const MODAL_MIN_HEIGHT_RATIO = 0.7;
@@ -343,40 +344,34 @@ export function Modal({
                                         )}
                                         {subtitle && <Text className="text-textMuted text-xs">{subtitle}</Text>}
                                     </View>
-                                    <Pressable
-                                        onPress={dismiss}
-                                        hitSlop={12}
-                                        accessibilityRole="button"
-                                        accessibilityLabel="Close"
-                                        className="active:opacity-60"
-                                    >
-                                        <Entypo name="cross" size={22} color={colors.textMuted} />
-                                    </Pressable>
+                                   
                                 </View>
                             </View>
-                            <SheetGestureContext.Provider value={sheetGesture}>
-                                <ModalFooterContext.Provider value={footerStore}>
-                                    {scrollable ? (
-                                        <ModalScrollView
-                                            ref={scrollRef}
-                                            onScroll={onScroll}
-                                            onLayout={onLayout}
-                                            style={{ flexGrow: 1, flexShrink: 1 }}
-                                            contentContainerClassName={contentClass}
-                                            keyboardShouldPersistTaps="handled"
-                                            keyboardDismissMode="interactive"
-                                            showsVerticalScrollIndicator={false}
-                                        >
-                                            {children}
-                                        </ModalScrollView>
-                                    ) : (
-                                        <View style={{ flexGrow: 1, flexShrink: 1 }} className={contentClass}>
-                                            {children}
-                                        </View>
-                                    )}
-                                </ModalFooterContext.Provider>
-                            </SheetGestureContext.Provider>
-                            {footerContent != null && <View className="gap-2 px-4 pt-3">{footerContent}</View>}
+                            <RaisedSurfaceContext.Provider value={true}>
+                                <SheetGestureContext.Provider value={sheetGesture}>
+                                    <ModalFooterContext.Provider value={footerStore}>
+                                        {scrollable ? (
+                                            <ModalScrollView
+                                                ref={scrollRef}
+                                                onScroll={onScroll}
+                                                onLayout={onLayout}
+                                                style={{ flexGrow: 1, flexShrink: 1 }}
+                                                contentContainerClassName={contentClass}
+                                                keyboardShouldPersistTaps="handled"
+                                                keyboardDismissMode="interactive"
+                                                showsVerticalScrollIndicator={false}
+                                            >
+                                                {children}
+                                            </ModalScrollView>
+                                        ) : (
+                                            <View style={{ flexGrow: 1, flexShrink: 1 }} className={contentClass}>
+                                                {children}
+                                            </View>
+                                        )}
+                                    </ModalFooterContext.Provider>
+                                </SheetGestureContext.Provider>
+                                {footerContent != null && <View className="gap-2 px-4 pt-3">{footerContent}</View>}
+                            </RaisedSurfaceContext.Provider>
                         </Animated.View>
                     </GestureDetector>
                 </Animated.View>

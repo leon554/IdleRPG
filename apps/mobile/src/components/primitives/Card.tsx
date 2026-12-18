@@ -28,7 +28,8 @@ export function Card({
 }: CardProps) {
     const unstyled = variant === "none";
     const base = useMemo(() => (unstyled ? className : twMerge(`rounded-md p-4 ${variantStyles[variant]}`, className)), [unstyled, variant, className]);
-    const pressableClass = useMemo(() => (unstyled ? base : twMerge("active:bg-surfaceRaised", base)), [unstyled, base]);
+    const pressedClass = variant === "raised" ? "active:bg-surfaceRaisedRaised" : "active:bg-surfaceRaised";
+    const pressableClass = useMemo(() => (unstyled ? base : twMerge(pressedClass, base)), [unstyled, pressedClass, base]);
 
     const content = (
         <>

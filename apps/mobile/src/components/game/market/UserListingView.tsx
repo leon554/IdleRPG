@@ -112,7 +112,7 @@ export default function UserListingView({ search, onSearchChange }: UserListingV
                     <ModalFooter>
                         <Button
                             title='Cancel order'
-                            size='sm'
+                            size='md'
                             variant='secondary'
                             fullWidth
                             loading={status == "loading"}

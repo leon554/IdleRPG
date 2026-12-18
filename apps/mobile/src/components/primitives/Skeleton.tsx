@@ -12,9 +12,10 @@ type SkeletonProps = {
     radius?: number;
     style?: StyleProp<ViewStyle>;
     pulse?: boolean;
+    raised?: boolean;
 };
 
-export function Skeleton({ width = "100%", height, radius = 4, style, pulse = true }: SkeletonProps) {
+export function Skeleton({ width = "100%", height, radius = 4, style, pulse = true, raised = false }: SkeletonProps) {
     const opacity = useSharedValue(1);
 
     useEffect(() => {
@@ -37,7 +38,7 @@ export function Skeleton({ width = "100%", height, radius = 4, style, pulse = tr
     return (
         <Animated.View
             aria-hidden
-            style={[{ width, height, borderRadius: radius, backgroundColor: colors.surfaceRaised }, style, pulseStyle]}
+            style={[{ width, height, borderRadius: radius, backgroundColor: raised ? colors.surfaceRaisedRaised : colors.surfaceRaised }, style, pulseStyle]}
         />
     );
 }

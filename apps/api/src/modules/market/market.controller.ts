@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import { getAuthUser } from "../../middleware/requireAuth.js";
 import { withBody, withQuery } from "../../validation/validate.js";
-import { cancelListingSchema, createListingSchema, fillListingSchema, itemQuerySchema, priceHistorySchema } from "./market.schemas.js";
+import { cancelListingSchema, createListingSchema, fillListingSchema, itemQuerySchema, priceHistorySchema, swapSchema } from "./market.schemas.js";
 import * as marketService from "./market.service.js";
 
 export const getSummary: RequestHandler = async (_req, res) => {
@@ -40,6 +40,10 @@ export const fillListing =withBody(fillListingSchema, async (body, _req, res) =>
     res.status(200).json(await marketService.fillListing(getAuthUser(res).id, body.listingId, body.amount));
 });
 
+
+export const swapItems = withBody(swapSchema, async (body, _req, res) => {
+    res.status(200).json(await marketService.swapItems(getAuthUser(res).id, body));
+});
 
 export const getMarketStats: RequestHandler = async (_req, res) => {
     res.status(200).json(await marketService.getMarketStats());

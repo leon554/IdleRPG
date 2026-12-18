@@ -1,7 +1,7 @@
 import { type Connection } from "../../types/db.js";
 import { db } from "../../db/index.js";
 import { withTransaction } from "../../db/transaction.js";
-import type { CreateListingResult, MarketOrder, MarketStats, OrderType } from "@idlerpg/shared";
+import type { CreateListingResult, MarketOrder, MarketStats, MarketSwapRequest, MarketSwapResult, OrderType, SwapFill } from "@idlerpg/shared";
 import * as marketRepo from "./market.repository.js"
 import * as inventoryService from "../inventory/inventory.service.js"
 import * as notificationService from "../notification/notification.service.js"
@@ -9,7 +9,7 @@ import { badRequest, notFound } from "../../http/errors.js";
 import { MARKET } from "../../constants.js";
 import type{ ActiveListing, MarketNotificationItem, MarketSideSummary, MarketSummary, PriceHistory, PriceRange } from "@idlerpg/shared";
 import type { ListingItem } from "./market.types.js";
-import { EQUIPMENT, listingFee as calculateListingFee, PRICE_RANGE_CONFIG, RARITIES, RESOURCES } from "@idlerpg/shared";
+import { EQUIPMENT, listingFee as calculateListingFee, PRICE_RANGE_CONFIG, RARITIES, RESOURCES, routeSwap, SWAP_MAX_ORDERS } from "@idlerpg/shared";
 import { Util } from "../../util/generalUtil/util.js";
 
 type ItemQuery = { resourceId?: string | null; equipmentId?: string | null; rarityId: string };
@@ -197,6 +197,33 @@ export async function fillListing(userId: string, listingId: string, amount: num
 
     priceHistoryCache.invalidatePrefix(historyKey);
     return result;
+}
+
+export async function swapItems(userId: string, request: MarketSwapRequest, conn: Connection = db): Promise<MarketSwapResult> {
+    const from = parseItem(request.from);
+    const to = parseItem(request.to);
+    if (from.id === to.id && request.from.rarityId === request.to.rarityId) throw badRequest("swap_same_item");
+
+    return withTransaction(async (tx) => {
+        const [bids, asks] = await Promise.all([
+            marketRepo.lockMatchingListings("buy", from, request.from, userId, SWAP_MAX_ORDERS, tx),
+            marketRepo.lockMatchingListings("sell", to, request.to, userId, SWAP_MAX_ORDERS, tx),
+        ]);
+
+        const route = routeSwap({ bids, asks, amount: request.amount });
+        if (!route.ok) throw badRequest(route.reason);
+        if (route.output < request.minOutput) throw badRequest("swap_below_minimum", { output: route.output });
+
+        await fillAll(userId, route.sellFills, tx);
+        await inventoryService.takeGold(userId, route.fee, { type: "market-swap-fee" }, tx);
+        await fillAll(userId, route.buyFills, tx);
+
+        return { sold: request.amount, gross: route.gross, fee: route.fee, output: route.output, goldLeft: route.goldLeft };
+    }, { conn });
+}
+
+async function fillAll(userId: string, fills: SwapFill[], tx: Connection) {
+    for (const { listingId, units } of fills) await fillListing(userId, listingId, units, tx);
 }
 
 const priceHistoryCache = Util.createTtlCache<PriceHistory>(MARKET.PRICE_HISTORY_CACHE_TTL_MS);

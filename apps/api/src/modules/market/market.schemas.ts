@@ -1,5 +1,5 @@
 import type { Schema } from "../../validation/validate.js";
-import { int, nullable, oneOf, optional, str } from "../../validation/typeValidation.js";
+import { int, nullable, obj, oneOf, optional, str } from "../../validation/typeValidation.js";
 import { PRICE_RANGES } from "@idlerpg/shared";
 
 export const createListingSchema = {
@@ -30,4 +30,16 @@ export const priceHistorySchema = {
 export const fillListingSchema = {
     listingId: str(),
     amount: int(1, Number.MAX_SAFE_INTEGER),
+} satisfies Schema;
+
+const swapItemSchema = {
+    resourceId: str({ maxLength: 64 }),
+    rarityId: str({ maxLength: 64 }),
+} satisfies Schema;
+
+export const swapSchema = {
+    from: obj(swapItemSchema),
+    to: obj(swapItemSchema),
+    amount: int(1, Number.MAX_SAFE_INTEGER),
+    minOutput: int(1, Number.MAX_SAFE_INTEGER),
 } satisfies Schema;

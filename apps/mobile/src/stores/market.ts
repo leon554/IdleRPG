@@ -1,6 +1,6 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
-import type { ActiveListing, CreateListingResult, MarketOrder, MarketStats, MarketSummary, PriceHistory, PriceRange } from "@idlerpg/shared";
+import type { ActiveListing, CreateListingResult, MarketOrder, MarketStats, MarketSummary, MarketSwapRequest, MarketSwapResult, PriceHistory, PriceRange } from "@idlerpg/shared";
 import type { ItemRef } from "@/util/items";
 import { refresh } from "./refresh";
 
@@ -89,6 +89,17 @@ export const fillListing =async (listingId: string, amount: number) => {
     try {
         await request("/gamedata/market/listings/fill", { method: "POST", body: JSON.stringify({listingId: listingId, amount}) });
         await refresh("inventory", "market");
+    } finally {
+        marketStore.setState({ status: "ready" });
+    }
+};
+
+export const swapItems = async (swap: MarketSwapRequest): Promise<MarketSwapResult> => {
+    marketStore.setState({ status: "loading" });
+    try {
+        const result = await request<MarketSwapResult>("/gamedata/market/swap", { method: "POST", body: JSON.stringify(swap) });
+        await refresh("inventory", "market");
+        return result;
     } finally {
         marketStore.setState({ status: "ready" });
     }

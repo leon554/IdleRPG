@@ -14,6 +14,7 @@ export {
     type SlotId,
 } from "./equipment/slots.js";
 export { GATHERING_GROUPS } from "./gathering.js";
+export { routeSwap, SWAP_FEE, SWAP_MAX_ORDERS, swapAmountRange, swapFee, type SwapAmountRange, type SwapFill, type SwapOrder, type SwapRoute } from "./marketSwap.js";
 export { calculateCraftXp, calculateXp, levelForXp, MAX_LEVEL, XP_CURVE, xpForLevel} from "./progression.js";
 export {
     QUESTS,

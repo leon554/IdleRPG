@@ -1,19 +1,19 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
-import type { EquipmentStack, ItemStack } from "@idlerpg/shared";
+import type { EquipmentStack, ItemStack, ResourceStack } from "@idlerpg/shared";
 import { Modal, ModalFooter } from "@/components/primitives/Modal";
-import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
 import { AmountInput } from "@/components/primitives/AmountInput";
-import { SegmentedControl } from "@/components/primitives/SegmentedControl";
+import { SegmentedControl, type SegmentedControlOption } from "@/components/primitives/SegmentedControl";
 import { SwipeableTabs, useTabPosition } from "@/components/primitives/SwipeableTabs";
 import { toast } from "@/components/primitives/Toast";
 import { useStore } from "@/lib/store";
 import { errorMessage } from "@/lib/api-service-layer/errors";
 import { inventoryStore, sellStack } from "@/stores/inventory";
 import { GameDataUtil } from "@/util/game-data-util";
-import { colors } from "@/theme";
 import { EquipmentRarityStats } from "./EquipmentRarityStats";
+import { ConvertPanel } from "./ConvertPanel";
+import { RarityStackCard } from "./RarityStackCard";
 import { ItemIcon } from "../item/ItemIcon";
 import { itemNameOf, itemRefOf } from "@/util/items";
 import { CoinIcon, Gold } from "@/components/game/Gold";
@@ -21,15 +21,30 @@ import { TOAST_TEXT } from "@/components/primitives/Toast";
 
 const exact = (n: number) => n.toLocaleString();
 
-type Tab = "owned" | "stats";
-const ITEM_TABS: readonly Tab[] = ["owned", "stats"];
+type Tab = "owned" | "stats" | "convert";
+const EQUIPMENT_TABS: readonly Tab[] = ["owned", "stats"];
+const RESOURCE_TABS: readonly Tab[] = ["owned", "convert"];
+
+const TAB_OPTIONS: Record<Tab, SegmentedControlOption<Tab>> = {
+    owned: { value: "owned", label: "Owned", icon: "package-variant-closed" },
+    stats: { value: "stats", label: "Stats", icon: "chart-bar" },
+    convert: { value: "convert", label: "Convert", icon: "swap-horizontal" },
+};
 
 export function InventoryItemModal({ stacks, onClose }: { stacks: ItemStack[]; onClose: () => void }) {
     const [tab, setTab] = useState<Tab>("owned");
-    const position = useTabPosition(ITEM_TABS, tab);
     const equipmentStacks = stacks.filter((s): s is EquipmentStack => s.type === "equipment");
+    const resourceStacks = stacks.filter((s): s is ResourceStack => s.type === "resource");
     const isEquipment = equipmentStacks.length > 0;
+    const tabs = isEquipment ? EQUIPMENT_TABS : RESOURCE_TABS;
+    const position = useTabPosition(tabs, tab);
     const total = stacks.reduce((sum, s) => sum + s.quantity, 0);
+
+    const renderPage = (page: Tab) => {
+        if (page === "stats") return <EquipmentRarityStats stacks={equipmentStacks} />;
+        if (page === "convert") return <ConvertPanel stacks={resourceStacks} active={tab === "convert"} />;
+        return <SellPanel stacks={stacks} active={tab === "owned"} />;
+    };
 
     return (
         <Modal visible onClose={onClose} title={itemNameOf(stacks[0])} className="gap-3">
@@ -44,38 +59,21 @@ export function InventoryItemModal({ stacks, onClose }: { stacks: ItemStack[]; o
                 </Text>
             )}
 
-            {isEquipment && (
-                <SegmentedControl<Tab>
-                    options={[
-                        { value: "owned", label: "Owned", icon: "package-variant-closed" },
-                        { value: "stats", label: "Stats", icon: "chart-bar" },
-                    ]}
-                    value={tab}
-                    onChange={setTab}
-                    position={position}
-                />
-            )}
+            <SegmentedControl<Tab>
+                options={tabs.map((t) => TAB_OPTIONS[t])}
+                value={tab}
+                onChange={setTab}
+                position={position}
+            />
 
-            {isEquipment ? (
-                <SwipeableTabs
-                    values={ITEM_TABS}
-                    value={tab}
-                    onChange={setTab}
-                    position={position}
-                    className="grow"
-                    renderPage={(page) => page === "owned" ? (
-                        <View className="gap-3">
-                            <SellPanel stacks={stacks} active={tab === "owned"} />
-                        </View>
-                    ) : (
-                        <EquipmentRarityStats stacks={equipmentStacks} />
-                    )}
-                />
-            ) : (
-                <View className="gap-3">
-                    <SellPanel stacks={stacks} active />
-                </View>
-            )}
+            <SwipeableTabs
+                values={tabs}
+                value={tab}
+                onChange={setTab}
+                position={position}
+                className="grow"
+                renderPage={(page) => <View className="gap-3">{renderPage(page)}</View>}
+            />
         </Modal>
     );
 }
@@ -116,25 +114,18 @@ function SellPanel({ stacks, active }: { stacks: ItemStack[]; active: boolean })
     return (
         <>
             <View className="gap-2">
-                {sorted.map((stack) => {
-                    const isSelected = stack.rarity.id === selectedRarityId;
-                    return (
-                        <Card
-                            key={stack.rarity.id}
-                            variant="raised"
-                            onPress={() => select(stack)}
-                            className="flex-row items-center gap-2 px-3 py-2.5"
-                            style={isSelected ? { borderColor: colors.primary } : undefined}
-                        >
-                            <ItemIcon item={itemRefOf(stack)} rarity={stack.rarity} size={36} />
-                            <Text className="text-textSecondary flex-1">{stack.rarity.name}</Text>
-                            <Text className="text-textPrimary font-medium">×{exact(stack.quantity)}</Text>
-                            <View className="items-end">
-                                <Gold prefix="Each " amount={GameDataUtil.getVendorSellPrice(stack)} />
-                            </View>
-                        </Card>
-                    );
-                })}
+                {sorted.map((stack) => (
+                    <RarityStackCard
+                        key={stack.rarity.id}
+                        stack={stack}
+                        selected={stack.rarity.id === selectedRarityId}
+                        onPress={() => select(stack)}
+                    >
+                        <View className="items-end">
+                            <Gold prefix="Each " amount={GameDataUtil.getVendorSellPrice(stack)} />
+                        </View>
+                    </RarityStackCard>
+                ))}
             </View>
 
             {selected ? (

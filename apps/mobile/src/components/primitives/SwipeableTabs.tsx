@@ -146,9 +146,13 @@ export function SwipeableTabs<T extends string>({ values, value, onChange, posit
     );
 }
 
+export function useSwipeTabsGesture(): PanGesture | undefined {
+    return useContext(SwipeTabsGestureContext) ?? undefined;
+}
+
 export function SwipeTabsIgnore({ children }: { children: ReactNode }) {
-    const pager = useContext(SwipeTabsGestureContext);
-    const claim = usePanGesture({ minDistance: 0, cancelsJSResponder: false, block: pager ?? undefined });
+    const pager = useSwipeTabsGesture();
+    const claim = usePanGesture({ minDistance: 0, cancelsJSResponder: false, block: pager });
     return (
         <GestureDetector gesture={claim}>
             <View>{children}</View>
@@ -157,8 +161,8 @@ export function SwipeTabsIgnore({ children }: { children: ReactNode }) {
 }
 
 export function SwipeTabsHorizontalScroll(props: ComponentProps<typeof ScrollView>) {
-    const pager = useContext(SwipeTabsGestureContext);
-    const native = useNativeGesture({ block: pager ?? undefined, disableReanimated: true });
+    const pager = useSwipeTabsGesture();
+    const native = useNativeGesture({ block: pager, disableReanimated: true });
     return (
         <GestureDetector gesture={native}>
             <ScrollView {...props} />

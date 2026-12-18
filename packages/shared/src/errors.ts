@@ -51,6 +51,10 @@ export const ERROR_CODES = [
   "cannot_fill_own_listing",
   "listing_not_active",
   "item_not_found",
+  "swap_same_item",
+  "not_enough_buyers",
+  "not_enough_sellers",
+  "swap_below_minimum",
 
   "quest_not_found",
   "quest_locked",

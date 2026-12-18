@@ -100,7 +100,7 @@ const ACCEPTABLE_PRICE = {
     buy: (limit: number) => gte(marketListing.unitPrice, limit),
 } satisfies Record<OrderType, (limit: number) => SQL>;
 
-type MatchableOrder = Pick<MarketOrder, "rarityId" | "unitPrice">;
+type MatchableOrder = Pick<MarketOrder, "rarityId"> & { unitPrice?: number };
 
 export async function lockMatchingListings(
     side: OrderType,
@@ -111,7 +111,7 @@ export async function lockMatchingListings(
     conn: Connection,
 ) {
     return conn
-        .select({ id: marketListing.id, quantity: marketListing.quantity })
+        .select({ id: marketListing.id, quantity: marketListing.quantity, unitPrice: marketListing.unitPrice })
         .from(marketListing)
         .where(and(
             eq(marketListing.orderType, side),
@@ -119,7 +119,7 @@ export async function lockMatchingListings(
             matchesItem(item),
             eq(marketListing.rarityId, order.rarityId),
             ne(marketListing.userId, excludeUserId),
-            ACCEPTABLE_PRICE[side](order.unitPrice),
+            order.unitPrice === undefined ? undefined : ACCEPTABLE_PRICE[side](order.unitPrice),
         ))
         .orderBy(...BEST_PRICE_FIRST[side])
         .limit(limit)

@@ -1,0 +1,4 @@
+ALTER TABLE "dailyGoldFlow" DROP CONSTRAINT "dailyGoldFlow_type_check";--> statement-breakpoint
+ALTER TABLE "goldLedger" DROP CONSTRAINT "goldLedger_type_check";--> statement-breakpoint
+ALTER TABLE "dailyGoldFlow" ADD CONSTRAINT "dailyGoldFlow_type_check" CHECK ("dailyGoldFlow"."type" IN ('opening-balance', 'quest-reward', 'vendor-sell', 'lottery-payout', 'market-listing-fee', 'inventory-upgrade', 'lottery-ticket', 'account-deleted', 'market-escrow', 'market-escrow-refund', 'market-purchase', 'market-sale', 'market-swap-fee'));--> statement-breakpoint
+ALTER TABLE "goldLedger" ADD CONSTRAINT "goldLedger_type_check" CHECK ("goldLedger"."type" IN ('opening-balance', 'quest-reward', 'vendor-sell', 'lottery-payout', 'market-listing-fee', 'inventory-upgrade', 'lottery-ticket', 'account-deleted', 'market-escrow', 'market-escrow-refund', 'market-purchase', 'market-sale', 'market-swap-fee'));

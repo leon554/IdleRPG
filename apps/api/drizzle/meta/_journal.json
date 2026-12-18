@@ -351,6 +351,13 @@
       "when": 1797558802769,
       "tag": "0049_recalculate_total_xp",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797579494532,
+      "tag": "0050_market_swap_fee",
+      "breakpoints": true
     }
   ]
 }

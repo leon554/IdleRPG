@@ -307,6 +307,17 @@ export type MarketOrder = {
 
 export type CreateListingResult = { filled: number; listed: number };
 
+export type SwapItem = { resourceId: string; rarityId: string };
+
+export type MarketSwapRequest = {
+    from: SwapItem;
+    to: SwapItem;
+    amount: number;
+    minOutput: number;
+};
+
+export type MarketSwapResult = { sold: number; gross: number; fee: number; output: number; goldLeft: number };
+
 export type PricePoint = {
     bucket: string;
     avg: number;

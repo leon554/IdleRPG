@@ -7,11 +7,13 @@ import type { ItemRef } from "@/util/items";
 
 type OrderBookState = {
     listings: ActiveListing[] | null;
+    current: boolean;
     error: string | null;
     retry: () => void;
 };
 
 type Settled = {
+    book: string;
     request: string;
     summaries: unknown;
     listings: ActiveListing[] | null;
@@ -23,28 +25,30 @@ export function useOrderBook(item: ItemRef, rarityId: string): OrderBookState {
     const [attempt, setAttempt] = useState(0);
     const [settled, setSettled] = useState<Settled | null>(null);
     const summaries = useStore(marketStore, (state) => state.summaries);
-    const request = `${type}:${id}:${rarityId}:${attempt}`;
+    const book = `${type}:${id}:${rarityId}`;
+    const request = `${book}:${attempt}`;
 
     useEffect(() => {
         let isLatestRequest = true;
 
         fetchOrderBook({ type, id }, rarityId)
             .then((listings) => {
-                if (isLatestRequest) setSettled({ request, summaries, listings, error: null });
+                if (isLatestRequest) setSettled({ book, request, summaries, listings, error: null });
             })
             .catch((requestError) => {
-                if (isLatestRequest) setSettled((previous) => ({ request, summaries, listings: previous?.listings ?? null, error: errorMessage(requestError) }));
+                if (isLatestRequest) setSettled((previous) => ({ book, request, summaries, listings: previous?.book === book ? previous.listings : null, error: errorMessage(requestError) }));
             });
 
         return () => {
             isLatestRequest = false;
         };
-    }, [type, id, rarityId, request, summaries]);
+    }, [type, id, rarityId, book, request, summaries]);
 
     const isCurrent = settled?.request === request && settled.summaries === summaries;
 
     return {
         listings: settled?.listings ?? null,
+        current: settled?.book === book && settled.listings !== null,
         error: isCurrent ? settled.error : null,
         retry: () => setAttempt((n) => n + 1),
     };

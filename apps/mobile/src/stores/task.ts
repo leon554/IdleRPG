@@ -35,11 +35,14 @@ export const addManualTaskLoadData = (task: ActiveTask | null) => {
     taskStore.setState({ activeTask: task ? parseDates(task) : null, status: "ready" });
 }
 
-const startTask = async (path: string, body: object) => {
+type StartedTask = { craftCount: number | null };
+
+const startTask = async (path: string, body: object): Promise<StartedTask> => {
     taskStore.setState({ starting: true });
     try {
-        await request(path, { method: "POST", body: JSON.stringify(body) });
+        const started = await request<StartedTask>(path, { method: "POST", body: JSON.stringify(body) });
         await refresh("task", "inventory", "progress", "quests");
+        return started;
     } catch (error) {
         if (isApiError(error, "task_already_active")) await loadActiveTask().catch(() => {});
         if (isApiError(error, "inventory_full")) await refresh("task", "inventory", "progress", "quests").catch(() => {});
@@ -83,6 +86,17 @@ export const stopTask = async (): Promise<ClaimData | null> => {
         taskStore.setState({ status: "ready" });
     }
 };
+
+export function unclaimedCraftUse(task: ActiveTask | null, now: number, resourceId: string, rarityId: string): number {
+    if (!task || task.taskType !== "crafting") return 0;
+    const usesStack = task.inputs.some((i) => i.resourceId === resourceId && i.rarityId === rarityId);
+    const required = task.requiredResources.find((r) => r.resourceId === resourceId);
+    if (!usesStack || !required) return 0;
+
+    const cycles = Math.floor(Math.max(0, now - task.lastClaimedAt.getTime()) / task.cycleMs);
+    const craftsLeft = Math.max(0, (task.craftCount ?? 0) - task.completedCount);
+    return Math.min(cycles, craftsLeft) * required.amount;
+}
 
 const parseDates = (task: ActiveTask): ActiveTask => ({
     ...task,

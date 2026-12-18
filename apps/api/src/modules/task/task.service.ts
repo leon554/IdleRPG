@@ -34,11 +34,13 @@ export async function createTask(userId: string, target: TaskTarget, actionIds: 
 
             await assertRotationIsValid(userId, await findRotationTarget(target, tx), rotation);
 
-            if (target.type === "craft") await assertCanAffordCraft(userId, target, tx);
+            const taskTarget = target.type === "craft"
+                ? { ...target, craftCount: await affordableCraftCount(userId, target, tx) }
+                : target;
 
             if (current) await taskRepo.deleteTaskByUser(userId, tx);
 
-            const created = await taskRepo.insertTask(userId, target, cycleLengthMs(rotation), tx);
+            const created = await taskRepo.insertTask(userId, taskTarget, cycleLengthMs(rotation), tx);
             await taskRepo.insertTaskActions(created.id, actionIds, tx);
 
             const inputs = target.type === "craft" ? target.inputs : [];
@@ -381,22 +383,24 @@ function assertValidRecipeInputs(required: RequiredResource[], target: CraftTarg
     return rarityByResource;
 }
 
-async function assertCanAffordCraft(userId: string, target: CraftTarget, conn: Connection) {
+async function affordableCraftCount(userId: string, target: CraftTarget, conn: Connection): Promise<number> {
     const required = await taskRepo.findRequiredResourcesForRecipe(target.recipeId, conn);
     const rarityByResource = assertValidRecipeInputs(required, target);
-    if (required.length === 0) return;
+    if (required.length === 0) return target.craftCount;
 
     const owned = await inventoryService.getOwnedResources(userId, required.map((r) => r.resourceId), conn);
 
+    let craftCount = target.craftCount;
     for (const resource of required) {
         const rarityId = rarityByResource.get(resource.resourceId)!;
         const have = owned.find((o) => o.resourceId === resource.resourceId && o.rarityId === rarityId)?.quantity ?? 0;
-        const needed = resource.amount * target.craftCount;
 
-        if (have < needed) {
-            throw badRequest("not_enough_resources", { resourceId: resource.resourceId, rarityId, have, needed });
+        if (have < resource.amount) {
+            throw badRequest("not_enough_resources", { resourceId: resource.resourceId, rarityId, have, needed: resource.amount * target.craftCount });
         }
+        craftCount = Math.min(craftCount, Math.floor(have / resource.amount));
     }
+    return craftCount;
 }
 
 function calculateRotation(actions: RotationAction[], stats: CategoryStats | undefined) {

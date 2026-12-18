@@ -8,7 +8,8 @@ import { useStore } from '@/lib/store'
 import { inventoryStore, selectInventoryFull } from '@/stores/inventory'
 import { staticDataStore } from '@/stores/staticData'
 import { statsStore } from '@/stores/stats'
-import { startCraftTask, taskStore } from '@/stores/task'
+import { startCraftTask, taskStore, unclaimedCraftUse } from '@/stores/task'
+import { useNow } from '@/hooks/useNow'
 import { errorMessage } from '@/lib/api-service-layer/errors'
 import { RARITY_LIST, craftingRarityOdds, type Action, type Recipe, type ResourceStack } from '@idlerpg/shared'
 import { RotationStatBars } from '../rotation/RotationStatBars'
@@ -33,6 +34,8 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
     const stats = useStore(statsStore, (s) => s.stats[selectedRecipe.categoryId])
     const starting = useStore(taskStore, (s) => s.starting)
     const inventoryFull = useStore(inventoryStore, selectInventoryFull)
+    const activeTask = useStore(taskStore, (s) => s.activeTask)
+    const now = useNow()
 
     const totals = useMemo(() => usedActions.reduce(
         (t, a) => ({
@@ -56,10 +59,17 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
         allowedRarityIds: selectedRecipe.stats.length > 0 ? selectedRecipe.stats.map((s) => s.rarityId) : undefined,
     }), [requiredResources, selectedResources, selectedRecipe.stats, totals.quality, recipe.qualityRequirement])
 
-    const maxCrafts = useMemo(() => Math.max(0, Math.min(...requiredResources.map((r) => {
-        const stack = selectedResources.find((s) => s.resource.id === r.resourceId)
-        return stack ? Math.floor(stack.quantity / r.amount) : 0
-    }))), [requiredResources, selectedResources])
+    const { maxCrafts, usedByRunningTask } = useMemo(() => {
+        let used = 0
+        const perResource = requiredResources.map((r) => {
+            const stack = selectedResources.find((s) => s.resource.id === r.resourceId)
+            if (!stack) return 0
+            const pending = Math.min(stack.quantity, unclaimedCraftUse(activeTask, now, r.resourceId, stack.rarity.id))
+            used += pending
+            return Math.floor((stack.quantity - pending) / r.amount)
+        })
+        return { maxCrafts: Math.max(0, Math.min(...perResource)), usedByRunningTask: used > 0 }
+    }, [requiredResources, selectedResources, activeTask, now])
 
     const [craftCountText, setCraftCountText] = useState('1')
     const [craftCount, setCraftCount] = useState<number | null>(1)
@@ -84,13 +94,16 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
     async function start() {
         if (!craftCount) return
         try {
-            await startCraftTask(
+            const started = await startCraftTask(
                 recipe.id,
                 craftCount,
                 usedActions.map((a) => a.id),
                 selectedResources.map((s) => ({ resourceId: s.resource.id, rarityId: s.rarity.id })),
             )
-            toast.success(`Started crafting ${recipe.name}`)
+            const startedCount = started.craftCount ?? craftCount
+            toast.success(startedCount < craftCount
+                ? `Started crafting ${startedCount} ${recipe.name}: only enough materials left for ${startedCount}`
+                : `Started crafting ${recipe.name}`)
             onStarted()
         } catch (error) {
             toast.error(errorMessage(error))
@@ -109,6 +122,11 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
             <RotationList actions={usedActions} />
             <View className='gap-1.5'>
                 <SectionHeading>Craft count (max {maxCrafts})</SectionHeading>
+                {usedByRunningTask && activeTask?.taskType === 'crafting' && (
+                    <Text className='text-xs text-textMuted'>
+                        Your running {activeTask.recipe.name} task has already used some of these materials.
+                    </Text>
+                )}
                 <AmountInput
                     max={maxCrafts}
                     value={craftCountText}

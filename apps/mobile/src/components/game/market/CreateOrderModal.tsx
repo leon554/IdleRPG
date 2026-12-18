@@ -7,6 +7,7 @@ import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
 import { TextBox } from "@/components/primitives/TextBox";
 import { SegmentedControl } from "@/components/primitives/SegmentedControl";
+import { SwipeableTabs, useTabPosition } from "@/components/primitives/SwipeableTabs";
 import { toast } from "@/components/primitives/Toast";
 import { useStore } from "@/lib/store";
 import { errorMessage } from "@/lib/api-service-layer/errors";
@@ -36,9 +37,36 @@ export function CreateOrderModal({ onClose }: { onClose: () => void }) {
 }
 
 
+const ORDER_SIDES: readonly OrderType[] = ["sell", "buy"];
+
 function PickItemStep({ side, onSideChange, onPick }: {side: OrderType; onSideChange: (side: OrderType) => void; onPick: (choice: OrderChoice) => void;}) {
-    const inventory = useStore(inventoryStore, (s) => s.inventory);
     const [search, setSearch] = useState("");
+    const position = useTabPosition(ORDER_SIDES, side);
+
+    return (
+        <View className="gap-2 grow shrink min-h-0">
+            <SegmentedControl<OrderType>
+                options={[{ value: "sell", label: "Sell" }, { value: "buy", label: "Buy" }]}
+                value={side}
+                onChange={onSideChange}
+                position={position}
+                raised
+            />
+            <TextBox placeholder="Search items" value={search} onChangeText={setSearch} />
+            <SwipeableTabs
+                values={ORDER_SIDES}
+                value={side}
+                onChange={onSideChange}
+                position={position}
+                className="grow shrink"
+                renderPage={(page) => <ChoiceList side={page} search={search} onPick={onPick} />}
+            />
+        </View>
+    );
+}
+
+function ChoiceList({ side, search, onPick }: { side: OrderType; search: string; onPick: (choice: OrderChoice) => void }) {
+    const inventory = useStore(inventoryStore, (s) => s.inventory);
 
     const choices = useMemo(() => {
         const all = side === "sell" ? sellChoices(inventory) : BUY_CHOICES;
@@ -48,33 +76,23 @@ function PickItemStep({ side, onSideChange, onPick }: {side: OrderType; onSideCh
 
     const renderChoice = useCallback<ListRenderItem<OrderChoice>>(({ item, index }) => <ChoiceTile choice={item} left={index % 2 === 0} onPick={onPick} />, [onPick]);
 
-    return (
-        <View className="gap-2 shrink min-h-0">
-            <SegmentedControl<OrderType>
-                options={[{ value: "sell", label: "Sell" }, { value: "buy", label: "Buy" }]}
-                value={side}
-                onChange={onSideChange}
-                raised
-            />
-            <TextBox placeholder="Search items" value={search} onChangeText={setSearch} />
+    if (choices.length === 0) {
+        return <EmptyState title={side === "sell" && !search ? "You have nothing to sell" : "No items match your search"} />;
+    }
 
-            {choices.length === 0 ? (
-                <EmptyState title={side === "sell" && !search ? "You have nothing to sell" : "No items match your search"} />
-            ) : (
-                <ModalFlatList
-                    data={choices}
-                    keyExtractor={choiceKey}
-                    renderItem={renderChoice}
-                    numColumns={2}
-                    className="shrink"
-                    showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled"
-                    initialNumToRender={12}
-                    maxToRenderPerBatch={12}
-                    windowSize={5}
-                />
-            )}
-        </View>
+    return (
+        <ModalFlatList
+            data={choices}
+            keyExtractor={choiceKey}
+            renderItem={renderChoice}
+            numColumns={2}
+            className="shrink"
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            initialNumToRender={12}
+            maxToRenderPerBatch={12}
+            windowSize={5}
+        />
     );
 }
 

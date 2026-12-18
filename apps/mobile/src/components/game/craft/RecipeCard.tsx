@@ -6,6 +6,7 @@ import { LevelTag } from '@/components/primitives/LevelTag'
 import { toast } from '@/components/primitives/Toast'
 import { ItemIcon } from '../item/ItemIcon'
 import { recipeOutput, recipeOutputName, recipeUnlocked, type RecipeGroup } from './recipeGroups'
+import { SwipeTabsHorizontalScroll } from '@/components/primitives/SwipeableTabs'
 
 interface Props{
     group: RecipeGroup
@@ -47,6 +48,7 @@ export default function RecipeCard({group, onSelect}: Props) {
                 <View>
                     <FlatList
                         horizontal
+                        renderScrollComponent={(scrollProps) => <SwipeTabsHorizontalScroll {...scrollProps} />}
                         data={inputs}
                         keyExtractor={(item) => item}
                         contentContainerStyle={{ gap: 10 }}

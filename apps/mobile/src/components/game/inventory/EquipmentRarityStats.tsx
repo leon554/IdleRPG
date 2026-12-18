@@ -24,7 +24,7 @@ export function EquipmentRarityStats({ stacks }: { stacks: EquipmentStack[] }) {
                 return (
                     <View
                         key={rarityId}
-                        className={`gap-1.5 rounded-md border border-border px-3 py-2.5 ${owned ? "" : "opacity-50"}`}
+                        className={`gap-1.5 rounded-md border border-border bg-surfaceRaised px-3 py-2.5 ${owned ? "" : "opacity-50"}`}
                     >
                         <View className="flex-row items-center gap-2">
                             <ItemIcon item={{ type: "equipment", id: stacks[0].equipment.id }} rarity={rarity} size={36} />

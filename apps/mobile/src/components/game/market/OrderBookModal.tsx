@@ -4,6 +4,7 @@ import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { GameDataUtil } from "@/util/game-data-util";
 import { ItemIcon } from "../item/ItemIcon";
 import { SegmentedControl } from "@/components/primitives/SegmentedControl";
+import { SwipeableTabs, useTabPosition } from "@/components/primitives/SwipeableTabs";
 import { useMemo, useState } from "react";
 import { AmountInput } from "@/components/primitives/AmountInput";
 import { Button } from "@/components/primitives/Button";
@@ -20,6 +21,9 @@ import { useOrderBook } from "./useOrderBook";
 import { inventoryStore, selectOwnedQuantity } from "@/stores/inventory";
 import { itemNameOf, itemRefOf } from "@/util/items"
 
+type OrderBookTab = "buy" | "sell" | "stats";
+const ORDER_BOOK_TABS: readonly OrderBookTab[] = ["buy", "sell", "stats"];
+
 export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef & { name?: string }; rarity: Rarity; onClose: () => void }) {
     const listingStatus = useStore(marketStore, m => m.status)
     const book = useOrderBook(item, rarity.id)
@@ -30,7 +34,8 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef & { na
     const maxTradable = (listing: ActiveListing) =>
         Math.min(listing.quantity, listing.orderType === "sell" ? Math.floor(gold / listing.unitPrice) : owned)
 
-    const [tab, setTab] = useState<"buy" | "sell" | "stats">("buy")
+    const [tab, setTab] = useState<OrderBookTab>("buy")
+    const position = useTabPosition(ORDER_BOOK_TABS, tab)
     const [selectedListing, setSelectedListing] = useState<ActiveListing | null>(null)
     const [amountText, setAmountText] = useState("")
     const [amount, setAmount] = useState<number | null>(0)
@@ -60,21 +65,31 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef & { na
                 options={[{ value: "buy", label: "Buy" }, { value: "sell", label: "Sell" }, { value: "stats", label: "Info" }]}
                 value={tab}
                 onChange={setTab}
+                position={position}
             />
-            <View className="shrink">
-                {tab != "stats" && !book.listings &&
-                    <LoadState failed={book.error !== null} errorMessage={book.error ?? ""} onRetry={book.retry} />
-                }
-                {tab == "buy" && book.listings &&
-                    <ListingCard listings={buyOrders} selectListing={selectListing}/>
-                }
-                {tab == "sell" && book.listings &&
-                    <ListingCard listings={sellOrders} selectListing={selectListing}/>
-                }
-                {tab == "stats" &&
-                    <PriceHistoryPanel item={item} rarityId={rarity.id} />
-                }
-            </View>
+            <SwipeableTabs
+                values={ORDER_BOOK_TABS}
+                value={tab}
+                onChange={setTab}
+                position={position}
+                className="grow shrink"
+                renderPage={(page) => (
+                    <View className="shrink">
+                        {page != "stats" && !book.listings &&
+                            <LoadState failed={book.error !== null} errorMessage={book.error ?? ""} onRetry={book.retry} />
+                        }
+                        {page == "buy" && book.listings &&
+                            <ListingCard listings={buyOrders} selectListing={selectListing}/>
+                        }
+                        {page == "sell" && book.listings &&
+                            <ListingCard listings={sellOrders} selectListing={selectListing}/>
+                        }
+                        {page == "stats" &&
+                            <PriceHistoryPanel item={item} rarityId={rarity.id} />
+                        }
+                    </View>
+                )}
+            />
             {selectedListing && (
                 <Modal visible onClose={() => setSelectedListing(null)} title={selectedListing.orderType == "buy" ? "Sell to order" : "Buy from order"} className="gap-3">
                     <View className="flex-row gap-3 justify-between items-center">

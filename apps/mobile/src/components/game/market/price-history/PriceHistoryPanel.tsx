@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import type { PriceRange } from "@idlerpg/shared";
 import { SegmentedControl } from "@/components/primitives/SegmentedControl";
+import { SwipeTabsIgnore } from "@/components/primitives/SwipeableTabs";
 import type { ItemRef } from "@/util/items";
 import { usePriceHistory } from "./usePriceHistory";
 import { PriceSummary } from "./PriceSummary";
@@ -48,7 +49,9 @@ export function PriceHistoryPanel({ item, rarityId }: PriceHistoryPanelProps) {
         return (
             <View className={loading ? `${CONTENT_BOX} opacity-50` : CONTENT_BOX}>
                 <PriceSummary points={history.points} range={history.range} bucketMs={history.bucketMs} selected={selectedPoint} />
-                <PriceLineChart history={history} selectedIndex={selectedIndex} onSelect={setSelectedIndex} />
+                <SwipeTabsIgnore>
+                    <PriceLineChart history={history} selectedIndex={selectedIndex} onSelect={setSelectedIndex} />
+                </SwipeTabsIgnore>
                 <PriceRangeStats points={history.points} />
             </View>
         );

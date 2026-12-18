@@ -8,6 +8,7 @@ import { LevelTag } from '@/components/primitives/LevelTag'
 import { toast } from '@/components/primitives/Toast'
 import { ItemIcon } from '../item/ItemIcon'
 import { GameDataUtil } from '@/util/game-data-util'
+import { SwipeTabsHorizontalScroll } from '@/components/primitives/SwipeableTabs';
 
 interface Props{
     gatheringGroup: GatheringGroup
@@ -51,6 +52,7 @@ export default function GatheringGroupCard({gatheringGroup, setSelectedGathering
                     {gatheringGroup.secondaryResources.length > 0 &&
                         <FlatList
                             horizontal
+                            renderScrollComponent={(scrollProps) => <SwipeTabsHorizontalScroll {...scrollProps} />}
                             data={gatheringGroup.secondaryResources}
                             keyExtractor={(gg) => String(gg.resource.itemName)}
                             contentContainerStyle={{ gap: 12 }}

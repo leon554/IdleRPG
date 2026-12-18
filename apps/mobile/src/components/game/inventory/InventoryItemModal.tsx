@@ -6,6 +6,7 @@ import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
 import { AmountInput } from "@/components/primitives/AmountInput";
 import { SegmentedControl } from "@/components/primitives/SegmentedControl";
+import { SwipeableTabs, useTabPosition } from "@/components/primitives/SwipeableTabs";
 import { toast } from "@/components/primitives/Toast";
 import { useStore } from "@/lib/store";
 import { errorMessage } from "@/lib/api-service-layer/errors";
@@ -21,9 +22,11 @@ import { TOAST_TEXT } from "@/components/primitives/Toast";
 const exact = (n: number) => n.toLocaleString();
 
 type Tab = "owned" | "stats";
+const ITEM_TABS: readonly Tab[] = ["owned", "stats"];
 
 export function InventoryItemModal({ stacks, onClose }: { stacks: ItemStack[]; onClose: () => void }) {
     const [tab, setTab] = useState<Tab>("owned");
+    const position = useTabPosition(ITEM_TABS, tab);
     const equipmentStacks = stacks.filter((s): s is EquipmentStack => s.type === "equipment");
     const isEquipment = equipmentStacks.length > 0;
     const total = stacks.reduce((sum, s) => sum + s.quantity, 0);
@@ -49,13 +52,30 @@ export function InventoryItemModal({ stacks, onClose }: { stacks: ItemStack[]; o
                     ]}
                     value={tab}
                     onChange={setTab}
+                    position={position}
                 />
             )}
 
-            <View className={tab === "owned" ? "gap-3" : "hidden"}>
-                <SellPanel stacks={stacks} active={tab === "owned"} />
-            </View>
-            {isEquipment && tab === "stats" && <EquipmentRarityStats stacks={equipmentStacks} />}
+            {isEquipment ? (
+                <SwipeableTabs
+                    values={ITEM_TABS}
+                    value={tab}
+                    onChange={setTab}
+                    position={position}
+                    className="grow"
+                    renderPage={(page) => page === "owned" ? (
+                        <View className="gap-3">
+                            <SellPanel stacks={stacks} active={tab === "owned"} />
+                        </View>
+                    ) : (
+                        <EquipmentRarityStats stacks={equipmentStacks} />
+                    )}
+                />
+            ) : (
+                <View className="gap-3">
+                    <SellPanel stacks={stacks} active />
+                </View>
+            )}
         </Modal>
     );
 }
@@ -101,6 +121,7 @@ function SellPanel({ stacks, active }: { stacks: ItemStack[]; active: boolean })
                     return (
                         <Card
                             key={stack.rarity.id}
+                            variant="raised"
                             onPress={() => select(stack)}
                             className="flex-row items-center gap-2 px-3 py-2.5"
                             style={isSelected ? { borderColor: colors.primary } : undefined}

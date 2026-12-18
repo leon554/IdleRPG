@@ -1,5 +1,5 @@
 import { FlatList, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { CATEGORIES, type CategoryId } from '@idlerpg/shared';
 import { Screen } from '@/components/primitives/Screen';
 import PageHeader from '@/components/primitives/PageHeader';
@@ -10,9 +10,12 @@ import { useMemo, useState } from 'react';
 import CraftModal from '@/components/game/craft/CraftModal';
 import { CategoryProgressCard } from '@/components/game/CategoryProgressCard';
 import { SegmentedControl } from '@/components/primitives/SegmentedControl';
+import { SwipeableTabs, useTabPosition } from '@/components/primitives/SwipeableTabs';
 import { EquipmentTab } from '@/components/game/equipment/EquipmentTab';
 import RecipeCard from '@/components/game/craft/RecipeCard';
 import { groupRecipesByOutput, sortRecipeGroups, type RecipeGroup } from '@/components/game/craft/recipeGroups';
+
+const RECIPES_TABS: readonly ("recipes" | "equipment")[] = ["recipes", "equipment"];
 
 export default function RecipeScreen() {
     const { category, tab: initialTab } = useLocalSearchParams<{ category: string; tab?: string }>();
@@ -21,10 +24,12 @@ export default function RecipeScreen() {
 
     const [selectedGroup, setSelectedGroup] = useState<RecipeGroup | null>(null)
     const [tab, setTab] = useState<"recipes" | "equipment">(initialTab === "equipment" ? "equipment" : "recipes")
+    const position = useTabPosition(RECIPES_TABS, tab)
 
 
     return (
         <Screen edges={['top', 'left', 'right']} className="gap-2">
+            <Stack.Screen options={{ fullScreenGestureEnabled: tab === "recipes" }} />
             <PageHeader name={CATEGORIES[category as CategoryId]?.name ?? GameDataUtil.capitalize(category)} backTo="/home/crafting"/>
             <CategoryProgressCard categoryId={category} />
             <SegmentedControl
@@ -34,19 +39,32 @@ export default function RecipeScreen() {
                 ]}
                 value={tab}
                 onChange={setTab}
+                position={position}
             />
-            {tab === "equipment" && <EquipmentTab categoryId={category} />}
-            {tab === "recipes" && <FlatList
-                data={groups}
-                keyExtractor={(group) => group.key}
-                className="grow-0 rounded-md border border-border bg-surface"
-                ItemSeparatorComponent={() => <View className="h-px bg-border" />}
-                showsVerticalScrollIndicator={false}
-                renderItem={({ item }) => (
-                    <RecipeCard group={item} onSelect={setSelectedGroup}/>
+            <SwipeableTabs
+                values={RECIPES_TABS}
+                value={tab}
+                onChange={setTab}
+                position={position}
+                backSwipe
+                className="flex-1"
+                renderPage={(page) => (
+                    <View className="flex-1">
+                        {page === "equipment" && <EquipmentTab categoryId={category} />}
+                        {page === "recipes" && <FlatList
+                            data={groups}
+                            keyExtractor={(group) => group.key}
+                            className="grow-0 rounded-md border border-border bg-surface"
+                            ItemSeparatorComponent={() => <View className="h-px bg-border" />}
+                            showsVerticalScrollIndicator={false}
+                            renderItem={({ item }) => (
+                                <RecipeCard group={item} onSelect={setSelectedGroup}/>
+                            )}
+                        />
+                        }
+                    </View>
                 )}
             />
-            }
             {selectedGroup != null && 
                 <CraftModal 
                     openModal={true}

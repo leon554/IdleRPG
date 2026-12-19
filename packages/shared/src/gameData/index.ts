@@ -2,7 +2,19 @@ export { ACTIONS } from "./actions.js";
 export { BALANCE } from "./balance.js";
 export { CATEGORIES, type CategoryId } from "./categories.js";
 export { getSlotPrice as slotPrice, INVENTORY_SPACE_STEP, LISTING_TAX, listingFee, LOTTERY_WINNER_SHARE, lotteryPrizePool, lotteryWinnerCount, PRICE_RANGE_CONFIG, PRICE_RANGES, unitSellPrice, type PriceRange } from "./economy.js";
-export { EQUIPMENT, equipmentForSlot, type EquipmentId } from "./equipment/index.js";
+export {
+    consolidateDuplicateEffects,
+    EFFECT_IDS,
+    effectDiff,
+    EffectApplier,
+    EFFECTS,
+    formatEffect,
+    formatEffectValue,
+    MAX_CYCLE_SPEED_BOOST,
+    type EffectId,
+    type EffectStrength,
+} from "./effects.js";
+export { EQUIPMENT, equipmentEffect, equipmentForSlot, type EquipmentId } from "./equipment/index.js";
 export {
     EQUIPMENT_TYPES,
     equipmentFitsCategory,

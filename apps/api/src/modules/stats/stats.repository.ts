@@ -1,4 +1,4 @@
-import { and, eq, gte, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, lte, or, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { categories, equipmentStats, equippedItem, globalEffects, slots } from "../../db/schema.js";
 import type { Connection } from "../../types/db.js";
@@ -66,4 +66,19 @@ export async function findGlobalEffectsForCategory(categoryId: string, startedBy
                 isNull(globalEffects.category)
             )
         ))
+}
+
+export async function findVisibleGlobalEffects(conn: Connection = db) {
+    return conn
+        .select({
+            id: globalEffects.id,
+            effectType: globalEffects.effectType,
+            effectStregth: globalEffects.effectStregth,
+            categoryId: globalEffects.category,
+            startDate: globalEffects.startDate,
+            expireryDate: globalEffects.expireryDate,
+        })
+        .from(globalEffects)
+        .where(gte(globalEffects.expireryDate, new Date))
+        .orderBy(asc(globalEffects.startDate));
 }

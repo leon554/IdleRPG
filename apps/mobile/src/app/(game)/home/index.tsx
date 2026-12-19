@@ -1,6 +1,7 @@
 import { Screen } from '@/components/primitives/Screen'
 import NavList from '@/components/primitives/NavList'
 import PlayerCard from '@/components/game/PlayerCard'
+import { GlobalEffectsCard } from '@/components/game/effects/GlobalEffectsCard'
 import { CategoryTypeIcon } from '@/components/game/CategoryIcon'
 import { useStore } from '@/lib/store'
 import { progressStore, totalLevel } from '@/stores/progress'
@@ -24,6 +25,7 @@ export default function Home() {
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         >
             <PlayerCard/>
+            <GlobalEffectsCard/>
             <ActiveQuests/>
             <NavList items={[
                 {

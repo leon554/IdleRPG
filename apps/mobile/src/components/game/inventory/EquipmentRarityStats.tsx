@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import { ModalScrollView } from "@/components/primitives/ModalScroll";
-import { EQUIPMENT, RARITIES, type EquipmentStack, type EquipmentId, type RarityDef, type RarityId } from "@idlerpg/shared";
-import { StatList } from "@/components/game/equipment/StatList";
+import { EQUIPMENT, RARITIES, equipmentEffect, type EquipmentStack, type EquipmentId, type RarityDef, type RarityId } from "@idlerpg/shared";
+import { GearSummary } from "@/components/game/equipment/GearSummary";
 import { GameDataUtil } from "@/util/game-data-util";
 import { ItemIcon } from "../item/ItemIcon";
 
@@ -39,7 +39,7 @@ export function RarityStatRows({ equipmentId, ownedByRarity }: RarityStatRowsPro
                                         {owned ? `Owned ×${GameDataUtil.formatCompactNumber(owned)}` : "Not owned"}
                                     </Text>
                                 </View>
-                                <StatList stats={stats!} />
+                                <GearSummary stats={stats!} effect={equipmentEffect(equipmentId, rarityId)} />
                             </View>
                         </View>
                     </View>

@@ -12,12 +12,15 @@ import { StatList } from "./StatList";
 import { ItemIcon } from "../item/ItemIcon";
 import { SlotPickerModal } from "./SlotPickerModal";
 import { InfoButton } from '@/components/primitives/InfoButton'
+import { EffectStatLine } from '../effects/EffectStatLine'
+import { useCategoryEffects } from '../effects/useCategoryEffects'
 
 export function EquipmentTab({ categoryId }: { categoryId: string }) {
     const allSlots = useStore(equipmentStore, (s) => s.slots);
     const status = useStore(equipmentStore, (s) => s.status);
     const stats = useStore(statsStore, (s) => s.stats[categoryId]);
     const locked = useStore(taskStore, (s) => s.activeTask?.categoryId === categoryId);
+    const effects = useCategoryEffects(categoryId);
     const [pickerSlotId, setPickerSlotId] = useState<string | null>(null);
 
     const slots = useMemo(() => allSlots.filter((s) => s.slot.categoryId === categoryId), [allSlots, categoryId]);
@@ -30,12 +33,24 @@ export function EquipmentTab({ categoryId }: { categoryId: string }) {
     return (
         <ScrollView className="flex-1" contentContainerClassName="gap-2 pb-4" showsVerticalScrollIndicator={false}>
             {stats && (
-                <Card className="gap-2 flex-row items-center justify-between p-3">
-                    <View className="flex-row items-center gap-1.5">
-                        <Text className="text-textPrimary font-medium text-sm">Total stats</Text>
-                        <InfoButton topic="equipment" size={14} />
+                <Card className="gap-2 p-3">
+                    <View className="flex-row items-center justify-between gap-2">
+                        <View className="flex-row items-center gap-1.5">
+                            <Text className="text-textPrimary font-medium text-sm">Total stats</Text>
+                            <InfoButton topic="equipment" size={14} />
+                        </View>
+                        <StatList stats={stats} />
                     </View>
-                    <StatList stats={stats} />
+                    <View className="h-px bg-border" />
+                    <View className="flex-row items-center justify-between gap-2">
+                        <View className="flex-row items-center gap-1.5">
+                            <Text className="text-textPrimary font-medium text-sm">Effects</Text>
+                            <InfoButton topic="effects" size={14} />
+                        </View>
+                        {effects.length > 0
+                            ? <EffectStatLine effects={effects} />
+                            : <Text className="shrink text-right text-textMuted text-xs">None yet. Equip a ring to gain one.</Text>}
+                    </View>
                 </Card>
             )}
 
@@ -75,7 +90,7 @@ function SlotRow({ slot, disabled, onPress }: { slot: EquippedSlot; disabled: bo
             )}
             <View className="flex-1">
                 <Text className="text-textSecondary" numberOfLines={1}>{equipped ? equipped.equipment.name : slot.slot.name}</Text>
-                {equipped && <Text className="text-textMuted text-xs">Lv {slot.equipped?.equipment.levelRequirement}</Text>}
+                {equipped && <Text className="text-textMuted text-xs">Lv {equipped.equipment.levelRequirement}</Text>}
             </View>
         </Card>
     );

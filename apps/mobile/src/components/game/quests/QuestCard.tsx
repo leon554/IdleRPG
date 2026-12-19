@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, Text, View, type LayoutChangeEvent } from "react-native";
 import { router, type Href } from "expo-router";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { QUESTS, QuestUtils, type QuestCounters, type QuestRow, type QuestStepDef, type StepProgress } from "@idlerpg/shared";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
@@ -15,29 +15,11 @@ import { haptics } from "@/lib/haptics";
 import { useStore } from "@/lib/store";
 import { claimQuest, questStore } from "@/stores/quests";
 import { colors } from "@/theme";
+import { useVisibleRowsHeight } from "@/hooks/useVisibleRowsHeight";
 import { objectiveRoute } from "./questRoutes";
 import { QuestRewards } from "./QuestRewards";
 
 const VISIBLE_STEPS = 4;
-
-function useVisibleRowsHeight(visibleRows: number) {
-    const [heights, setHeights] = useState<number[]>([]);
-
-    const onRowLayout = useCallback((index: number) => (e: LayoutChangeEvent) => {
-        if (index >= visibleRows) return;
-        const height = e.nativeEvent.layout.height;
-        setHeights((prev) => {
-            if (prev[index] === height) return prev;
-            const next = [...prev];
-            next[index] = height;
-            return next;
-        });
-    }, [visibleRows]);
-
-    const maxHeight = heights.length ? heights.slice(0, visibleRows).reduce((sum, h) => sum + (h ?? 0), 0) : undefined;
-
-    return { maxHeight, onRowLayout };
-}
 
 type StepState = {
     step: QuestStepDef;

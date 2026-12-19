@@ -8,7 +8,7 @@ const STAT_LABELS: Record<keyof CategoryStats, string> = {
     yield: "Y",
     gatheringPoints: "GP",
 };
-const STAT_KEYS = Object.keys(STAT_LABELS) as (keyof CategoryStats)[];
+export const STAT_KEYS = Object.keys(STAT_LABELS) as (keyof CategoryStats)[];
 
 export function StatList({ stats, compareTo }: { stats: CategoryStats; compareTo?: CategoryStats }) {
     const diff = compareTo ? GameDataUtil.statDiff(stats, compareTo) : null;

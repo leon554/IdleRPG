@@ -1,30 +1,30 @@
 
 export type EffectData = {
     name: string,
+    label: string,
     description: string,
-    format: (strength: number) => string
 }
 
 export const EFFECTS = {
     xp_boost: {
         name: "XP Boost",
-        description: "Provides a percentage increase to all XP earned for a given category",
-        format: (strength: number) => `+${Math.round(strength*100*100)/100}% XP`
+        label: "XP",
+        description: "Increases all XP earned in the skill.",
     },
     yield_boost: {
         name: "Yield Boost",
-        description: "Provides a percentage chance to craft or gather an aditional item",
-        format: (strength: number) => `+${Math.round(strength*100*100)/100}% Yield`
+        label: "Yield",
+        description: "Gives a chance to gather or craft one extra item each cycle.",
     },
     cycle_boost: {
         name: "Cycle Speed Boost",
-        description: "Provides a percentage decrease in the cycle time of a task",
-        format: (strength: number) => `+${Math.round(strength*100*100)/100}% Speed`
+        label: "Speed",
+        description: "Makes each task cycle shorter.",
     },
     secondary_drop_boost: {
         name: "Secondary Drop Boost",
-        description: "Increases the likleyhood of a secondary drops for a given category",
-        format: (strength: number) => `+${Math.round(strength*100*100)/100}% SDB`
+        label: "Drops",
+        description: "Increases the chance of secondary drops.",
     },
 } satisfies Record<string, EffectData>
 
@@ -34,6 +34,27 @@ export const EFFECT_IDS = Object.keys(EFFECTS) as EffectId[];
 export type EffectStrength = {
     id: EffectId,
     strength: number
+}
+
+const toPercent = (strength: number) => Math.round(strength * 10_000) / 100;
+
+export function formatEffectValue(strength: number): string {
+    return `${strength < 0 ? "-" : "+"}${toPercent(Math.abs(strength))}%`;
+}
+
+export function formatEffect({ id, strength }: EffectStrength): string {
+    return `${formatEffectValue(strength)} ${EFFECTS[id].label}`;
+}
+
+export function effectDiff(next: EffectStrength | null, current: EffectStrength | null): EffectStrength[] {
+    if (next && current && next.id === current.id) {
+        const strength = next.strength - current.strength;
+        return toPercent(strength) === 0 ? [] : [{ id: next.id, strength }];
+    }
+    return [
+        ...(next ? [next] : []),
+        ...(current ? [{ id: current.id, strength: -current.strength }] : []),
+    ];
 }
 
 export function consolidateDuplicateEffects(effects: EffectStrength[]): EffectStrength[]{

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
-import { EQUIPMENT, RARITY_LIST, RECIPES, equipmentForSlot, type CategoryId, type EquipmentId, type Slot } from "@idlerpg/shared";
+import { EQUIPMENT, RARITY_LIST, RECIPES, equipmentEffect, equipmentForSlot, type CategoryId, type EquipmentId, type Slot } from "@idlerpg/shared";
 import { Collapsible, ExpandChevron, useExpandProgress } from "@/components/primitives/Collapsible";
 import { haptics } from "@/lib/haptics";
 import { useStore } from "@/lib/store";
@@ -9,16 +9,16 @@ import { progressStore } from "@/stores/progress";
 import { GameDataUtil } from "@/util/game-data-util";
 import { RarityStatRows } from "../inventory/EquipmentRarityStats";
 import { EquipmentRow } from "./EquipmentRow";
-import { StatList } from "./StatList";
+import { GearSummary } from "./GearSummary";
 
 const CRAFTED_IN = new Map<string, CategoryId>(
     Object.values(RECIPES).flatMap((recipe) => ("equipment" in recipe.output ? [[recipe.output.equipment, recipe.category]] : [])),
 );
 
-const baseStats = (id: EquipmentId) => {
+const baseGear = (id: EquipmentId) => {
     const stats = EQUIPMENT[id].stats;
     const rarity = RARITY_LIST.find((r) => stats[r.id]);
-    return rarity ? stats[rarity.id]! : null;
+    return rarity ? { stats: stats[rarity.id]!, effect: equipmentEffect(id, rarity.id) } : null;
 };
 
 export function SlotCatalogue({ slot }: { slot: Slot }) {
@@ -74,7 +74,7 @@ type CatalogueRowProps = {
 function CatalogueRow({ id, level, ownedByRarity, expanded, onPress }: CatalogueRowProps) {
     const def = EQUIPMENT[id];
     const progress = useExpandProgress(expanded);
-    const stats = baseStats(id);
+    const gear = baseGear(id);
     const craftedIn = CRAFTED_IN.get(id);
     const ownedTotal = ownedByRarity ? [...ownedByRarity.values()].reduce((sum, n) => sum + n, 0) : 0;
     const tooLow = level < def.levelRequirement;
@@ -92,7 +92,7 @@ function CatalogueRow({ id, level, ownedByRarity, expanded, onPress }: Catalogue
                         <Text className={tooLow ? "text-danger" : "text-textSecondary"}>Lv {def.levelRequirement}</Text>
                         {craftedIn && <> · Crafted in {GameDataUtil.categoryName(craftedIn)}</>}
                     </Text>
-                    {stats && <StatList stats={stats} />}
+                    {gear && <GearSummary {...gear} />}
                 </View>
             }
             trailing={<ExpandChevron progress={progress} size={16} />}

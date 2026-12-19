@@ -1,4 +1,4 @@
-import { LOTTERY_WINNER_SHARE } from '@idlerpg/shared'
+import { EFFECT_IDS, EFFECTS, LOTTERY_WINNER_SHARE } from '@idlerpg/shared'
 
 export type HelpBlock = string | { term: string; text: string }
 
@@ -45,7 +45,16 @@ export const HELP = {
             { term: 'Q', text: 'Quality added per action.' },
             { term: 'Y', text: 'Yield added per action (gathering only).' },
             { term: 'GP', text: 'Extra points to spend on actions.' },
+            'Rings give an effect instead of stats, such as bonus XP or faster cycles. See Global effects for what each one does.',
             'When choosing gear, green numbers show what you gain and red what you lose. You can\'t change gear while a task for that skill is running.',
+        ],
+    },
+    effects: {
+        title: 'Global effects',
+        body: [
+            'Global effects are timed boosts for one skill or for all skills. They add to any effect from your ring.',
+            'A new effect starts counting after your next claim. Anything already waiting to be claimed when it started doesn\'t get it.',
+            ...EFFECT_IDS.map((id) => ({ term: EFFECTS[id].name, text: EFFECTS[id].description })),
         ],
     },
     activeTask: {

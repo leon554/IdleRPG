@@ -1,3 +1,5 @@
+import type { EffectStrength } from "../effects.js";
+import type { RarityId } from "../rarities.js";
 import type { EquipmentDef } from "../types.js";
 import { equipmentFitsSlot } from "./slots.js";
 import { armourEntries, armourGear, CLOTH_ARMOUR, LEATHER_ARMOUR } from "./armour.js";
@@ -18,3 +20,8 @@ export const equipmentForSlot = (slot: { equipmentTypeId: string; categoryId: st
         .filter(([, def]) => equipmentFitsSlot({ typeId: def.type, categoryIds: def.categories }, slot))
         .sort(([, a], [, b]) => a.tier - b.tier)
         .map(([id]) => id);
+
+export const equipmentEffect = (equipmentId: string, rarityId: string): EffectStrength | null => {
+    const stats = (EQUIPMENT as Record<string, EquipmentDef>)[equipmentId]?.stats[rarityId as RarityId];
+    return stats?.effectType && stats.effectStregth ? { id: stats.effectType, strength: stats.effectStregth } : null;
+};

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { ModalScrollView } from "@/components/primitives/ModalScroll";
-import { equipmentFitsSlot, type CategoryStats, type EquipmentStack, type EquippedSlot } from "@idlerpg/shared";
+import { equipmentEffect, equipmentFitsSlot, type CategoryStats, type EquipmentStack, type EquippedSlot } from "@idlerpg/shared";
 import { Modal } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
 import { SegmentedControl, type SegmentedControlOption } from "@/components/primitives/SegmentedControl";
@@ -14,7 +14,7 @@ import { equipItem, equipmentStore, stackTarget, unequipItem, UNEQUIP_TARGET } f
 import { colors } from "@/theme";
 import { inventoryStore } from "@/stores/inventory";
 import { progressStore } from "@/stores/progress";
-import { StatList } from "./StatList";
+import { GearSummary } from "./GearSummary";
 import { ItemIcon } from "../item/ItemIcon";
 import { EquipmentRow } from "./EquipmentRow";
 import { SlotCatalogue } from "./SlotCatalogue";
@@ -40,6 +40,11 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
     const pending = pendingTarget !== null;
     const [tab, setTab] = useState<Tab>("owned");
     const position = useTabPosition(TABS, tab);
+
+    const equippedGear = {
+        stats: equipped?.stats ?? NO_STATS,
+        effect: equipped ? equipmentEffect(equipped.equipment.id, equipped.rarity.id) : null,
+    };
 
     const candidates = useMemo<Candidate[]>(() => (stacks ?? [])
         .filter((s) => equipmentFitsSlot(s.equipment, slot))
@@ -78,7 +83,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                             <ItemIcon item={{ type: "equipment", id: equipped.equipment.id }} rarity={equipped.rarity} size={36} />
                             <View className="gap-1">
                                 <Text className="text-textPrimary">{equipped.equipment.name}</Text>
-                                <StatList stats={equipped.stats} />
+                                <GearSummary stats={equipped.stats} effect={equippedGear.effect} />
                             </View>
                         </View>
                         {pendingTarget === UNEQUIP_TARGET
@@ -119,7 +124,11 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                                             meta={<Text className="text-textMuted text-xs">×{stack.quantity}</Text>}
                                             detail={blockedReason
                                                 ? <Text className="text-xs text-danger">{blockedReason}</Text>
-                                                : <StatList stats={stack.stats!} compareTo={equipped?.stats ?? NO_STATS} />}
+                                                : <GearSummary
+                                                    stats={stack.stats!}
+                                                    effect={equipmentEffect(stack.equipment.id, stack.rarity.id)}
+                                                    compareTo={equippedGear}
+                                                />}
                                             trailing={!blockedReason && (pendingTarget === stackTarget(stack)
                                                 ? <ActivityIndicator size="small" color={colors.primary} />
                                                 : <Text className={`text-primary text-xs ${pending ? "opacity-50" : ""}`}>{equipped ? "Swap" : "Equip"}</Text>)}

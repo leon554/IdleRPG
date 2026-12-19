@@ -12,6 +12,7 @@ import { GameBootstrap } from '@/providers/GameBootstrap';
 import { useAppGate, useIntroFlag } from '@/providers/useAppGate';
 import { loadHapticsPreference } from '@/stores/haptics';
 import { loadPlayerCardExpanded } from '@/stores/playerCard';
+import { loadGlobalEffectsExpanded } from '@/stores/globalEffectsCard';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -37,6 +38,7 @@ function RootNavigator() {
     useEffect(() => {
         loadHapticsPreference();
         loadPlayerCardExpanded();
+        loadGlobalEffectsExpanded();
     }, []);
 
     useEffect(() => {

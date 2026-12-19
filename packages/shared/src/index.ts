@@ -1,4 +1,4 @@
-import type { APIGetQuestReturn, PriceRange, QuestId, ResourceDef } from "./gameData/index.js";
+import type { APIGetQuestReturn, EffectStrength, PriceRange, QuestId, ResourceDef } from "./gameData/index.js";
 
 export * from "./gameData/index.js"
 export * from "./errors.js"
@@ -134,6 +134,14 @@ export type CategoryStats = {
     quality: number;
     yield: number;
     gatheringPoints: number;
+};
+
+export type GlobalEffect = {
+    id: string;
+    effect: EffectStrength;
+    categoryId: string | null;
+    startsAt: string;
+    expiresAt: string;
 };
 
 export type RecipeInput = { resourceId: string; rarityId: string };

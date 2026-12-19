@@ -1,4 +1,4 @@
-import { calculateCraftXp, calculateXp, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimData, type QuestEvent, type Rarity, type Resource, type TaskTarget } from "@idlerpg/shared";
+import { calculateCraftXp, calculateXp, EffectApplier, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimData, type QuestEvent, type Rarity, type Resource, type TaskTarget } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { withTransaction } from "../../db/transaction.js";
 import { getLogger } from "../../logging/requestContext.js";
@@ -14,7 +14,6 @@ import * as taskRepo from "./task.repository.js";
 import * as catelogRepo from "../catalog/catalog.repository.js"
 import { TASK } from "../../constants.js";
 import type { CraftTarget, RequiredResource, TaskRequirements } from "./task.types.js";
-import { EffectApplier } from "@idlerpg/shared/src/gameData/effects.js";
 
 type RotationAction = Pick<Action, "progressMultiplier" | "qualityMultiplier" | "yieldMultiplier" | "gatheringPointCost">;
 

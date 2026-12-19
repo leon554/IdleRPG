@@ -10,6 +10,7 @@ const MESSAGES: Record<string, string> = {
     item_not_found: "That item couldn't be found.",
     cannot_ban_admin: "Admins can't be banned.",
     user_not_banned: "That player isn't banned.",
+    global_effect_not_found: "That effect no longer exists.",
     invalid_input: "Some of the details were invalid.",
     email_not_verified: "Verify this account's email in the game first.",
     account_banned: "This account is banned.",

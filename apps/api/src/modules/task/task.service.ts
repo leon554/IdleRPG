@@ -44,7 +44,8 @@ export async function createTask(userId: string, target: TaskTarget, actionIds: 
             const categoryId = await getCategoryIdFromTask(target, tx)
             const effects = await statsService.getCurrentEffectiveEffectsForCategory(userId, categoryId, tx)
 
-            const created = await taskRepo.insertTask(userId, taskTarget, EffectApplier.applyCycleSpeedBoost(cycleLengthMs(rotation), effects), tx);
+            const baseCycleMs = cycleLengthMs(rotation);
+            const created = await taskRepo.insertTask(userId, taskTarget, baseCycleMs, EffectApplier.applyCycleSpeedBoost(baseCycleMs, effects), tx);
             await taskRepo.insertTaskActions(created.id, actionIds, tx);
 
             const inputs = target.type === "craft" ? target.inputs : [];
@@ -119,10 +120,15 @@ type LockedTask = NonNullable<Awaited<ReturnType<typeof taskRepo.findTaskByUserF
 
 type Payout = Omit<ClaimData, "overCapacity">;
 
+type ClaimTiming = Awaited<ReturnType<typeof claimTiming>>;
+
 async function claimLockedTask(userId: string, task: LockedTask, tx: Connection): Promise<ClaimData> {
-    const payout = task.gatheringGroupId !== null
-        ? await claimGatherTask(userId, task, task.gatheringGroupId, tx)
-        : await claimCraftTask(userId, task, tx);
+    const timing = await claimTiming(userId, task, tx);
+    const payout = timing.cycles === 0
+        ? await skipEmptyClaim(task, timing, tx)
+        : task.gatheringGroupId !== null
+            ? await claimGatherTask(userId, task, task.gatheringGroupId, timing, tx)
+            : await claimCraftTask(userId, task, timing, tx);
     await questService.unlockQuests(userId, tx);
 
     const { used, max } = await inventoryService.getSpace(userId, tx);
@@ -133,20 +139,31 @@ async function claimLockedTask(userId: string, task: LockedTask, tx: Connection)
     return { ...payout, overCapacity: false };
 }
 
-function countCycles(lastClaimedAt: Date, cycleMs: number) {
-    const claimTime = Math.min(Date.now() - lastClaimedAt.getTime(), TASK.MAX_AWAY_TIME_MS)
-    const cycles = Math.floor(claimTime / cycleMs);
+async function claimTiming(userId: string, task: LockedTask, tx: Connection) {
+    const categoryId = await taskRepo.findTaskCategoryId(userId, tx);
+    if (!categoryId) throw notFound(task.recipeId !== null ? "recipe_not_found" : "gathering_group_not_found");
 
-    const claimedUntil = new Date(lastClaimedAt.getTime() + cycles * cycleMs);
-    const nextCycleAt = new Date(claimedUntil.getTime() + cycleMs);
-    return { cycles, claimedUntil, nextCycleAt };
+    const effects = await statsService.getCurrentEffectiveEffectsForCategory(userId, categoryId, tx, task.lastClaimedAt);
+    const currentEffects = await statsService.getCurrentEffectiveEffectsForCategory(userId, categoryId, tx);
+    const cycleMs = EffectApplier.applyCycleSpeedBoost(task.baseCycleMs, effects);
+    const nextCycleMs = EffectApplier.applyCycleSpeedBoost(task.baseCycleMs, currentEffects);
+
+    const claimTime = Math.min(Date.now() - task.lastClaimedAt.getTime(), TASK.MAX_AWAY_TIME_MS);
+    const cycles = Math.floor(claimTime / cycleMs);
+    const claimedUntil = new Date(task.lastClaimedAt.getTime() + cycles * cycleMs);
+    const nextCycleAt = new Date(claimedUntil.getTime() + nextCycleMs);
+    return { effects, cycles, claimedUntil, nextCycleAt, nextCycleMs };
 }
 
-async function claimGatherTask(userId: string, task: LockedTask, gatheringGroupId: string, tx: Connection): Promise<Payout> {
+async function skipEmptyClaim(task: LockedTask, { nextCycleAt, nextCycleMs }: ClaimTiming, tx: Connection): Promise<Payout> {
+    if (nextCycleMs !== task.cycleMs) await taskRepo.updateTaskCycleMs(task.id, nextCycleMs, tx);
+    return { cyclesClaimed: 0, successfulCycles: 0, items: [], nextCycleAt, taskEnded: false, xp: 0 };
+}
+
+async function claimGatherTask(userId: string, task: LockedTask, gatheringGroupId: string, timing: ClaimTiming, tx: Connection): Promise<Payout> {
     await inventoryService.getOrCreateInventoryId(userId, tx);
 
-    const { cycles, claimedUntil, nextCycleAt } = countCycles(task.lastClaimedAt, task.cycleMs);
-    if (cycles === 0) return { cyclesClaimed: 0, successfulCycles: 0, items: [], nextCycleAt, taskEnded: false, xp: 0 };
+    const { effects, cycles, claimedUntil, nextCycleAt, nextCycleMs } = timing;
 
     const group = await taskRepo.findGatheringGroupWithMainResource(gatheringGroupId, tx);
     const secondaryResources = await taskRepo.findGatheringGroupSecondaryResources(gatheringGroupId, tx);
@@ -155,7 +172,6 @@ async function claimGatherTask(userId: string, task: LockedTask, gatheringGroupI
     const statsPerCategory = await statsService.getStatsPerCategory(userId);
 
     if (!group?.mainResource) throw notFound("gathering_group_not_found");
-    const effects = await statsService.getCurrentEffectiveEffectsForCategory(userId, group.mainResource.categoryId, tx, task.lastClaimedAt)
 
     const mainResource = group.mainResource;
     const xpRate = await taskRepo.findCategoryXpRate(mainResource.categoryId, tx);
@@ -186,7 +202,7 @@ async function claimGatherTask(userId: string, task: LockedTask, gatheringGroupI
 
     await inventoryService.addResources(userId, loot.stacks(), tx);
     await questService.recordEvents(userId, loot.events(), tx);
-    await taskRepo.updateTaskAfterClaim(task.id, claimedUntil, task.completedCount + successfulCycles, tx);
+    await taskRepo.updateTaskAfterClaim(task.id, claimedUntil, task.completedCount + successfulCycles, nextCycleMs, tx);
     await progressService.addXp(userId, mainResource.categoryId, xpEarned, tx);
 
     const items: ClaimedItem[] = loot.entries().map(({ resource, rarity, amount }) => ({
@@ -199,9 +215,8 @@ async function claimGatherTask(userId: string, task: LockedTask, gatheringGroupI
     return { cyclesClaimed: cycles, successfulCycles, items, nextCycleAt, taskEnded: false, xp: xpEarned };
 }
 
-async function claimCraftTask(userId: string, task: LockedTask, tx: Connection): Promise<Payout> {
-    const { cycles, claimedUntil, nextCycleAt } = countCycles(task.lastClaimedAt, task.cycleMs);
-    if (cycles === 0) return { cyclesClaimed: 0, successfulCycles: 0, items: [], nextCycleAt, taskEnded: false, xp: 0 };
+async function claimCraftTask(userId: string, task: LockedTask, timing: ClaimTiming, tx: Connection): Promise<Payout> {
+    const { effects, cycles, claimedUntil, nextCycleAt, nextCycleMs } = timing;
 
     const recipe = task.recipeId ? await taskRepo.findRecipe(task.recipeId, tx) : null;
     if (!recipe) throw notFound("recipe_not_found");
@@ -213,7 +228,6 @@ async function claimCraftTask(userId: string, task: LockedTask, tx: Connection):
     const output = await findRecipeOutput(recipe, tx);
     const stats = (await statsService.getStatsPerCategory(userId))[recipe.categoryId];
     const xpRate = await taskRepo.findCategoryXpRate(recipe.categoryId, tx);
-    const effects = await statsService.getCurrentEffectiveEffectsForCategory(userId, recipe.categoryId, tx, task.lastClaimedAt)
 
     const rotation = calculateRotation(actions, stats);
     const succeeded = rotation.progress >= recipe.progressRequirement;
@@ -278,7 +292,7 @@ async function claimCraftTask(userId: string, task: LockedTask, tx: Connection):
     const taskEnded = completedCount >= (task.craftCount ?? 0) || affordable - crafts < 1;
 
     if (taskEnded) await taskRepo.deleteTaskByUser(userId, tx);
-    else await taskRepo.updateTaskAfterClaim(task.id, claimedUntil, completedCount, tx);
+    else await taskRepo.updateTaskAfterClaim(task.id, claimedUntil, completedCount, nextCycleMs, tx);
 
     const items: ClaimedItem[] = made.map(({ rarityId, amount }) => output.type === "equipment"
         ? { type: "equipment", equipment: output.item, rarity: rarityById.get(rarityId)!, amount }

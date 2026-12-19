@@ -1,5 +1,7 @@
 import type { Role } from "./index.js";
 import type { GoldLedgerType } from "./economy.js";
+import type { EffectId } from "./gameData/effects.js";
+import type { CategoryId } from "./gameData/categories.js";
 
 export const BAN_DURATION_HOURS = [24, 72, 168, 720] as const;
 export type BanDurationHours = (typeof BAN_DURATION_HOURS)[number];
@@ -95,4 +97,21 @@ export type AdminBanRequest = {
 
 export type AdminUnbanRequest = {
     userId: string;
+};
+
+export const GLOBAL_EFFECT_DURATION_HOURS = [1, 6, 12, 24, 72, 168] as const;
+export type GlobalEffectDurationHours = (typeof GLOBAL_EFFECT_DURATION_HOURS)[number];
+
+export const GLOBAL_EFFECT_MAX_PERCENT = 100;
+
+export type AdminCreateGlobalEffectRequest = {
+    effectId: EffectId;
+    percent: number;
+    categoryId: CategoryId | null;
+    startsAt: string | null;
+    durationHours: GlobalEffectDurationHours;
+};
+
+export type AdminDeleteGlobalEffectRequest = {
+    id: string;
 };

@@ -23,6 +23,7 @@ const MESSAGES = {
     user_not_found: "That player couldn't be found.",
     cannot_ban_admin: "Admins can't be banned.",
     user_not_banned: "That player isn't banned.",
+    global_effect_not_found: "That effect no longer exists.",
 
     task_already_active: "You already have an active task.",
     no_active_task: "You have no active task.",

@@ -5,6 +5,7 @@ import { Button } from "../ui/Button";
 const NAV_ITEMS = [
     { to: "/", label: "Players", end: true },
     { to: "/economy", label: "Economy", end: false },
+    { to: "/effects", label: "Effects", end: false },
 ];
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>

@@ -392,6 +392,7 @@ export const task = pgTable(
     startTime: timestamptz().notNull().defaultNow(),
     lastClaimedAt: timestamptz().notNull().defaultNow(),
     cycleMs: integer().notNull().default(8000),
+    baseCycleMs: integer().notNull(),
   },
   (t) => [
     unique("task_userId_unique").on(t.userId),
@@ -401,6 +402,7 @@ export const task = pgTable(
       sql`${t.craftCount} IS NULL OR (${t.craftCount} > 0 AND ${t.recipeId} IS NOT NULL)`,
     ),
     check("task_cycleMs_check", sql`${t.cycleMs} > 0`),
+    check("task_baseCycleMs_check", sql`${t.baseCycleMs} > 0`),
     check(
       "task_completedCount_check",
       sql`${t.completedCount} >= 0 AND (${t.craftCount} IS NULL OR ${t.completedCount} <= ${t.craftCount})`,

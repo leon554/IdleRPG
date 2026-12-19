@@ -43,7 +43,7 @@ export async function findRequiredResourcesForRecipe(recipeId: string, conn: Con
         .where(eq(requiredResources.recipeId, recipeId));
 }
 
-export async function insertTask(userId: string, target: TaskTarget, cycleMs: number, conn: Connection = db) {
+export async function insertTask(userId: string, target: TaskTarget, baseCycleMs: number, cycleMs: number, conn: Connection = db) {
     const [created] = await conn
         .insert(task)
         .values({
@@ -51,6 +51,7 @@ export async function insertTask(userId: string, target: TaskTarget, cycleMs: nu
             gatheringGroupId: target.type === "gather" ? target.gatheringGroupId : null,
             recipeId: target.type === "craft" ? target.recipeId : null,
             craftCount: target.type === "craft" ? target.craftCount : null,
+            baseCycleMs,
             cycleMs,
         })
         .returning();
@@ -180,8 +181,12 @@ export async function findEquipmentRarityIds(equipmentId: string, conn: Connecti
     return rows.map((r) => r.rarityId);
 }
 
-export async function updateTaskAfterClaim(taskId: string, lastClaimedAt: Date, completedCount: number, conn: Connection = db) {
-    await conn.update(task).set({ lastClaimedAt, completedCount }).where(eq(task.id, taskId));
+export async function updateTaskAfterClaim(taskId: string, lastClaimedAt: Date, completedCount: number, cycleMs: number, conn: Connection = db) {
+    await conn.update(task).set({ lastClaimedAt, completedCount, cycleMs }).where(eq(task.id, taskId));
+}
+
+export async function updateTaskCycleMs(taskId: string, cycleMs: number, conn: Connection = db) {
+    await conn.update(task).set({ cycleMs }).where(eq(task.id, taskId));
 }
 
 export async function findOverdueTaskUserIds(lastClaimedBefore: Date, limit: number, conn: Connection = db): Promise<string[]> {

@@ -21,6 +21,7 @@ import { notificationRouter } from './modules/notification/notification.routes.j
 import { questRouter } from './modules/quest/quest.routes.js';
 import { lotteryRouter } from './modules/lottery/lottery.routes.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
+import { globalEffectRouter } from './modules/globalEffect/globalEffect.routes.js';
 import { requireRole } from './middleware/requireRole.js';
 import { economyRouter } from './modules/economy/economy.routes.js';
 import { httpLogger, markRequestStart } from './logging/httpLogger.js';
@@ -40,7 +41,7 @@ app.use("/api/health", healthRouter);
 app.use("/api", globalIpRateLimiter);
 app.use("/api/auth", authRouter);
 app.use("/api/gamedata", requireAuth, requireNotBanned, requireVerified, catalogRouter, statsRouter, taskRouter, inventoryRouter, progressRouter, equipmentRouter, marketRouter, notificationRouter, questRouter, lotteryRouter);
-app.use("/api/admin", requireAuth, requireNotBanned, requireVerified, requireRole("admin"), adminRouter, economyRouter);
+app.use("/api/admin", requireAuth, requireNotBanned, requireVerified, requireRole("admin"), adminRouter, economyRouter, globalEffectRouter);
 
 app.use(errorHandler);
 

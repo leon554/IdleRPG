@@ -20,6 +20,7 @@ export const ERROR_CODES = [
   "user_not_found",
   "cannot_ban_admin",
   "user_not_banned",
+  "global_effect_not_found",
 
   "task_already_active",
   "no_active_task",

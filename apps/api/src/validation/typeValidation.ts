@@ -48,6 +48,12 @@ export const obj = <S extends Schema>(schema: S): Validator<Infer<S>> =>
     (v) => validate(schema, v) ?? undefined;
 
 
+export const isoDate: Validator<Date> = (v) => {
+    if (typeof v !== "string" || v.length > 40) return undefined;
+    const date = new Date(v);
+    return Number.isNaN(date.getTime()) ? undefined : date;
+};
+
 export const int = (min: number, max: number): Validator<number> => (v) =>
     typeof v === "number" && Number.isInteger(v) && v >= min && v <= max ? v : undefined;
 

@@ -11,6 +11,7 @@ import { ToastHost } from '@/components/primitives/Toast';
 import { GameBootstrap } from '@/providers/GameBootstrap';
 import { useAppGate, useIntroFlag } from '@/providers/useAppGate';
 import { loadHapticsPreference } from '@/stores/haptics';
+import { loadPlayerCardExpanded } from '@/stores/playerCard';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -35,6 +36,7 @@ function RootNavigator() {
 
     useEffect(() => {
         loadHapticsPreference();
+        loadPlayerCardExpanded();
     }, []);
 
     useEffect(() => {

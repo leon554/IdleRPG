@@ -28,9 +28,9 @@ export const INVENTORY_SPACE_STEP = 5;
 
 const SLOT_PRICE = {
     firstSlot: 30,
-    lastSlot: 180,
+    lastSlot: 200,
     firstPrice: 50_000,
-    lastPrice: 30_000_000,
+    lastPrice: 60_000_000,
     roundTo: 1_000,
 } as const;
 

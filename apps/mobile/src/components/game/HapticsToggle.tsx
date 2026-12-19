@@ -5,7 +5,7 @@ import { haptics } from '@/lib/haptics'
 import { hapticsStore, setHapticsEnabled } from '@/stores/haptics'
 
 export default function HapticsToggle() {
-    const enabled = useStore(hapticsStore, (s) => s.enabled)
+    const enabled = useStore(hapticsStore, (s) => s.value)
 
     const toggle = async (next: boolean) => {
         await setHapticsEnabled(next)

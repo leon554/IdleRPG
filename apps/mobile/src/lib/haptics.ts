@@ -4,7 +4,7 @@ import * as Haptics from "expo-haptics";
 import { hapticsStore } from "@/stores/haptics";
 
 const run = (effect: () => Promise<void>) => {
-    if (Platform.OS === "web" || !hapticsStore.getState().enabled) return;
+    if (Platform.OS === "web" || !hapticsStore.getState().value) return;
     effect().catch(() => {});
 };
 

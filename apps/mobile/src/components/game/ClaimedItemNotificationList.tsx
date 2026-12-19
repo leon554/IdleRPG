@@ -24,7 +24,7 @@ export function ClaimedItemNotificationList({ items, xp, overCapacity = false, c
                 {sorted.map((item) => (
                     <Card
                         key={`${item.type}:${itemId(item)}:${item.rarity.id}`}
-                        className="flex-row items-center gap-2 p-2 min-w-fit flex-1"
+                        className="flex-row items-center gap-2 p-2 grow"
                         variant="raised"
                     >
                         <ItemIcon item={itemRefOf(item)} rarity={item.rarity} size={38} />

@@ -5,14 +5,16 @@ import { getLogger } from "../../logging/requestContext.js";
 import { isUniqueViolation, lockUser } from "../../db/helpers.js";
 import type { Connection } from "../../types/db.js";
 import { badRequest, conflict, forbidden, notFound } from "../../http/errors.js";
-import { getStatsPerCategory } from "../stats/stats.service.js";
+import * as statsService from "../stats/stats.service.js";
 import * as inventoryService from "../inventory/inventory.service.js";
 import * as progressService from "../progress/progress.service.js";
 import * as notificationService from "../notification/notification.service.js";
 import * as questService from "../quest/quest.service.js";
 import * as taskRepo from "./task.repository.js";
+import * as catelogRepo from "../catalog/catalog.repository.js"
 import { TASK } from "../../constants.js";
 import type { CraftTarget, RequiredResource, TaskRequirements } from "./task.types.js";
+import { EffectApplier } from "@idlerpg/shared/src/gameData/effects.js";
 
 type RotationAction = Pick<Action, "progressMultiplier" | "qualityMultiplier" | "yieldMultiplier" | "gatheringPointCost">;
 
@@ -40,7 +42,10 @@ export async function createTask(userId: string, target: TaskTarget, actionIds: 
 
             if (current) await taskRepo.deleteTaskByUser(userId, tx);
 
-            const created = await taskRepo.insertTask(userId, taskTarget, cycleLengthMs(rotation), tx);
+            const categoryId = await getCategoryIdFromTask(target, tx)
+            const effects = await statsService.getCurrentEffectiveEffectsForCategory(userId, categoryId, tx)
+
+            const created = await taskRepo.insertTask(userId, taskTarget, EffectApplier.applyCycleSpeedBoost(cycleLengthMs(rotation), effects), tx);
             await taskRepo.insertTaskActions(created.id, actionIds, tx);
 
             const inputs = target.type === "craft" ? target.inputs : [];
@@ -55,6 +60,18 @@ export async function createTask(userId: string, target: TaskTarget, actionIds: 
 
     if ("refused" in outcome) throw conflict("inventory_full", outcome.refused);
     return outcome.created;
+}
+
+async function getCategoryIdFromTask(task: TaskTarget, conn: Connection = db){
+    if(task.type == "craft"){
+        const recipe = await taskRepo.findRecipe(task.recipeId)
+        if(!recipe) throw notFound("recipe_not_found")
+        return recipe.categoryId
+    }else{
+        const gg = await catelogRepo.findGatheringGroup(task.gatheringGroupId)
+        if(!gg) throw notFound("gathering_group_not_found")
+        return gg.categoryId
+    }
 }
 
 export async function getActiveTask(userId: string): Promise<ActiveTask> {
@@ -136,9 +153,10 @@ async function claimGatherTask(userId: string, task: LockedTask, gatheringGroupI
     const secondaryResources = await taskRepo.findGatheringGroupSecondaryResources(gatheringGroupId, tx);
     const actions = await taskRepo.findTaskActions(task.id, tx);
     const rarities = await taskRepo.findAllRarities(tx);
-    const statsPerCategory = await getStatsPerCategory(userId);
+    const statsPerCategory = await statsService.getStatsPerCategory(userId);
 
     if (!group?.mainResource) throw notFound("gathering_group_not_found");
+    const effects = await statsService.getCurrentEffectiveEffectsForCategory(userId, group.mainResource.categoryId, tx, task.lastClaimedAt)
 
     const mainResource = group.mainResource;
     const xpRate = await taskRepo.findCategoryXpRate(mainResource.categoryId, tx);
@@ -153,18 +171,19 @@ async function claimGatherTask(userId: string, task: LockedTask, gatheringGroupI
     const amountPerCycle = mainAmountPerCycle(Math.min(rotation.yield, mainResource.yieldRequirement), mainResource.yieldRequirement);
 
     const loot = new LootTally();
-    let xpEarned = 0;
+    let baseXp = 0;
     for (let i = 0; i < successfulCycles; i++) {
         const mainRarity = rollGatheredRarity();
-        loot.add(mainResource, mainRarity, amountPerCycle);
-        xpEarned += calculateXp(xpRate, mainResource.tier, mainRarity.tier);
+        loot.add(mainResource, mainRarity, EffectApplier.applyYieldBoost(amountPerCycle, effects));
+        baseXp += calculateXp(xpRate, mainResource.tier, mainRarity.tier);
 
         for (const secondary of secondaryResources) {
-            if (Math.random() < secondary.dropChance) {
+            if (Math.random() < EffectApplier.applySDBoost(secondary.dropChance, effects)) {
                 loot.add(secondary.resource, rollGatheredRarity(), 1);
             }
         }
     }
+    const xpEarned = EffectApplier.applyXpBoost(baseXp, effects);
 
     await inventoryService.addResources(userId, loot.stacks(), tx);
     await questService.recordEvents(userId, loot.events(), tx);
@@ -193,8 +212,9 @@ async function claimCraftTask(userId: string, task: LockedTask, tx: Connection):
     const actions = await taskRepo.findTaskActions(task.id, tx);
     const rarities = await taskRepo.findAllRarities(tx);
     const output = await findRecipeOutput(recipe, tx);
-    const stats = (await getStatsPerCategory(userId))[recipe.categoryId];
+    const stats = (await statsService.getStatsPerCategory(userId))[recipe.categoryId];
     const xpRate = await taskRepo.findCategoryXpRate(recipe.categoryId, tx);
+    const effects = await statsService.getCurrentEffectiveEffectsForCategory(userId, recipe.categoryId, tx, task.lastClaimedAt)
 
     const rotation = calculateRotation(actions, stats);
     const succeeded = rotation.progress >= recipe.progressRequirement;
@@ -226,15 +246,16 @@ async function claimCraftTask(userId: string, task: LockedTask, tx: Connection):
         allowedRarityIds: output.rarityIds ? [...output.rarityIds] : undefined,
     });
 
-    const craftedByRarity = new Map<string, number>();
+    const craftedByRarity = new Map<string, { craftCount: number; amount: number }>();
     for (let i = 0; i < crafts; i++) {
         const rarityId = rollRarity(rarityOdds);
-        craftedByRarity.set(rarityId, (craftedByRarity.get(rarityId) ?? 0) + 1);
+        const crafted = craftedByRarity.get(rarityId) ?? { craftCount: 0, amount: 0 };
+        crafted.craftCount += 1;
+        crafted.amount += EffectApplier.applyYieldBoost(recipe.outputQuantity, effects);
+        craftedByRarity.set(rarityId, crafted);
     }
 
-    const made = [...craftedByRarity].map(([rarityId, craftCount]) => ({
-        rarityId, craftCount, amount: craftCount * recipe.outputQuantity,
-    }));
+    const made = [...craftedByRarity].map(([rarityId, crafted]) => ({ rarityId, ...crafted }));
     if (output.type === "equipment") {
         await inventoryService.addEquipment(userId, made.map(({ rarityId, amount }) => ({ equipmentId: output.item.id, rarityId, amount })), tx);
     } else {
@@ -250,8 +271,8 @@ async function claimCraftTask(userId: string, task: LockedTask, tx: Connection):
     }), tx);
 
     const inputsPerCraft = required.reduce((sum, r) => sum + r.amount, 0);
-    const xpEarned = made.reduce((sum, { rarityId, craftCount }) =>
-        sum + calculateCraftXp(xpRate, recipe.tier, inputsPerCraft, rarityById.get(rarityId)!.tier, craftCount), 0);
+    const xpEarned = EffectApplier.applyXpBoost(made.reduce((sum, { rarityId, craftCount }) =>
+        sum + calculateCraftXp(xpRate, recipe.tier, inputsPerCraft, rarityById.get(rarityId)!.tier, craftCount), 0), effects);
     await progressService.addXp(userId, recipe.categoryId, xpEarned, tx);
 
     const completedCount = task.completedCount + crafts;
@@ -344,7 +365,7 @@ async function findRotationTarget(target: TaskTarget, conn: Connection): Promise
 }
 
 async function assertRotationIsValid(userId: string, target: RotationTarget, rotation: Action[]) {
-    const stats = (await getStatsPerCategory(userId))[target.categoryId];
+    const stats = (await statsService.getStatsPerCategory(userId))[target.categoryId];
     const totals = calculateRotation(rotation, stats);
 
     if (totals.gpUsed > (stats?.gatheringPoints ?? 0)) throw badRequest("not_enough_gp_for_rotation");

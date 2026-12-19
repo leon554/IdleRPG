@@ -179,8 +179,22 @@ export const equipmentStats = pgTable(
     quality: doublePrecision().notNull().default(0),
     yield: doublePrecision().notNull().default(0),
     gatheringPoints: doublePrecision().notNull().default(0),
+    effectType: text(),
+    effectStregth: numeric("effectStregth", { mode: "number" })
   },
   (t) => [primaryKey({ columns: [t.equipmentId, t.rarityId] })],
+);
+
+export const globalEffects = pgTable(
+  "globalEffects",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    effectType: text(),
+    effectStregth: numeric("effectStregth", { mode: "number" }),
+    category: text().references(() => categories.id, { onDelete: "restrict" }),
+    startDate: timestamptz().notNull().defaultNow(),
+    expireryDate: timestamptz().notNull()
+  },
 );
 
 export const slots = pgTable(

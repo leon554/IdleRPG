@@ -358,6 +358,20 @@
       "when": 1797579494532,
       "tag": "0050_market_swap_fee",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797655758552,
+      "tag": "0051_lonely_angel",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797669420079,
+      "tag": "0052_shocking_snowbird",
+      "breakpoints": true
     }
   ]
 }

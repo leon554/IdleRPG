@@ -6,6 +6,7 @@ import {
 } from "../../db/schema.js";
 import type { Connection } from "../../types/db.js";
 import { equipmentColumns } from "../../db/columns.js";
+import { firstOrNull } from "../../db/helpers.js";
 
 
 export async function findRecipesWithOutput(conn: Connection = db) {
@@ -54,6 +55,22 @@ export async function findGatheringGroups(conn: Connection = db) {
         .from(resourceGatheringGroup)
         .innerJoin(resources, eq(resources.id, resourceGatheringGroup.mainResourceId))
         .innerJoin(categories, eq(resources.categoryId, categories.id));
+}
+
+export async function findGatheringGroup(ggId: string, conn: Connection = db) {
+    return firstOrNull(await conn
+        .select({
+            id: resourceGatheringGroup.id,
+            name: resourceGatheringGroup.name,
+            mainResource: resources,
+            levelRequirement: resourceGatheringGroup.levelRequirement,
+            category: categories.name,
+            categoryId: categories.id,
+        })
+        .from(resourceGatheringGroup)
+        .where(eq(resourceGatheringGroup.id, ggId))
+        .innerJoin(resources, eq(resources.id, resourceGatheringGroup.mainResourceId))
+        .innerJoin(categories, eq(resources.categoryId, categories.id)));
 }
 
 export async function findAllSecondaryResources(conn: Connection = db) {

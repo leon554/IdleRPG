@@ -55,6 +55,7 @@ const gearStats = (tier: number, weight: GearWeight): Record<RarityId, Equipment
     ) as Record<RarityId, EquipmentStatsDef>;
 };
 
+
 export const gear = (
     name: string,
     categories: CategoryId[],

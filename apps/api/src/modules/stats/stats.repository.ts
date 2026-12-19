@@ -1,6 +1,6 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gte, isNull, lte, or, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
-import { categories, equipmentStats, equippedItem, slots } from "../../db/schema.js";
+import { categories, equipmentStats, equippedItem, globalEffects, slots } from "../../db/schema.js";
 import type { Connection } from "../../types/db.js";
 
 export async function findCategoryStatRows(userId: string, conn: Connection = db) {
@@ -26,4 +26,44 @@ export async function findCategoryStatRows(userId: string, conn: Connection = db
             ),
         )
         .groupBy(categories.id);
+}
+
+export async function findCategoryEffects(userId: string, categoryId: string, conn: Connection = db) {
+    return conn
+        .select({
+            effectType: equipmentStats.effectType,
+            effectStregth: sql<number>`coalesce(sum(${equipmentStats.effectStregth}), 0)`.mapWith(Number),
+        })
+        .from(categories)
+        .leftJoin(slots, eq(slots.categoryId, categories.id))
+        .leftJoin(
+            equippedItem,
+            and(eq(equippedItem.slotId, slots.id), eq(equippedItem.userId, userId)),
+        )
+        .leftJoin(
+            equipmentStats,
+            and(
+                eq(equipmentStats.equipmentId, equippedItem.equipmentId),
+                eq(equipmentStats.rarityId, equippedItem.rarityId),
+            ),
+        )
+        .where(eq(categories.id, categoryId))
+        .groupBy(equipmentStats.effectType);
+}
+
+export async function findGlobalEffectsForCategory(categoryId: string, startedBy: Date, conn: Connection = db) {
+    return conn
+        .select({
+            effectType: globalEffects.effectType,
+            effectStregth: globalEffects.effectStregth
+        })
+        .from(globalEffects)
+        .where(and(
+            gte(globalEffects.expireryDate, new Date),
+            lte(globalEffects.startDate, startedBy),
+            or(
+                eq(globalEffects.category, categoryId),
+                isNull(globalEffects.category)
+            )
+        ))
 }

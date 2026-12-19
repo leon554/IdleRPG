@@ -1,0 +1,1 @@
+ALTER TABLE "globalEffects" ADD COLUMN "startDate" timestamp with time zone DEFAULT now() NOT NULL;

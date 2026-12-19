@@ -1,4 +1,5 @@
 import type { CategoryId } from "./categories.js";
+import type { EffectId } from "./effects.js";
 import type { EquipmentId } from "./equipment/index.js";
 import type { EquipmentTypeId } from "./equipment/slots.js";
 import type { RarityId } from "./rarities.js";
@@ -60,6 +61,8 @@ export type EquipmentStatsDef = {
     quality: number;
     yield: number;
     gatheringPoints: number;
+    effectType?: EffectId,
+    effectStregth?: number
 };
 
 export type EquipmentDef = {

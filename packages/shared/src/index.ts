@@ -101,6 +101,8 @@ export type EquipmentStats = {
     quality: number;
     yield: number;
     gatheringPoints: number;
+    effectType?: string,
+    effectStregth?: number
 }
 
 export type Recipe = {

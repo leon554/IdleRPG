@@ -289,3 +289,9 @@ export async function settleExpiredListings(batchSize = 100): Promise<number> {
         if (count < batchSize) return settled;
     }
 }
+
+
+export async function getRecentTrades(query: ItemQuery) {
+    const item = parseItem(query);
+    return await marketRepo.getRecentTrades(item, query.rarityId, MARKET.RECENT_TRADE_LIMIT)
+}

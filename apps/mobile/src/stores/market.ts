@@ -1,6 +1,6 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
-import type { ActiveListing, CreateListingResult, MarketOrder, MarketStats, MarketSummary, MarketSwapRequest, MarketSwapResult, PriceHistory, PriceRange } from "@idlerpg/shared";
+import type { ActiveListing, CreateListingResult, MarketOrder, MarketStats, MarketSummary, MarketSwapRequest, MarketSwapResult, PriceHistory, PriceRange, RecentTrades, Trade } from "@idlerpg/shared";
 import type { ItemRef } from "@/util/items";
 import { refresh } from "./refresh";
 
@@ -82,6 +82,11 @@ export const fetchOrderBook = async (item: ItemRef, rarityId: string) => {
 export const fetchPriceHistory = (item: ItemRef, rarityId: string, range: PriceRange) => {
     const params = new URLSearchParams({ ...itemParams(item, rarityId), range });
     return request<PriceHistory>(`/gamedata/market/history?${params}`);
+};
+
+export const fetchRecentTrades = (item: ItemRef, rarityId: string) => {
+    const params = new URLSearchParams({ ...itemParams(item, rarityId) });
+    return request<RecentTrades[]>(`/gamedata/market/recent-trades?${params}`);
 };
 
 export const fillListing =async (listingId: string, amount: number) => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { PriceHistory, PriceRange } from "@idlerpg/shared";
 import { fetchPriceHistory, marketStore } from "@/stores/market";
 import { useStore } from "@/lib/store";
@@ -9,6 +9,7 @@ type PriceHistoryState = {
     history: PriceHistory | null;
     loading: boolean;
     error: string | null;
+    refresh: () => Promise<void>;
 };
 
 type Settled = {
@@ -24,10 +25,12 @@ export function usePriceHistory(item: ItemRef, rarityId: string, range: PriceRan
     const summaries = useStore(marketStore, (state) => state.summaries);
     const request = `${type}:${id}:${rarityId}:${range}`;
 
+    const load = useCallback(() => fetchPriceHistory({ type, id }, rarityId, range), [type, id, rarityId, range]);
+
     useEffect(() => {
         let isLatestRequest = true;
 
-        fetchPriceHistory({ type, id }, rarityId, range)
+        load()
             .then((history) => {
                 if (isLatestRequest) setSettled({ request, summaries, history, error: null });
             })
@@ -38,11 +41,16 @@ export function usePriceHistory(item: ItemRef, rarityId: string, range: PriceRan
         return () => {
             isLatestRequest = false;
         };
-    }, [type, id, rarityId, range, request, summaries]);
+    }, [load, request, summaries]);
+
+    const refresh = useCallback(async () => {
+        const history = await load();
+        setSettled({ request, summaries, history, error: null });
+    }, [load, request, summaries]);
 
     const loading = settled?.request !== request || settled.summaries !== summaries;
     const history = settled?.history ?? null;
     const visibleHistory = history?.range === range || loading ? history : null;
 
-    return { history: visibleHistory, loading, error: loading ? null : settled.error };
+    return { history: visibleHistory, loading, error: loading ? null : settled.error, refresh };
 }

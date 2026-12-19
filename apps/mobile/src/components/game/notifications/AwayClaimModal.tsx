@@ -5,6 +5,7 @@ import { GameDataUtil } from "@/util/game-data-util";
 import type { AwayClaim } from "@/stores/notifications";
 import { ClaimedItemsList } from "../ClaimedItemsList";
 import { useMountHaptic } from "@/lib/haptics";
+import { ClaimedItemNotificationList } from "../ClaimedItemNotificationList";
 
 export function AwayClaimModal({ awayClaim, onClose }: { awayClaim: AwayClaim; onClose: () => void }) {
     const { result, awayMs } = awayClaim;
@@ -14,17 +15,19 @@ export function AwayClaimModal({ awayClaim, onClose }: { awayClaim: AwayClaim; o
 
     return (
         <Modal visible onClose={onClose} title="While you were away" className="gap-3">
-            <View className="gap-1">
+            <View className="gap-1 mb-3">
                 <Text className="text-textSecondary text-sm">
-                    You were away for {GameDataUtil.formatDuration(awayMs)}.
-                </Text>
-                <Text className="text-textSecondary text-sm">
-                    {GameDataUtil.formatCompactNumber(result.cyclesClaimed)} cycles completed
-                    {failedCycles > 0 ? ` (${GameDataUtil.formatCompactNumber(result.successfulCycles)} successful)` : ""}.
+                    You were away for 
+                    {<Text className="text-textPrimary text-sm font-semibold">
+                       {""} {GameDataUtil.formatDuration(awayMs)}{" "}
+                    </Text>} 
+                    and in that time {<Text className="text-textPrimary text-sm font-semibold">
+                       {""}{GameDataUtil.formatCompactNumber(result.cyclesClaimed)}{""}
+                    </Text>} cycles completed
                 </Text>
             </View>
             {earnedSomething ? (
-                <ClaimedItemsList items={result.items} xp={result.xp} overCapacity={result.overCapacity} />
+                <ClaimedItemNotificationList items={result.items} xp={result.xp} overCapacity={result.overCapacity} />
             ) : (
                 <Text className="text-textMuted text-sm">Your task didn&apos;t earn anything this time.</Text>
             )}

@@ -115,4 +115,10 @@ export namespace GameDataUtil{
     export function formatEquipmentCategories(categoryIds: string[]): string {
         return categoryIds.length === 0 ? "Any category" : categoryIds.map(categoryName).join(", ");
     }
+
+    export function formatDateTime(value: Date | string | number): string {
+        const date = new Date(value);
+        const pad = (n: number) => String(n).padStart(2, "0");
+        return `${pad(date.getDate())}/${pad(date.getMonth() + 1)} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
 }

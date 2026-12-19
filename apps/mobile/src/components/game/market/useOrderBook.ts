@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ActiveListing } from "@idlerpg/shared";
 import { fetchOrderBook, marketStore } from "@/stores/market";
 import { useStore } from "@/lib/store";
@@ -10,6 +10,7 @@ type OrderBookState = {
     current: boolean;
     error: string | null;
     retry: () => void;
+    refresh: () => Promise<void>;
 };
 
 type Settled = {
@@ -28,10 +29,12 @@ export function useOrderBook(item: ItemRef, rarityId: string): OrderBookState {
     const book = `${type}:${id}:${rarityId}`;
     const request = `${book}:${attempt}`;
 
+    const load = useCallback(() => fetchOrderBook({ type, id }, rarityId), [type, id, rarityId]);
+
     useEffect(() => {
         let isLatestRequest = true;
 
-        fetchOrderBook({ type, id }, rarityId)
+        load()
             .then((listings) => {
                 if (isLatestRequest) setSettled({ book, request, summaries, listings, error: null });
             })
@@ -42,7 +45,12 @@ export function useOrderBook(item: ItemRef, rarityId: string): OrderBookState {
         return () => {
             isLatestRequest = false;
         };
-    }, [type, id, rarityId, book, request, summaries]);
+    }, [load, book, request, summaries]);
+
+    const refresh = useCallback(async () => {
+        const listings = await load();
+        setSettled({ book, request, summaries, listings, error: null });
+    }, [load, book, request, summaries]);
 
     const isCurrent = settled?.request === request && settled.summaries === summaries;
 
@@ -51,5 +59,6 @@ export function useOrderBook(item: ItemRef, rarityId: string): OrderBookState {
         current: settled?.book === book && settled.listings !== null,
         error: isCurrent ? settled.error : null,
         retry: () => setAttempt((n) => n + 1),
+        refresh,
     };
 }

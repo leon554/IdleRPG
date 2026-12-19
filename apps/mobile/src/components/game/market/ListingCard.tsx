@@ -1,5 +1,7 @@
 import { ActiveListing } from '@idlerpg/shared'
-import { View, Text } from 'react-native'
+import { memo } from 'react'
+import { View, Text, RefreshControl } from 'react-native'
+import { colors } from '@/theme'
 import { ModalFlatList } from '@/components/primitives/ModalScroll'
 import { Card } from '@/components/primitives/Card'
 import { EmptyState } from '@/components/primitives/EmptyState'
@@ -13,8 +15,11 @@ import { itemNameOf, itemRefOf } from "@/util/items"
 interface Props{
     listings: ActiveListing[]
     selectListing: (ActiveListing: ActiveListing) => void
+    refreshing: boolean
+    onRefresh: () => void
 }
-export default function ListingCard({listings, selectListing}: Props) {
+
+function ListingCard({listings, selectListing, refreshing, onRefresh}: Props) {
     const auth = useAuth()
 
     function chooseListing(listing: ActiveListing){
@@ -29,7 +34,8 @@ export default function ListingCard({listings, selectListing}: Props) {
         <ModalFlatList
             data={listings}
             showsVerticalScrollIndicator={false}
-            className="grow-0 rounded-md border border-border bg-surfaceRaised"
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+            contentContainerClassName="rounded-md border border-border bg-surfaceRaised"
             keyExtractor={(listing) => listing.id}
             ItemSeparatorComponent={() => <View className="h-px bg-border" />}
             renderItem={({ item }) => (
@@ -65,3 +71,5 @@ export default function ListingCard({listings, selectListing}: Props) {
         />
     )
 }
+
+export default memo(ListingCard)

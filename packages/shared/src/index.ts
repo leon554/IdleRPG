@@ -346,6 +346,19 @@ export type Trade = {
 }
 
 
+export type RecentTrades = {
+    id: string,
+    listingId: string | null,
+    sellerUsername: string | null,
+    buyerUsername: string | null,
+    equipmentId: string | null
+    resourceId: string | null,
+    rarityId: string,
+    unitPrice: number,
+    tradedAt?: Date,
+    quantity: number,
+}
+
 export type VendorSellRequest = {
     itemType: "resource" | "equipment";
     itemId: string;

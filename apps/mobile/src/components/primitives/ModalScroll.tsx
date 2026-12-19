@@ -42,6 +42,7 @@ export function ModalScrollView({
     const native = useNativeGesture({ simultaneousWith: sheet?.pan, disableReanimated: true });
 
     const isActive = () => sheet?.activeScrollId.get() === id;
+    const allowOverscroll = !sheet || props.refreshControl != null;
 
     const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
         offset.current = e.nativeEvent.contentOffset.y;
@@ -79,8 +80,8 @@ export function ModalScrollView({
             onTouchEnd={handleTouchEnd}
             onTouchCancel={handleTouchCancel}
             scrollEventThrottle={scrollEventThrottle}
-            bounces={bounces ?? !sheet}
-            overScrollMode={overScrollMode ?? (sheet ? "never" : undefined)}
+            bounces={bounces ?? allowOverscroll}
+            overScrollMode={overScrollMode ?? (allowOverscroll ? undefined : "never")}
             {...props}
         />
     );

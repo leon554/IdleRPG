@@ -24,6 +24,8 @@ import { twMerge } from "tailwind-merge";
 import { colors } from "@/theme";
 import { createStore, useStore } from "@/lib/store";
 import { ToastHost } from "./Toast";
+import { Button } from "./Button";
+import { haptics } from "@/lib/haptics";
 import { RaisedSurfaceContext } from "./TextBox";
 import { ModalScrollView, NO_ACTIVE_SCROLL, SheetGestureContext, type SheetGesture } from "./ModalScroll";
 
@@ -40,6 +42,9 @@ type ModalProps = Omit<RNModalProps, "visible" | "onRequestClose" | "animationTy
     header?: ReactNode;
     footer?: ReactNode;
     scrollable?: boolean;
+    dragFromContent?: boolean;
+    fixedHeight?: boolean;
+    closeButton?: boolean;
     maxHeightRatio?: number;
     className?: string;
 };
@@ -143,6 +148,9 @@ export function Modal({
     header,
     footer,
     scrollable = true,
+    dragFromContent = true,
+    fixedHeight = false,
+    closeButton = false,
     maxHeightRatio = MODAL_MAX_HEIGHT_RATIO,
     className = "",
     children,
@@ -286,9 +294,10 @@ export function Modal({
 
     const sheetStyle = useAnimatedStyle(() => {
         const available = screenHeight - Math.abs(keyboard.height.get()) - insets.top - TOP_GAP;
+        const maxHeight = Math.min(screenHeight * maxHeightRatio, available);
         return {
-            minHeight: Math.min(screenHeight * MODAL_MIN_HEIGHT_RATIO, available),
-            maxHeight: Math.min(screenHeight * maxHeightRatio, available),
+            minHeight: fixedHeight ? maxHeight : Math.min(screenHeight * MODAL_MIN_HEIGHT_RATIO, available),
+            maxHeight,
             paddingBottom: interpolate(keyboard.progress.get(), [0, 1], [restingBottomPadding, KEYBOARD_BOTTOM_PADDING]),
             transform: [{ translateY: (1 - progress.get()) * sheetHeight.get() + dragY.get() }],
         };
@@ -307,6 +316,67 @@ export function Modal({
     };
 
     const contentClass = twMerge("px-4", className);
+
+    const closeFromButton = () => {
+        haptics.tap();
+        dismiss();
+    };
+
+    const headerBlock = (
+        <View className="px-4 pb-3 pt-2">
+            <View className="mb-3 h-1 w-10 self-center rounded-full bg-borderStrong" />
+            <View className="flex-row items-start gap-3">
+                <View className="flex-1">
+                    {header}
+                    {title && (
+                        <View className="flex-row items-center gap-1.5">
+                            <Text className="text-textPrimary text-lg font-semibold shrink">{title}</Text>
+                            {titleAccessory}
+                        </View>
+                    )}
+                    {subtitle && <Text className="text-textMuted text-xs">{subtitle}</Text>}
+                </View>
+
+            </View>
+        </View>
+    );
+
+    const sheet = (
+        <Animated.View onLayout={onSheetLayout} style={[styles.sheet, sheetStyle]}>
+            <Animated.View pointerEvents="none" style={[styles.keyboardFiller, keyboardFillerStyle]} />
+            {dragFromContent ? headerBlock : <GestureDetector gesture={pan}>{headerBlock}</GestureDetector>}
+            <RaisedSurfaceContext.Provider value={true}>
+                <SheetGestureContext.Provider value={sheetGesture}>
+                    <ModalFooterContext.Provider value={footerStore}>
+                        {scrollable ? (
+                            <ModalScrollView
+                                ref={scrollRef}
+                                onScroll={onScroll}
+                                onLayout={onLayout}
+                                style={{ flexGrow: 1, flexShrink: 1 }}
+                                contentContainerClassName={contentClass}
+                                keyboardShouldPersistTaps="handled"
+                                keyboardDismissMode="interactive"
+                                showsVerticalScrollIndicator={false}
+                            >
+                                {children}
+                            </ModalScrollView>
+                        ) : (
+                            <View style={{ flexGrow: 1, flexShrink: 1 }} className={contentClass}>
+                                {children}
+                            </View>
+                        )}
+                    </ModalFooterContext.Provider>
+                </SheetGestureContext.Provider>
+                {(footerContent != null || closeButton) && (
+                    <View className="gap-2 px-4 pt-3">
+                        {footerContent}
+                        {closeButton && <Button title="Close" variant="secondary" size="md" fullWidth onPress={closeFromButton} />}
+                    </View>
+                )}
+            </RaisedSurfaceContext.Provider>
+        </Animated.View>
+    );
 
     return (
         <RNModal
@@ -328,52 +398,7 @@ export function Modal({
                             className="flex-1 bg-black/60"
                         />
                     </Animated.View>
-                    <GestureDetector gesture={pan}>
-                        <Animated.View onLayout={onSheetLayout} style={[styles.sheet, sheetStyle]}>
-                            <Animated.View pointerEvents="none" style={[styles.keyboardFiller, keyboardFillerStyle]} />
-                            <View className="px-4 pb-3 pt-2">
-                                <View className="mb-3 h-1 w-10 self-center rounded-full bg-borderStrong" />
-                                <View className="flex-row items-start gap-3">
-                                    <View className="flex-1">
-                                        {header}
-                                        {title && (
-                                            <View className="flex-row items-center gap-1.5">
-                                                <Text className="text-textPrimary text-lg font-semibold shrink">{title}</Text>
-                                                {titleAccessory}
-                                            </View>
-                                        )}
-                                        {subtitle && <Text className="text-textMuted text-xs">{subtitle}</Text>}
-                                    </View>
-                                   
-                                </View>
-                            </View>
-                            <RaisedSurfaceContext.Provider value={true}>
-                                <SheetGestureContext.Provider value={sheetGesture}>
-                                    <ModalFooterContext.Provider value={footerStore}>
-                                        {scrollable ? (
-                                            <ModalScrollView
-                                                ref={scrollRef}
-                                                onScroll={onScroll}
-                                                onLayout={onLayout}
-                                                style={{ flexGrow: 1, flexShrink: 1 }}
-                                                contentContainerClassName={contentClass}
-                                                keyboardShouldPersistTaps="handled"
-                                                keyboardDismissMode="interactive"
-                                                showsVerticalScrollIndicator={false}
-                                            >
-                                                {children}
-                                            </ModalScrollView>
-                                        ) : (
-                                            <View style={{ flexGrow: 1, flexShrink: 1 }} className={contentClass}>
-                                                {children}
-                                            </View>
-                                        )}
-                                    </ModalFooterContext.Provider>
-                                </SheetGestureContext.Provider>
-                                {footerContent != null && <View className="gap-2 px-4 pt-3">{footerContent}</View>}
-                            </RaisedSurfaceContext.Provider>
-                        </Animated.View>
-                    </GestureDetector>
+                    {dragFromContent ? <GestureDetector gesture={pan}>{sheet}</GestureDetector> : sheet}
                 </Animated.View>
             </GestureHandlerRootView>
             <ToastHost active={visible} />

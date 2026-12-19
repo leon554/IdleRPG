@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { createContext, startTransition, useCallback, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { ScrollView, View, type LayoutChangeEvent } from "react-native";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { GestureDetector, GestureStateManager, useNativeGesture, usePanGesture, type PanGesture } from "react-native-gesture-handler";
@@ -26,17 +26,37 @@ export function useTabPosition<T>(values: readonly T[], value: T): SharedValue<n
     return useSharedValue(Math.max(0, values.indexOf(value)));
 }
 
+export function useSwipeableTabs<T extends string>(values: readonly T[], initial: T) {
+    const [value, setValue] = useState(initial);
+    const position = useTabPosition(values, initial);
+    const animationTarget = useTabPosition(values, initial);
+
+    const select = useCallback(
+        (next: T) => {
+            const index = values.indexOf(next);
+            if (index === -1) return;
+            animationTarget.set(index);
+            position.set(settle(index));
+            startTransition(() => setValue(next));
+        },
+        [values, position, animationTarget],
+    );
+
+    return { values, value, onChange: setValue, position, animationTarget, select };
+}
+
 type SwipeableTabsProps<T extends string> = {
     values: readonly T[];
     value: T;
     onChange: (value: T) => void;
     position: SharedValue<number>;
+    animationTarget?: SharedValue<number>;
     renderPage: (value: T) => ReactNode;
     className?: string;
     backSwipe?: boolean;
 };
 
-export function SwipeableTabs<T extends string>({ values, value, onChange, position, renderPage, className = "", backSwipe = false }: SwipeableTabsProps<T>) {
+export function SwipeableTabs<T extends string>({ values, value, onChange, position, animationTarget, renderPage, className = "", backSwipe = false }: SwipeableTabsProps<T>) {
     const index = Math.max(0, values.indexOf(value));
     const lastIndex = values.length - 1;
     const pageWidth = useSharedValue(0);
@@ -56,8 +76,10 @@ export function SwipeableTabs<T extends string>({ values, value, onChange, posit
         gestureRequests.current = fromGesture === -1 ? [] : requests.slice(fromGesture + 1);
         if (fromGesture !== -1) return;
         requestedIndex.set(index);
+        if (animationTarget?.get() === index) return;
+        animationTarget?.set(index);
         if (!dragging.get()) position.set(settle(index));
-    }, [index, position, requestedIndex, dragging]);
+    }, [index, position, animationTarget, requestedIndex, dragging]);
 
     const changeTo = useCallback(
         (next: number) => {
@@ -103,6 +125,7 @@ export function SwipeableTabs<T extends string>({ values, value, onChange, posit
             else if (e.velocityX > FLICK_VELOCITY) target = Math.floor(current);
             target = Math.min(lastIndex, Math.max(0, target));
             dragging.set(false);
+            animationTarget?.set(target);
             position.set(settle(target));
             if (target === requestedIndex.get()) return;
             requestedIndex.set(target);

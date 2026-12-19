@@ -13,3 +13,4 @@ marketRouter.delete("/market/listings", marketWriteRateLimiter, marketController
 marketRouter.post("/market/listings/fill", marketWriteRateLimiter, marketController.fillListing);
 marketRouter.post("/market/swap", marketWriteRateLimiter, marketController.swapItems);
 marketRouter.get("/market/history", priceHistoryRateLimiter, marketController.getPriceHistory);
+marketRouter.get("/market/recent-trades", marketReadRateLimiter, marketController.getRecentTrades);

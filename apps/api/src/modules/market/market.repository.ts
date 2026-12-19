@@ -7,6 +7,7 @@ import { equipmentColumns } from "../../db/columns.js";
 import { and, eq, gt, gte, inArray, lte, ne, sql, asc, desc, type SQL } from "drizzle-orm";
 import { firstOrNull } from "../../db/helpers.js";
 import { MARKET } from "../../constants.js";
+import { alias } from "drizzle-orm/pg-core";
 
 
 export async function createMarketListing(userId: string, orderInfo: MarketOrder, conn: Connection = db): Promise<string> {
@@ -204,4 +205,32 @@ export async function markListingsExpired(listingIds: string[], conn: Connection
     await conn.update(marketListing)
         .set({ status: "expired", collectedAt: new Date() })
         .where(and(inArray(marketListing.id, listingIds), eq(marketListing.status, "active")));
+}
+
+const tradeMatchesItem = (item: ListingItem) =>
+    item.kind === "equipment" ? eq(trades.equipmentId, item.id) : eq(trades.resourceId, item.id);
+
+const seller = alias(users, "seller");
+const buyer = alias(users, "buyer");
+
+export async function getRecentTrades(item: ListingItem, rarityId: string, limit: number, conn: Connection = db) {
+    return conn
+        .select({
+            id: trades.id,
+            listingId: trades.listingId,
+            sellerUsername: seller.userName,
+            buyerUsername: buyer.userName,
+            equipmentId: trades.equipmentId,
+            resourceId: trades.resourceId,
+            rarityId: trades.rarityId,
+            unitPrice: trades.unitPrice,
+            quantity: trades.quantity,
+            tradedAt: trades.tradedAt,
+        })
+        .from(trades)
+        .leftJoin(seller, eq(seller.id, trades.sellerId))
+        .leftJoin(buyer, eq(buyer.id, trades.buyerId))
+        .where(and(tradeMatchesItem(item), eq(trades.rarityId, rarityId)))
+        .orderBy(desc(trades.tradedAt))
+        .limit(limit);
 }

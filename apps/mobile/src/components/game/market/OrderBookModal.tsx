@@ -4,8 +4,8 @@ import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { GameDataUtil } from "@/util/game-data-util";
 import { ItemIcon } from "../item/ItemIcon";
 import { SegmentedControl } from "@/components/primitives/SegmentedControl";
-import { SwipeableTabs, useTabPosition } from "@/components/primitives/SwipeableTabs";
-import { useMemo, useState } from "react";
+import { SwipeableTabs, useSwipeableTabs } from "@/components/primitives/SwipeableTabs";
+import { useCallback, useMemo, useState } from "react";
 import { AmountInput } from "@/components/primitives/AmountInput";
 import { Button } from "@/components/primitives/Button";
 import ListingCard from "./ListingCard";
@@ -18,6 +18,7 @@ import { useStore } from "@/lib/store";
 import { LoadState } from "@/components/primitives/LoadState";
 import type { ItemRef } from "@/util/items";
 import { useOrderBook } from "./useOrderBook";
+import { useRefresh } from "@/hooks/useRefresh";
 import { inventoryStore, selectOwnedQuantity } from "@/stores/inventory";
 import { itemNameOf, itemRefOf } from "@/util/items"
 
@@ -27,24 +28,23 @@ const ORDER_BOOK_TABS: readonly OrderBookTab[] = ["buy", "sell", "stats"];
 export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef & { name?: string }; rarity: Rarity; onClose: () => void }) {
     const listingStatus = useStore(marketStore, m => m.status)
     const book = useOrderBook(item, rarity.id)
-    const listings = book.listings ?? []
+    const { refreshing, onRefresh } = useRefresh(book.refresh)
 
     const gold = useStore(inventoryStore, (s) => s.inventory?.gold ?? 0)
     const owned = useStore(inventoryStore, selectOwnedQuantity(item, rarity.id))
     const maxTradable = (listing: ActiveListing) =>
         Math.min(listing.quantity, listing.orderType === "sell" ? Math.floor(gold / listing.unitPrice) : owned)
 
-    const [tab, setTab] = useState<OrderBookTab>("buy")
-    const position = useTabPosition(ORDER_BOOK_TABS, tab)
+    const tabs = useSwipeableTabs(ORDER_BOOK_TABS, "buy")
     const [selectedListing, setSelectedListing] = useState<ActiveListing | null>(null)
     const [amountText, setAmountText] = useState("")
     const [amount, setAmount] = useState<number | null>(0)
 
-    function selectListing(listing: ActiveListing) {
+    const selectListing = useCallback((listing: ActiveListing) => {
         setAmountText("")
         setAmount(0)
         setSelectedListing(listing)
-    }
+    }, [])
 
     async function actionOrder(listing: ActiveListing, amount: number){
         try {
@@ -56,33 +56,30 @@ export function OrderBookModal({ item, rarity, onClose }: { item: ItemRef & { na
         setSelectedListing(null)
     }
 
-    const sellOrders = useMemo(() => listings.filter(l => l.orderType == "buy").sort((a, b) => b.unitPrice - a.unitPrice), [listings])
-    const buyOrders = useMemo(() => listings.filter(l => l.orderType == "sell").sort((a, b) => a.unitPrice - b.unitPrice), [listings])
+    const sellOrders = useMemo(() => (book.listings ?? []).filter(l => l.orderType == "buy").sort((a, b) => b.unitPrice - a.unitPrice), [book.listings])
+    const buyOrders = useMemo(() => (book.listings ?? []).filter(l => l.orderType == "sell").sort((a, b) => a.unitPrice - b.unitPrice), [book.listings])
 
     return (
-        <Modal visible onClose={onClose} title={`${rarity.name} ${item.name ?? ''}`.trim()} scrollable={false} maxHeightRatio={0.65} className="gap-2">
+        <Modal visible onClose={onClose} title={`${rarity.name} ${item.name ?? ''}`.trim()} scrollable={false} dragFromContent={false} fixedHeight closeButton className="gap-2">
             <SegmentedControl
                 options={[{ value: "buy", label: "Buy" }, { value: "sell", label: "Sell" }, { value: "stats", label: "Info" }]}
-                value={tab}
-                onChange={setTab}
-                position={position}
+                value={tabs.value}
+                onChange={tabs.select}
+                position={tabs.position}
             />
             <SwipeableTabs
-                values={ORDER_BOOK_TABS}
-                value={tab}
-                onChange={setTab}
-                position={position}
+                {...tabs}
                 className="grow shrink"
                 renderPage={(page) => (
-                    <View className="shrink">
+                    <View className="flex-1">
                         {page != "stats" && !book.listings &&
                             <LoadState failed={book.error !== null} errorMessage={book.error ?? ""} onRetry={book.retry} />
                         }
                         {page == "buy" && book.listings &&
-                            <ListingCard listings={buyOrders} selectListing={selectListing}/>
+                            <ListingCard listings={buyOrders} selectListing={selectListing} refreshing={refreshing} onRefresh={onRefresh} />
                         }
                         {page == "sell" && book.listings &&
-                            <ListingCard listings={sellOrders} selectListing={selectListing}/>
+                            <ListingCard listings={sellOrders} selectListing={selectListing} refreshing={refreshing} onRefresh={onRefresh} />
                         }
                         {page == "stats" &&
                             <PriceHistoryPanel item={item} rarityId={rarity.id} />

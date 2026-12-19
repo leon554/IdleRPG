@@ -48,3 +48,7 @@ export const swapItems = withBody(swapSchema, async (body, _req, res) => {
 export const getMarketStats: RequestHandler = async (_req, res) => {
     res.status(200).json(await marketService.getMarketStats());
 };
+
+export const getRecentTrades = withQuery(itemQuerySchema, async (query, _req, res) => {
+    res.status(200).json(await marketService.getRecentTrades(query));
+});

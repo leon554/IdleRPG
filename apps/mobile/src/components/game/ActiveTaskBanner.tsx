@@ -55,7 +55,7 @@ export function ActiveTaskBanner() {
                 return showAwayClaim({ result, awayMs: Date.now() - lastClaimedAt });
             }
             if (result.items.length === 0) return compactToast.show("No items this claim");
-            compactToast.show(<ClaimedItemsList items={result.items} xp={result.xp} overCapacity={result.overCapacity} centered />)
+            compactToast.show(<ClaimedItemsList items={result.items} xp={result.xp} overCapacity={result.overCapacity} centered onRaised />)
         } catch (error) {
             const message = errorMessage(error);
             const retryable = isRetryableError(error);
@@ -71,7 +71,7 @@ export function ActiveTaskBanner() {
             const result = await stopTask();
             haptics.success();
             if (!result || result.items.length === 0) return compactToast.show("Task stopped")
-            compactToast.show(<ClaimedItemsList items={result.items} xp={result.xp} centered />)
+            compactToast.show(<ClaimedItemsList items={result.items} xp={result.xp} centered onRaised />)
         } catch (error) {
             toast.error(errorMessage(error));
         } finally {

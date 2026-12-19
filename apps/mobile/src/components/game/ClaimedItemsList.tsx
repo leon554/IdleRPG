@@ -3,6 +3,9 @@ import type { ClaimedItem } from "@idlerpg/shared";
 import { GameDataUtil } from "@/util/game-data-util";
 import { ItemIcon } from "./item/ItemIcon";
 import { itemRefOf } from "@/util/items";
+import { RewardPanel } from "./RewardPanel";
+
+const ICON_SIZE = 28;
 
 const itemName = (i: ClaimedItem) => (i.type === "equipment" ? i.equipment.name : i.resource.itemName);
 const itemId = (i: ClaimedItem) => (i.type === "equipment" ? i.equipment.id : i.resource.id);
@@ -12,9 +15,10 @@ type ClaimedItemsListProps = {
     xp: number;
     overCapacity?: boolean;
     centered?: boolean;
+    onRaised?: boolean;
 };
 
-export function ClaimedItemsList({ items, xp, overCapacity = false, centered = false }: ClaimedItemsListProps) {
+export function ClaimedItemsList({ items, xp, overCapacity = false, centered = false, onRaised = false }: ClaimedItemsListProps) {
     const sorted = [...items].sort((a, b) => b.rarity.tier - a.rarity.tier || itemName(a).localeCompare(itemName(b)));
 
     return (
@@ -25,19 +29,17 @@ export function ClaimedItemsList({ items, xp, overCapacity = false, centered = f
                         key={`${item.type}:${itemId(item)}:${item.rarity.id}`}
                         className="flex-row items-center gap-1.5 rounded-md"
                     >
-                        <ItemIcon item={itemRefOf(item)} rarity={item.rarity} size={28} />
+                        <ItemIcon item={itemRefOf(item)} rarity={item.rarity} size={ICON_SIZE} />
                         <Text className="text-xs font-semibold text-textSecondary">
                             ×{GameDataUtil.formatCompactNumber(item.amount)}
                         </Text>
                     </View>
                 ))}
-                <View
-                    className="w-fit rounded-md"
-                >
-                    <Text className="text-xs font-semibold text-textSecondary border border-border rounded-md p-1 ">
+                <RewardPanel height={ICON_SIZE} onRaised={onRaised}>
+                    <Text className="text-xs font-semibold text-textSecondary">
                         +{GameDataUtil.formatCompactNumber(xp)} XP
                     </Text>
-                </View>
+                </RewardPanel>
             </View>
             {overCapacity && (
                 <Text className={`text-xs text-warning ${centered ? "text-center" : ""}`}>Inventory full, so the task stopped. Sell items to start another.</Text>

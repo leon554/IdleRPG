@@ -2,6 +2,7 @@ import { Text, View } from "react-native";
 import { CATEGORIES, RARITIES, type QuestReward } from "@idlerpg/shared";
 import { ItemIcon } from "@/components/game/item/ItemIcon";
 import { CoinIcon } from "@/components/game/Gold";
+import { RewardPanel } from "@/components/game/RewardPanel";
 import { GameDataUtil } from "@/util/game-data-util";
 
 const rewardKey = (reward: QuestReward) => {
@@ -11,23 +12,23 @@ const rewardKey = (reward: QuestReward) => {
     return "gold";
 };
 
-function RewardChip({ reward, iconSize }: { reward: QuestReward; iconSize: number }) {
+function RewardChip({ reward, iconSize, onRaised }: { reward: QuestReward; iconSize: number; onRaised: boolean }) {
     if (reward.type === "gold") {
         return (
-            <View className="flex-row items-center gap-1 rounded-md border border-border px-1.5 py-1">
+            <RewardPanel height={iconSize} onRaised={onRaised}>
                 <CoinIcon size={12} />
                 <Text className="text-xs font-semibold text-textSecondary">{GameDataUtil.formatCompactNumber(reward.amount)}</Text>
-            </View>
+            </RewardPanel>
         );
     }
 
     if (reward.type === "xp") {
         return (
-            <View className="rounded-md border border-border px-1.5 py-1">
+            <RewardPanel height={iconSize} onRaised={onRaised}>
                 <Text className="text-xs font-semibold text-textSecondary">
                     +{GameDataUtil.formatCompactNumber(reward.amount)} {CATEGORIES[reward.categoryId].name} XP
                 </Text>
-            </View>
+            </RewardPanel>
         );
     }
 
@@ -47,17 +48,18 @@ type QuestRewardsProps = {
     rewards: QuestReward[];
     centered?: boolean;
     iconSize?: number;
+    onRaised?: boolean;
 };
 
 const isItem = (reward: QuestReward) => reward.type === "resource" || reward.type === "equipment";
 
-export function QuestRewards({ rewards, centered = false, iconSize = 32 }: QuestRewardsProps) {
-    const ordered = [...rewards.filter(isItem), ...rewards.filter((reward) => !isItem(reward))];
+export function QuestRewards({ rewards, centered = false, iconSize = 32, onRaised = false }: QuestRewardsProps) {
+    const ordered = [...rewards.filter((reward) => !isItem(reward)), ...rewards.filter(isItem)];
 
     return (
         <View className={`flex-row flex-wrap items-center gap-2 ${centered ? "justify-center" : ""}`}>
             {ordered.map((reward) => (
-                <RewardChip key={rewardKey(reward)} reward={reward} iconSize={iconSize} />
+                <RewardChip key={rewardKey(reward)} reward={reward} iconSize={iconSize} onRaised={onRaised} />
             ))}
         </View>
     );

@@ -1,7 +1,7 @@
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View, type LayoutChangeEvent } from "react-native";
 import { router, type Href } from "expo-router";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { QUESTS, QuestUtils, type QuestCounters, type QuestRow, type QuestStepDef, type StepProgress } from "@idlerpg/shared";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
@@ -18,6 +18,27 @@ import { colors } from "@/theme";
 import { objectiveRoute } from "./questRoutes";
 import { QuestRewards } from "./QuestRewards";
 
+const VISIBLE_STEPS = 4;
+
+function useVisibleRowsHeight(visibleRows: number) {
+    const [heights, setHeights] = useState<number[]>([]);
+
+    const onRowLayout = useCallback((index: number) => (e: LayoutChangeEvent) => {
+        if (index >= visibleRows) return;
+        const height = e.nativeEvent.layout.height;
+        setHeights((prev) => {
+            if (prev[index] === height) return prev;
+            const next = [...prev];
+            next[index] = height;
+            return next;
+        });
+    }, [visibleRows]);
+
+    const maxHeight = heights.length ? heights.slice(0, visibleRows).reduce((sum, h) => sum + (h ?? 0), 0) : undefined;
+
+    return { maxHeight, onRowLayout };
+}
+
 type StepState = {
     step: QuestStepDef;
     progress: StepProgress;
@@ -25,7 +46,7 @@ type StepState = {
     route: Href | null;
 };
 
-function StepRow({ step, progress, done, route, isNext }: StepState & { isNext: boolean }) {
+function StepRow({ step, progress, done, route, isNext, onLayout }: StepState & { isNext: boolean; onLayout: (e: LayoutChangeEvent) => void }) {
     const count = progress.kind === "level"
         ? `Lv ${progress.current} / ${progress.target}`
         : `${progress.current} / ${progress.target}`;
@@ -37,6 +58,7 @@ function StepRow({ step, progress, done, route, isNext }: StepState & { isNext: 
             accessibilityState={{ disabled: done || !route }}
             disabled={done || !route}
             onPress={() => route && router.push(route)}
+            onLayout={onLayout}
             className={`flex-row items-center gap-3 rounded-md px-2 py-2 ${isNext ? "bg-surfaceRaised" : ""} active:bg-border`}
         >
             <FontAwesome
@@ -66,6 +88,7 @@ export function QuestCard(progress: {questInfo: QuestRow, progress: QuestCounter
     const doneSteps = steps.filter((s) => s.done).length;
     const complete = doneSteps === steps.length;
     const nextStep = steps.find((s) => !s.done);
+    const { maxHeight, onRowLayout } = useVisibleRowsHeight(VISIBLE_STEPS);
 
     const claim = async () => {
         try {
@@ -74,7 +97,7 @@ export function QuestCard(progress: {questInfo: QuestRow, progress: QuestCounter
             compactToast.show(
                 <View className="items-center gap-1.5">
                     <Text className="text-sm font-semibold text-textPrimary">{quest.name} complete!</Text>
-                    <QuestRewards rewards={quest.rewards} iconSize={28} centered />
+                    <QuestRewards rewards={quest.rewards} iconSize={28} centered onRaised />
                 </View>,
             );
         } catch (error) {
@@ -95,9 +118,9 @@ export function QuestCard(progress: {questInfo: QuestRow, progress: QuestCounter
                 <Text className="text-xs text-textMuted">{quest.description}</Text>
             </View>
             <ProgressBar value={doneSteps} max={quest.steps.length} size="sm" variant={complete ? "success" : "primary"} />
-            <ScrollView className="max-h-[150px]" nestedScrollEnabled showsVerticalScrollIndicator={false}>
-                {steps.map((state) => (
-                    <StepRow key={state.step.id} {...state} isNext={state === nextStep} />
+            <ScrollView style={{ maxHeight }} nestedScrollEnabled showsVerticalScrollIndicator={false}>
+                {steps.map((state, index) => (
+                    <StepRow key={state.step.id} {...state} isNext={state === nextStep} onLayout={onRowLayout(index)} />
                 ))}
             </ScrollView>
             <View className="gap-1.5">

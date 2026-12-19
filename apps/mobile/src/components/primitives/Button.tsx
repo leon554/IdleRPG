@@ -1,4 +1,5 @@
 import { ActivityIndicator, Pressable, PressableProps, Text, View } from "react-native";
+import { twMerge } from "tailwind-merge";
 import { colors } from "@/theme";
 import { haptics } from "@/lib/haptics";
 
@@ -59,14 +60,14 @@ export function Button({ title, variant = "primary", size = "md", loading = fals
             accessibilityRole="button"
             accessibilityState={{ disabled: isDisabled, busy: loading }}
             disabled={isDisabled}
-            className={[
+            className={twMerge(
                 "flex-row items-center justify-center gap-2",
                 containerStyles[variant],
                 sizeStyles[size].container,
                 fullWidth ? "w-full" : "self-start",
-                isDisabled ? "opacity-50" : "",
+                isDisabled && "opacity-50",
                 className,
-            ].join(" ")}
+            )}
             {...rest}
             onPress={handlePress}
         >

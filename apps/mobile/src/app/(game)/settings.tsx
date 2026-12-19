@@ -6,7 +6,7 @@ import { SectionHeading } from '@/components/primitives/SectionHeading'
 import LogoutCard from '@/components/game/LogoutCard'
 import DeleteAccountCard from '@/components/game/DeleteAccountCard'
 import PageHeader from '@/components/primitives/PageHeader'
-import ProfilePictureSettings from '@/components/game/profile/ProfilePictureSettings'
+import ProfileSettings from '@/components/game/profile/ProfileSettings'
 import HapticsToggle from '@/components/game/HapticsToggle'
 import NotificationsSetting from '@/components/game/NotificationsSetting'
 
@@ -23,9 +23,9 @@ export default function settings() {
     return (
        <Screen edges={['top', 'left', 'right']} className='gap-2'>
             <PageHeader name='Settings'/>
-            <Section title='Profile'>
-                <ProfilePictureSettings/>
-            </Section>
+            <Card>
+                <ProfileSettings/>
+            </Card>
             <Section title='Preferences'>
                 <HapticsToggle/>
                 <View className='border-t border-border h-1 mt-1'></View>

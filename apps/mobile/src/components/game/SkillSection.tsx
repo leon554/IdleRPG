@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { router } from 'expo-router'
 import { CATEGORIES, MAX_LEVEL, type CategoryId, type CategoryProgress } from '@idlerpg/shared'
 import { ProgressBar } from '../primitives/ProgressBar'
+import { CardSection } from '../primitives/CardSection'
 import { GameDataUtil } from '@/util/game-data-util'
 
 const SKILLS_PER_ROW = 2
@@ -50,17 +51,18 @@ export function SkillSection({ title, ids, progress, showProgress = false }: Ski
     const rows = useMemo(() => toRows(ids, perRow), [ids, perRow])
 
     return (
-        <View className={showProgress ? 'gap-2.5' : 'gap-1'}>
-            <Text className='mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-textSecondary'>{title}</Text>
-            {rows.map(row => (
-                <View key={row.join()} className='flex-row gap-8'>
-                    {row.map(id => (
-                        <SkillLevel key={id} id={id} progress={progressFor(progress, id)} showProgress={showProgress} />
-                    ))}
-                    {row.length < perRow && <View className='flex-1' />}
-                </View>
-            ))}
-        </View>
+        <CardSection title={title}>
+            <View className={showProgress ? 'gap-2.5' : 'gap-1'}>
+                {rows.map(row => (
+                    <View key={row.join()} className='flex-row gap-8'>
+                        {row.map(id => (
+                            <SkillLevel key={id} id={id} progress={progressFor(progress, id)} showProgress={showProgress} />
+                        ))}
+                        {row.length < perRow && <View className='flex-1' />}
+                    </View>
+                ))}
+            </View>
+        </CardSection>
     )
 }
 

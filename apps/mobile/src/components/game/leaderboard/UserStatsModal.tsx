@@ -57,12 +57,8 @@ export function UserStatsModal({ entry, isMe, onClose }: Props) {
         >
             {status === "ready" ? (
                 <>
-                    <View className="border-t border-border pt-3">
-                        <SkillSection title="Gathering" ids={GATHERING_CATEGORY_IDS} progress={progress} showProgress />
-                    </View>
-                    <View className="border-t border-border pt-3">
-                        <SkillSection title="Crafting" ids={CRAFTING_CATEGORY_IDS} progress={progress} showProgress />
-                    </View>
+                    <SkillSection title="Gathering" ids={GATHERING_CATEGORY_IDS} progress={progress} showProgress />
+                    <SkillSection title="Crafting" ids={CRAFTING_CATEGORY_IDS} progress={progress} showProgress />
                 </>
             ) : (
                 <View className="border-t border-border py-3">

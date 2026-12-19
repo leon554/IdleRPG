@@ -4,8 +4,8 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { EFFECTS, formatEffectValue, type GlobalEffect } from "@idlerpg/shared";
 import { Card } from "@/components/primitives/Card";
 import { Collapsible, ExpandChevron, useExpandProgress } from "@/components/primitives/Collapsible";
-import { InfoButton } from "@/components/primitives/InfoButton";
-import { SectionHeading } from "@/components/primitives/SectionHeading";
+import { CardHeader } from "@/components/primitives/CardHeader";
+import { CardSection } from "@/components/primitives/CardSection";
 import { useNow } from "@/hooks/useNow";
 import { haptics } from "@/lib/haptics";
 import { useStore } from "@/lib/store";
@@ -45,45 +45,50 @@ export function GlobalEffectsCard() {
 
     return (
         <Card className="p-3">
-            <Pressable
-                onPress={toggle}
-                accessibilityRole="button"
-                accessibilityState={{ expanded }}
-                accessibilityHint={expanded ? "Hide effect details" : "Show when effects end and what's upcoming"}
-                className="flex-row items-center gap-2"
-            >
+            <View className="flex-row gap-2">
                 <View className="flex-1">
-                    <View className="flex-row items-center gap-1.5">
-                        <SectionHeading>Global effects</SectionHeading>
-                        <InfoButton topic="effects" size={12} />
-                    </View>
+                    <CardHeader title="Global effects" info="effects" />
                     <Collapsible progress={summaryProgress}>
-                        <View className="pt-1">
+                        <Pressable onPress={toggle} accessible={false} className="pt-1">
                             <ActiveSummary active={active} upcomingCount={upcoming.length} />
-                        </View>
+                        </Pressable>
                     </Collapsible>
                 </View>
-                <ExpandChevron progress={detailProgress} size={16} />
-            </Pressable>
+                <Pressable
+                    onPress={toggle}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded }}
+                    accessibilityLabel={expanded ? "Hide effect details" : "Show when effects end and what's upcoming"}
+                    className="justify-center pl-2"
+                >
+                    <ExpandChevron progress={detailProgress} />
+                </Pressable>
+            </View>
 
             <Collapsible progress={detailProgress}>
-                <View className="pt-1.5">
-                    {active.map((effect) => (
-                        <EffectRow key={effect.id} effect={effect} timing={GameDataUtil.formatCountdown(effect.expiresAtMs - now)} />
-                    ))}
-                    {upcoming.length > 0 && (
-                        <View className={`px-2 pb-0.5 ${active.length > 0 ? "pt-1.5" : ""}`}>
-                            <SectionHeading>Upcoming</SectionHeading>
+                <View className="gap-2.5 pt-2">
+                    {active.length > 0 && (
+                        <View>
+                            {active.map((effect) => (
+                                <EffectRow key={effect.id} effect={effect} timing={GameDataUtil.formatCountdown(effect.expiresAtMs - now)} />
+                            ))}
                         </View>
                     )}
-                    {upcoming.map((effect) => (
-                        <EffectRow
-                            key={effect.id}
-                            effect={effect}
-                            timing={`in ${GameDataUtil.formatCountdown(effect.startsAtMs - now)}`}
-                            upcoming
-                        />
-                    ))}
+                    {upcoming.length > 0 && (
+                        <CardSection title="Upcoming" divided={active.length > 0}>
+                            <View>
+                                {upcoming.map((effect) => (
+                                    <EffectRow
+                                        key={effect.id}
+                                        effect={effect}
+                                        timing={`in ${GameDataUtil.formatCountdown(effect.startsAtMs - now)}`}
+                                        upcoming
+                                    />
+                                ))}
+                            </View>
+                        </CardSection>
+                    )}
                 </View>
             </Collapsible>
         </Card>
@@ -92,15 +97,15 @@ export function GlobalEffectsCard() {
 
 function ActiveSummary({ active, upcomingCount }: { active: TimedEffect[]; upcomingCount: number }) {
     if (active.length === 0) {
-        return <Text className="text-xs text-textMuted">No active effects · {upcomingCount} upcoming</Text>;
+        return <Text className="text-sm text-textMuted">No active effects · {upcomingCount} upcoming</Text>;
     }
 
     return (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-3">
             {active.map(({ id, effect }) => (
                 <View key={id} className="flex-row items-center gap-1">
-                    <MaterialCommunityIcons name={EFFECT_ICONS[effect.id]} size={12} color={colors.textMuted} />
-                    <Text className="text-xs text-textMuted">
+                    <MaterialCommunityIcons name={EFFECT_ICONS[effect.id]} size={14} color={colors.textMuted} />
+                    <Text className="text-sm text-textMuted">
                         <Text className="font-semibold text-textSecondary">{formatEffectValue(effect.strength)}</Text> {EFFECTS[effect.id].label}
                     </Text>
                 </View>
@@ -117,10 +122,10 @@ function EffectRow({ effect, timing, upcoming = false }: { effect: TimedEffect; 
         <View
             accessible
             accessibilityLabel={`${formatEffectValue(strength)} ${EFFECTS[id].label}, ${skill}, ${upcoming ? "starts" : "ends"} ${timing}`}
-            className={`flex-row items-center gap-2 px-2 py-1 ${upcoming ? "opacity-60" : ""}`}
+            className="flex-row items-center gap-2 py-1"
         >
-            <MaterialCommunityIcons name={EFFECT_ICONS[id]} size={14} color={colors.textMuted} />
-            <Text className="flex-1 text-xs text-textMuted" numberOfLines={1}>
+            <MaterialCommunityIcons name={EFFECT_ICONS[id]} size={16} color={colors.textMuted} />
+            <Text className="flex-1 text-sm text-textMuted" numberOfLines={1}>
                 <Text className="font-semibold text-textSecondary">{formatEffectValue(strength)}</Text> {EFFECTS[id].label} · {skill}
             </Text>
             <Text className="text-xs text-textMuted">{timing}</Text>

@@ -57,11 +57,9 @@ export default function PlayerCard() {
             </Pressable>
 
             <Collapsible progress={expandProgress}>
-                <View className='gap-3 pt-3'>
+                <View className='gap-2.5 pt-2.5'>
                     {SECTIONS.map(section => (
-                        <View key={section.title} className='border-t border-border pt-3'>
-                            <SkillSection title={section.title} ids={section.ids} progress={progress} />
-                        </View>
+                        <SkillSection key={section.title} title={section.title} ids={section.ids} progress={progress} />
                     ))}
                 </View>
             </Collapsible>

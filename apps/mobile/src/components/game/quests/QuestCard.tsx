@@ -8,8 +8,8 @@ import { Button } from "@/components/primitives/Button";
 import { ProgressBar } from "@/components/primitives/ProgressBar";
 import { toast } from "@/components/primitives/Toast";
 import { compactToast } from "@/components/primitives/CompactToast";
-import { SectionHeading } from "@/components/primitives/SectionHeading";
 import { InfoButton } from "@/components/primitives/InfoButton";
+import { CardSection } from "@/components/primitives/CardSection";
 import { errorMessage } from "@/lib/api-service-layer/errors";
 import { haptics } from "@/lib/haptics";
 import { useStore } from "@/lib/store";
@@ -88,11 +88,11 @@ export function QuestCard(progress: {questInfo: QuestRow, progress: QuestCounter
     };
 
     return (
-        <Card className="gap-3 p-3">
-            <View className="gap-1">
-                <View className="flex-row items-center justify-between">
+        <Card className="gap-2 p-3">
+            <View className="gap-0.5">
+                <View className="flex-row items-center justify-between gap-2">
                     <View className="flex-row items-center gap-1.5 shrink">
-                        <Text accessibilityRole="header" className="text-base font-semibold text-textPrimary shrink">{quest.name}</Text>
+                        <Text accessibilityRole="header" className="text-sm font-semibold text-textSecondary shrink">{quest.name}</Text>
                         <InfoButton topic="quests" size={14} />
                     </View>
                     <Text className="text-xs text-textSecondary">{doneSteps} / {quest.steps.length}</Text>
@@ -100,15 +100,14 @@ export function QuestCard(progress: {questInfo: QuestRow, progress: QuestCounter
                 <Text className="text-xs text-textMuted">{quest.description}</Text>
             </View>
             <ProgressBar value={doneSteps} max={quest.steps.length} size="sm" variant={complete ? "success" : "primary"} />
-            <ScrollView style={{ maxHeight }} nestedScrollEnabled showsVerticalScrollIndicator={false}>
+            <ScrollView className="-mx-2" style={{ maxHeight }} nestedScrollEnabled showsVerticalScrollIndicator={false}>
                 {steps.map((state, index) => (
                     <StepRow key={state.step.id} {...state} isNext={state === nextStep} onLayout={onRowLayout(index)} />
                 ))}
             </ScrollView>
-            <View className="gap-1.5">
-                <SectionHeading>Rewards</SectionHeading>
+            <CardSection title="Rewards">
                 <QuestRewards rewards={quest.rewards} />
-            </View>
+            </CardSection>
             {complete && (
                 <Button
                     title="Claim rewards"

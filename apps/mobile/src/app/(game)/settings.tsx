@@ -1,7 +1,8 @@
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 import type { ReactNode } from 'react'
 import { Screen } from '@/components/primitives/Screen'
 import { Card } from '@/components/primitives/Card'
+import { SectionHeading } from '@/components/primitives/SectionHeading'
 import LogoutCard from '@/components/game/LogoutCard'
 import DeleteAccountCard from '@/components/game/DeleteAccountCard'
 import PageHeader from '@/components/primitives/PageHeader'
@@ -12,7 +13,7 @@ import NotificationsSetting from '@/components/game/NotificationsSetting'
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
         <Card className='gap-3'>
-            <Text className='text-[10px] font-semibold uppercase tracking-wider text-textMuted'>{title}</Text>
+            <SectionHeading>{title}</SectionHeading>
             {children}
         </Card>
     )

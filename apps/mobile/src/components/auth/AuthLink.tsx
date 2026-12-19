@@ -1,5 +1,6 @@
 import { Pressable, Text } from "react-native";
 import { router, type Href } from "expo-router";
+import { haptics } from "@/lib/haptics";
 
 type AuthLinkProps = {
     prompt: string;
@@ -10,6 +11,7 @@ type AuthLinkProps = {
 
 export function AuthLink({ prompt, label, href, onPress }: AuthLinkProps) {
     const handlePress = () => {
+        haptics.tap();
         if (onPress) onPress();
         else if (href) router.replace(href);
     };

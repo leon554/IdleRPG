@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { EQUIPMENT, RARITY_LIST, RECIPES, equipmentEffect, equipmentForSlot, type CategoryId, type EquipmentId, type Slot } from "@idlerpg/shared";
 import { Collapsible, ExpandChevron, useExpandProgress } from "@/components/primitives/Collapsible";
-import { haptics } from "@/lib/haptics";
 import { useStore } from "@/lib/store";
 import { inventoryStore } from "@/stores/inventory";
 import { progressStore } from "@/stores/progress";
@@ -39,7 +38,6 @@ export function SlotCatalogue({ slot }: { slot: Slot }) {
     }, [stacks]);
 
     const toggle = (id: EquipmentId) => {
-        haptics.selection();
         setExpandedId((current) => (current === id ? null : id));
     };
 

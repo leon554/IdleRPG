@@ -6,7 +6,6 @@ import { useStore } from '@/lib/store'
 import { progressStore } from '@/stores/progress'
 import { LevelTag } from '@/components/primitives/LevelTag'
 import { toast } from '@/components/primitives/Toast'
-import { haptics } from '@/lib/haptics'
 import { ItemIcon } from '../item/ItemIcon'
 import { GameDataUtil } from '@/util/game-data-util'
 import { SwipeTabsHorizontalScroll } from '@/components/primitives/SwipeableTabs';
@@ -27,7 +26,6 @@ export default function GatheringGroupCard({gatheringGroup, setSelectedGathering
             toast.warning(`Reach level ${gatheringGroup.levelRequirement} to start gathering.`)
             return
         }
-        haptics.tap()
         setSelectedGatheringGroup(gatheringGroup)
     }
 

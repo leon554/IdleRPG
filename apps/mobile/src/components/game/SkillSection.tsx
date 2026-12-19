@@ -1,6 +1,7 @@
 import { View, Text, Pressable } from 'react-native'
 import { useMemo } from 'react'
 import { router } from 'expo-router'
+import { haptics } from '@/lib/haptics'
 import { CATEGORIES, MAX_LEVEL, type CategoryId, type CategoryProgress } from '@idlerpg/shared'
 import { ProgressBar } from '../primitives/ProgressBar'
 import { CardSection } from '../primitives/CardSection'
@@ -102,7 +103,10 @@ function SkillLevel({ id, progress, showProgress }: { id: CategoryId; progress: 
     return (
         <Pressable
             className='flex-1 active:opacity-60'
-            onPress={() => router.push(route)}
+            onPress={() => {
+                haptics.tap()
+                router.push(route)
+            }}
             accessibilityRole='button'
             accessibilityLabel={accessibilityLabel}
         >

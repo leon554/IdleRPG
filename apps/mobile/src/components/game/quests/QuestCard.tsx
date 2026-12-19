@@ -39,7 +39,11 @@ function StepRow({ step, progress, done, route, isNext, onLayout }: StepState & 
             accessibilityLabel={`${step.name}, ${done ? "done" : count}`}
             accessibilityState={{ disabled: done || !route }}
             disabled={done || !route}
-            onPress={() => route && router.push(route)}
+            onPress={() => {
+                if (!route) return;
+                haptics.tap();
+                router.push(route);
+            }}
             onLayout={onLayout}
             className={`flex-row items-center gap-3 rounded-md px-2 py-2 ${isNext ? "bg-surfaceRaised" : ""} active:bg-border`}
         >

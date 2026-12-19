@@ -2,6 +2,7 @@ import { Text, Pressable, View } from 'react-native'
 import { router, type Href } from 'expo-router'
 import Entypo from '@expo/vector-icons/Entypo'
 import { colors } from '@/theme'
+import { haptics } from '@/lib/haptics'
 import { Card } from './Card'
 import { InfoButton } from './InfoButton'
 import type { HelpTopic } from '@/content/help'
@@ -14,6 +15,7 @@ interface Props {
 
 export default function PageHeader({ name, backTo, info }: Props) {
     const goBack = () => {
+        haptics.tap()
         if (router.canGoBack()) router.back()
         else if (backTo) router.replace(backTo)
     }

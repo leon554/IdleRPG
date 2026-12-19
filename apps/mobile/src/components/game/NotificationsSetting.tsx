@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { AppState, Linking, Pressable, Text, View } from 'react-native'
 import Entypo from '@expo/vector-icons/Entypo'
 import { colors } from '@/theme'
+import { haptics } from '@/lib/haptics'
 import { toast } from '@/components/primitives/Toast'
 import { getPushPermissionState, requestPushPermission, type PushPermissionState } from '@/lib/push'
 import { resetPushPromptForTesting } from '@/stores/pushPrompt'
@@ -30,6 +31,7 @@ export default function NotificationsSetting() {
 
     const onPress = async () => {
         if (state === 'unsupported' || state === null) return
+        haptics.tap()
         if (state === 'undetermined') {
             try {
                 setState(await requestPushPermission())

@@ -5,6 +5,7 @@ import { router, type Href } from "expo-router";
 import { Screen } from "@/components/primitives/Screen";
 import { Button } from "@/components/primitives/Button";
 import { markIntroSeen } from "@/stores/intro";
+import { haptics } from "@/lib/haptics";
 import { WELCOME_SLIDES } from "./slides";
 import { WelcomeSlide } from "./WelcomeSlide";
 import { PagerDots } from "./PagerDots";
@@ -47,7 +48,10 @@ export function WelcomePager() {
                             accessibilityRole="button"
                             accessibilityLabel="Skip introduction"
                             hitSlop={12}
-                            onPress={() => goTo(lastPage)}
+                            onPress={() => {
+                                haptics.tap();
+                                goTo(lastPage);
+                            }}
                         >
                             <Text className="text-textMuted font-semibold">Skip</Text>
                         </Pressable>

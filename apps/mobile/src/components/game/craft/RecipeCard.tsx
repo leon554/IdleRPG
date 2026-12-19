@@ -4,7 +4,6 @@ import { useStore } from '@/lib/store'
 import { progressStore } from '@/stores/progress'
 import { LevelTag } from '@/components/primitives/LevelTag'
 import { toast } from '@/components/primitives/Toast'
-import { haptics } from '@/lib/haptics'
 import { ItemIcon } from '../item/ItemIcon'
 import { recipeOutput, recipeOutputName, recipeUnlocked, type RecipeGroup } from './recipeGroups'
 import { SwipeTabsHorizontalScroll } from '@/components/primitives/SwipeableTabs'
@@ -28,7 +27,6 @@ export default function RecipeCard({group, onSelect}: Props) {
             toast.warning(`Reach level ${first.recipe.levelRequirement} to start crafting.`)
             return
         }
-        haptics.tap()
         onSelect(group)
     }
 

@@ -106,7 +106,7 @@ function ActiveSummary({ active, upcomingCount }: { active: TimedEffect[]; upcom
                 <View key={id} className="flex-row items-center gap-1">
                     <MaterialCommunityIcons name={EFFECT_ICONS[effect.id]} size={14} color={colors.textMuted} />
                     <Text className="text-sm text-textMuted">
-                        <Text className="font-semibold text-textSecondary">{formatEffectValue(effect.strength)}</Text> {EFFECTS[effect.id].label}
+                        <Text className="font-semibold text-xs text-textSecondary">{formatEffectValue(effect.strength)}</Text> {EFFECTS[effect.id].label}
                     </Text>
                 </View>
             ))}

@@ -15,7 +15,7 @@ export function CardHeader({ title, info, right }: CardHeaderProps) {
         <View className='flex-row items-center justify-between gap-2'>
             <View className='flex-row items-center gap-1.5 shrink'>
                 <SectionHeading>{title}</SectionHeading>
-                {info && <InfoButton topic={info} size={14} />}
+                {info && <InfoButton topic={info} size={12} />}
             </View>
             {right}
         </View>

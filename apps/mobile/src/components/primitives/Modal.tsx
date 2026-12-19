@@ -25,7 +25,6 @@ import { colors } from "@/theme";
 import { createStore, useStore } from "@/lib/store";
 import { ToastHost } from "./Toast";
 import { Button } from "./Button";
-import { haptics } from "@/lib/haptics";
 import { RaisedSurfaceContext } from "./TextBox";
 import { ModalScrollView, NO_ACTIVE_SCROLL, SheetGestureContext, type SheetGesture } from "./ModalScroll";
 
@@ -317,11 +316,6 @@ export function Modal({
 
     const contentClass = twMerge("px-4", className);
 
-    const closeFromButton = () => {
-        haptics.tap();
-        dismiss();
-    };
-
     const headerBlock = (
         <View className="px-4 pb-3 pt-2">
             <View className="mb-3 h-1 w-10 self-center rounded-full bg-borderStrong" />
@@ -371,7 +365,7 @@ export function Modal({
                 {(footerContent != null || closeButton) && (
                     <View className="gap-2 px-4 pt-3">
                         {footerContent}
-                        {closeButton && <Button title="Close" variant="secondary" size="md" fullWidth onPress={closeFromButton} />}
+                        {closeButton && <Button title="Close" variant="secondary" size="md" fullWidth onPress={dismiss} />}
                     </View>
                 )}
             </RaisedSurfaceContext.Provider>

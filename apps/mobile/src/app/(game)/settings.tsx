@@ -28,6 +28,7 @@ export default function settings() {
             </Section>
             <Section title='Preferences'>
                 <HapticsToggle/>
+                <View className='border-t border-border h-1 mt-1'></View>
                 <NotificationsSetting/>
             </Section>
             <Section title='Account'>

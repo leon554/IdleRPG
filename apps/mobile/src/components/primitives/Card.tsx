@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Pressable, PressableProps, Text, View, ViewProps } from "react-native";
 import { twMerge } from "tailwind-merge";
+import { haptics } from "@/lib/haptics";
 
 type Variant = "default" | "raised" | "outline" | "none";
 
@@ -46,9 +47,12 @@ export function Card({
         return (
             <Pressable
                 accessibilityRole="button"
-                onPress={onPress}
                 className={pressableClass}
                 {...(rest as PressableProps)}
+                onPress={(event) => {
+                    haptics.tap();
+                    onPress(event);
+                }}
             >
                 {content}
             </Pressable>

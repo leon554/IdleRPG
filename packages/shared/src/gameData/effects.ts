@@ -23,7 +23,7 @@ export const EFFECTS = {
     },
     secondary_drop_boost: {
         name: "Secondary Drop Boost",
-        label: "Drops",
+        label: "Secondary Drops",
         description: "Increases the chance of secondary drops.",
     },
 } satisfies Record<string, EffectData>

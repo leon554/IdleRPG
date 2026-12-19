@@ -1,6 +1,7 @@
 import { createContext, forwardRef, useContext, useState } from "react";
 import { Pressable, Text, TextInput, TextInputProps, View } from "react-native";
 import { colors } from "@/theme";
+import { haptics } from "@/lib/haptics";
 import { ComponentRef } from "react";
 
 export type TextBoxProps = TextInputProps & {
@@ -128,7 +129,10 @@ export const TextBox = forwardRef<TextBoxRef, TextBoxProps>(function TextBox(
 
             {isPassword && (
             <Pressable
-                onPress={() => setHidden((h) => !h)}
+                onPress={() => {
+                    haptics.selection();
+                    setHidden((h) => !h);
+                }}
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel={hidden ? "Show password" : "Hide password"}

@@ -40,8 +40,6 @@ const spinnerColor: Record<Variant, string> = {
     danger: colors.background,
 };
 
-const TAP_VARIANTS: ReadonlySet<Variant> = new Set(["primary", "danger"]);
-
 const sizeStyles: Record<Size, { container: string; text: string }> = {
     sm: { container: "px-3 py-1.5 rounded-md", text: "text-sm" },
     md: { container: "px-4 py-3 rounded-md", text: "text-base" },
@@ -52,7 +50,7 @@ export function Button({ title, variant = "primary", size = "md", loading = fals
     const isDisabled = disabled || loading;
 
     const handlePress: PressableProps["onPress"] = (event) => {
-        if (TAP_VARIANTS.has(variant)) haptics.tap();
+        haptics.tap();
         onPress?.(event);
     };
 

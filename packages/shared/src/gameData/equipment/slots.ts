@@ -39,6 +39,7 @@ export const MAIN_HAND_TYPES = {
     tooling: "hammer",
     tailoring: "needle",
     leatherworking: "leatherKnife",
+    jewelcrafting: "hammer",
 } satisfies Record<CategoryId, EquipmentTypeId>;
 
 export const SECOND_HAND_TYPES = {
@@ -51,6 +52,7 @@ export const SECOND_HAND_TYPES = {
     tooling: "file",
     tailoring: "thimble",
     leatherworking: "awl",
+    jewelcrafting: "file",
 } satisfies Record<CategoryId, EquipmentTypeId>;
 
 export const SLOT_LAYOUT = [

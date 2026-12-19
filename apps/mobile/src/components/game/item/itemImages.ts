@@ -3,6 +3,7 @@ import type { EquipmentId, ResourceId } from "@idlerpg/shared";
 import type { ItemRef } from "@/util/items";
 
 const RESOURCE_IMAGES = {
+    amethyst: require("../../../../assets/items/resources/amethyst.png"),
     ash_log: require("../../../../assets/items/resources/ash_log.png"),
     ash_planks: require("../../../../assets/items/resources/ash_planks.png"),
     bear_hide: require("../../../../assets/items/resources/bear_hide.png"),
@@ -20,6 +21,7 @@ const RESOURCE_IMAGES = {
     iron_bar: require("../../../../assets/items/resources/iron_bar.png"),
     jute: require("../../../../assets/items/resources/jute.png"),
     jute_cloth: require("../../../../assets/items/resources/jute_cloth.png"),
+    kunzite: require("../../../../assets/items/resources/kunzite.png"),
     magmite: require("../../../../assets/items/resources/magmite.png"),
     magmite_bar: require("../../../../assets/items/resources/magmite_bar.png"),
     maple_log: require("../../../../assets/items/resources/maple_log.png"),
@@ -31,22 +33,26 @@ const RESOURCE_IMAGES = {
     pine_log: require("../../../../assets/items/resources/pine_log.png"),
     pine_planks: require("../../../../assets/items/resources/pine_planks.png"),
     primal_leather: require("../../../../assets/items/resources/primal_leather.png"),
+    quartz: require("../../../../assets/items/resources/quartz.png"),
     rabbit_hide: require("../../../../assets/items/resources/rabbit_hide.png"),
     redwood_log: require("../../../../assets/items/resources/redwood_log.png"),
     redwood_planks: require("../../../../assets/items/resources/redwood_planks.png"),
     rhodonite: require("../../../../assets/items/resources/rhodonite.png"),
     rhodonite_bar: require("../../../../assets/items/resources/rhodonite_bar.png"),
     rough_leather: require("../../../../assets/items/resources/rough_leather.png"),
+    ruby: require("../../../../assets/items/resources/ruby.png"),
     silk: require("../../../../assets/items/resources/silk.png"),
     silk_cloth: require("../../../../assets/items/resources/silk_cloth.png"),
     soft_leather: require("../../../../assets/items/resources/soft_leather.png"),
     spider_silk: require("../../../../assets/items/resources/spider_silk.png"),
     spider_silk_cloth: require("../../../../assets/items/resources/spider_silk_cloth.png"),
     sturdy_leather: require("../../../../assets/items/resources/sturdy_leather.png"),
+    tanzanite: require("../../../../assets/items/resources/tanzanite.png"),
     wolf_hide: require("../../../../assets/items/resources/wolf_hide.png"),
 } satisfies Partial<Record<ResourceId, ImageSourcePropType>>;
 
 const EQUIPMENT_IMAGES = {
+    amethyst_ring: require("../../../../assets/items/equipment/amethyst_ring.png"),
     cobalt_awl: require("../../../../assets/items/equipment/cobalt_awl.png"),
     cobalt_axe: require("../../../../assets/items/equipment/cobalt_axe.png"),
     cobalt_chisel: require("../../../../assets/items/equipment/cobalt_chisel.png"),
@@ -98,6 +104,7 @@ const EQUIPMENT_IMAGES = {
     jute_hat: require("../../../../assets/items/equipment/jute_hat.png"),
     jute_pants: require("../../../../assets/items/equipment/jute_pants.png"),
     jute_shirt: require("../../../../assets/items/equipment/jute_shirt.png"),
+    kunzite_ring: require("../../../../assets/items/equipment/kunzite_ring.png"),
     magmite_awl: require("../../../../assets/items/equipment/magmite_awl.png"),
     magmite_axe: require("../../../../assets/items/equipment/magmite_axe.png"),
     magmite_chisel: require("../../../../assets/items/equipment/magmite_chisel.png"),
@@ -137,6 +144,7 @@ const EQUIPMENT_IMAGES = {
     primal_leather_hood: require("../../../../assets/items/equipment/primal_leather_hood.png"),
     primal_leather_pants: require("../../../../assets/items/equipment/primal_leather_pants.png"),
     primal_leather_tunic: require("../../../../assets/items/equipment/primal_leather_tunic.png"),
+    quartz_ring: require("../../../../assets/items/equipment/quartz_ring.png"),
     rhodonite_awl: require("../../../../assets/items/equipment/rhodonite_awl.png"),
     rhodonite_axe: require("../../../../assets/items/equipment/rhodonite_axe.png"),
     rhodonite_chisel: require("../../../../assets/items/equipment/rhodonite_chisel.png"),
@@ -159,6 +167,7 @@ const EQUIPMENT_IMAGES = {
     rough_leather_hood: require("../../../../assets/items/equipment/rough_leather_hood.png"),
     rough_leather_pants: require("../../../../assets/items/equipment/rough_leather_pants.png"),
     rough_leather_tunic: require("../../../../assets/items/equipment/rough_leather_tunic.png"),
+    ruby_ring: require("../../../../assets/items/equipment/ruby_ring.png"),
     silk_gloves: require("../../../../assets/items/equipment/silk_gloves.png"),
     silk_hat: require("../../../../assets/items/equipment/silk_hat.png"),
     silk_pants: require("../../../../assets/items/equipment/silk_pants.png"),
@@ -177,6 +186,7 @@ const EQUIPMENT_IMAGES = {
     sturdy_leather_hood: require("../../../../assets/items/equipment/sturdy_leather_hood.png"),
     sturdy_leather_pants: require("../../../../assets/items/equipment/sturdy_leather_pants.png"),
     sturdy_leather_tunic: require("../../../../assets/items/equipment/sturdy_leather_tunic.png"),
+    tanzanite_ring: require("../../../../assets/items/equipment/tanzanite_ring.png"),
 } satisfies Partial<Record<EquipmentId, ImageSourcePropType>>;
 
 const PLACEHOLDER_IMAGE: ImageSourcePropType = require("../../../../assets/items/placeholder.png");

@@ -12,6 +12,7 @@ const TIER_MATERIALS = {
     ore: ["iron", "cobalt", "obsidian", "rhodonite", "magmite"],
     bar: ["iron_bar", "cobalt_bar", "obsidian_bar", "rhodonite_bar", "magmite_bar"],
     coal: ["coal", "coal", "coal", "coal", "coal"],
+    gem: ["quartz", "tanzanite", "amethyst", "kunzite", "ruby"],
     log: ["pine_log", "maple_log", "oak_log", "redwood_log", "ash_log"],
     planks: ["pine_planks", "maple_planks", "oak_planks", "redwood_planks", "ash_planks"],
     fibre: ["jute", "hemp", "flax", "silk", "spider_silk"],

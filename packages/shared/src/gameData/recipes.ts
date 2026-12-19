@@ -2,6 +2,7 @@ import { tierRequirements } from "./balance.js";
 import type { CategoryId } from "./categories.js";
 import { armourEntries, armourName, CLOTH_ARMOUR, LEATHER_ARMOUR, type ArmourLine, type ArmourPiece } from "./equipment/armour.js";
 import type { EquipmentId } from "./equipment/index.js";
+import { RING_RECIPE, ringEntries, ringName } from "./equipment/jewelry.js";
 import { toolEntries, toolName, type ToolKindDef } from "./equipment/tools.js";
 import { RESOURCES, type ResourceId } from "./resources.js";
 import { materialInputs, TIERS, type Material, type MaterialAmounts, type MaterialId, type Tier } from "./tiers.js";
@@ -48,6 +49,9 @@ const armourRecipe = (id: EquipmentId, piece: ArmourPiece, tier: Tier, line: Arm
 const toolRecipe = (id: EquipmentId, kind: ToolKindDef, tier: Tier) =>
     recipe(toolName(kind, tier), "tooling", { equipment: id }, 1, tier.levelRequirement, tier.tier, materialInputs(tier, kind.recipe));
 
+const ringRecipe = (id: EquipmentId, tier: Tier) =>
+    recipe(ringName(tier), "jewelcrafting", { equipment: id }, 1, tier.levelRequirement, tier.tier, materialInputs(tier, RING_RECIPE));
+
 export const RECIPES = {
     ...processing("bar", "smithing", { ore: 2, coal: 1 }),
     ...processing("cloth", "tailoring", { fibre: 2 }),
@@ -57,6 +61,7 @@ export const RECIPES = {
     ...charcoal(),
     ...processing("planks", "woodworking", { log: 2 }, (tier) => tier.gatheringLevelRequirement),
     ...toolEntries(toolRecipe),
+    ...ringEntries(ringRecipe),
 } satisfies Record<string, RecipeDef>;
 
 

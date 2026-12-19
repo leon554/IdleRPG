@@ -80,3 +80,18 @@ Columns: 3
  74  68  64	Stone Shadow
 125 117 108	Stone Base
 173 164 151	Stone Highlight
+114  98 144	T1 Quartz Shadow
+194 182 214	T1 Quartz Base
+248 240 248	T1 Quartz Highlight
+ 42  38  96	T2 Tanzanite Shadow
+ 84  88 180	T2 Tanzanite Base
+160 166 232	T2 Tanzanite Highlight
+ 60  30  90	T3 Amethyst Shadow
+126  68 176	T3 Amethyst Base
+196 150 232	T3 Amethyst Highlight
+108  68 120	T4 Kunzite Shadow
+196 140 204	T4 Kunzite Base
+240 206 238	T4 Kunzite Highlight
+ 74  14  46	T5 Ruby Shadow
+176  30  64	T5 Ruby Base
+240 104 120	T5 Ruby Highlight

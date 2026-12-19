@@ -17,7 +17,7 @@ const TOOL_KINDS = {
     axe: { name: "Axe", type: "axe", categories: ["logging"], hand: "mainHand", recipe: { bar: 2, planks: 2 } },
     sickle: { name: "Sickle", type: "sickle", categories: ["foraging"], hand: "mainHand", recipe: { bar: 2, planks: 1 } },
     spear: { name: "Spear", type: "spear", categories: ["hunting"], hand: "mainHand", recipe: { bar: 1, planks: 3 } },
-    hammer: { name: "Hammer", type: "hammer", categories: ["smithing", "tooling"], hand: "mainHand", recipe: { bar: 3, planks: 1 } },
+    hammer: { name: "Hammer", type: "hammer", categories: ["smithing", "tooling", "jewelcrafting"], hand: "mainHand", recipe: { bar: 3, planks: 1 } },
     saw: { name: "Saw", type: "saw", categories: ["woodworking"], hand: "mainHand", recipe: { bar: 2, planks: 1 } },
     needle: { name: "Needle", type: "needle", categories: ["tailoring"], hand: "mainHand", recipe: { bar: 1 } },
     leather_knife: { name: "Leather Knife", type: "leatherKnife", categories: ["leatherworking"], hand: "mainHand", recipe: { bar: 1, planks: 1, leather: 1 } },
@@ -28,7 +28,7 @@ const TOOL_KINDS = {
     skinning_knife: { name: "Skinning Knife", type: "skinningKnife", categories: ["hunting"], hand: "secondHand", recipe: { bar: 1, planks: 1 } },
     tongs: { name: "Tongs", type: "tongs", categories: ["smithing"], hand: "secondHand", recipe: { bar: 2 } },
     chisel: { name: "Chisel", type: "chisel", categories: ["woodworking"], hand: "secondHand", recipe: { bar: 1, planks: 1 } },
-    file: { name: "File", type: "file", categories: ["tooling"], hand: "secondHand", recipe: { bar: 2, planks: 1 } },
+    file: { name: "File", type: "file", categories: ["tooling", "jewelcrafting"], hand: "secondHand", recipe: { bar: 2, planks: 1 } },
     thimble: { name: "Thimble", type: "thimble", categories: ["tailoring"], hand: "secondHand", recipe: { bar: 1 } },
     awl: { name: "Awl", type: "awl", categories: ["leatherworking"], hand: "secondHand", recipe: { bar: 1, planks: 1 } },
 } satisfies Record<string, ToolKindDef>;

@@ -23,7 +23,7 @@ const ANY_CATEGORY: CategoryId[] = [];
 export const CLOTH_ARMOUR = {
     namedAfter: "fibre",
     craftedIn: "tailoring",
-    categories: ["tailoring", "foraging", "hunting"],
+    categories: ["tailoring", "foraging", "hunting", "jewelcrafting"],
     pieces: {
         shirt: { name: "Shirt", type: "torso", cost: { cloth: 2 } },
         pants: { name: "Pants", type: "legs", cost: { cloth: 2 } },

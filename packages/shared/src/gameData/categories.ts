@@ -22,6 +22,7 @@ export const CATEGORIES = {
     tooling: crafting("Tooling", 18),
     tailoring: crafting("Tailoring", 36),
     leatherworking: crafting("Leatherworking", 36),
+    jewelcrafting: crafting("Jewelcrafting", 18),
 };
 
 export type CategoryId = keyof typeof CATEGORIES;

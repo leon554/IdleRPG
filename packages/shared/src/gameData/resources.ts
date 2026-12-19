@@ -18,6 +18,12 @@ export const RESOURCES = {
     magmite: resource("mining", "Magmite", 5),
     coal: resource("mining", "Coal", 2),
 
+    quartz: resource("mining", "Quartz", 1),
+    tanzanite: resource("mining", "Tanzanite", 2),
+    amethyst: resource("mining", "Amethyst", 3),
+    kunzite: resource("mining", "Kunzite", 4),
+    ruby: resource("mining", "Ruby", 5),
+
     pine_log: resource("logging", "Pine Log", 1),
     maple_log: resource("logging", "Maple Log", 2),
     oak_log: resource("logging", "Oak Log", 3),

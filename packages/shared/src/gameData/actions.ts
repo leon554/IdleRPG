@@ -1,30 +1,25 @@
 import type { ActionDef } from "./types.js";
 
+const ALL_ROUND_MULTIPLIER = 1.5;
+const FOCUS_MULTIPLIER = 3;
+const OFF_FOCUS_MULTIPLIER = 0.75;
+const GATHERING_POINT_COST = 30;
+const DELAY_SECONDS = 0.5;
+
+const action = (name: string, progress: number, quality: number, yieldMultiplier: number): ActionDef => ({
+    name,
+    progressMultiplier: progress,
+    qualityMultiplier: quality,
+    yieldMultiplier,
+    gatheringPointCost: GATHERING_POINT_COST,
+    delaySeconds: DELAY_SECONDS,
+});
+
 export const ACTIONS = {
-    basic_strike: {
-        name: "Basic Strike",
-        yieldMultiplier: 1.3,
-        qualityMultiplier: 0.6,
-        progressMultiplier: 2,
-        gatheringPointCost: 20,
-        delaySeconds: 0.5,
-    },
-    careful_strike: {
-        name: "Careful Strike",
-        yieldMultiplier: 1.5,
-        qualityMultiplier: 1.5,
-        progressMultiplier: 1.5,
-        gatheringPointCost: 30,
-        delaySeconds: 0.5,
-    },
-    bountiful_hit: {
-        name: "Bountiful Hit",
-        yieldMultiplier: 1,
-        qualityMultiplier: 1,
-        progressMultiplier: 3,
-        gatheringPointCost: 40,
-        delaySeconds: 0.5,
-    },
+    careful_strike: action("Careful Strike", ALL_ROUND_MULTIPLIER, ALL_ROUND_MULTIPLIER, ALL_ROUND_MULTIPLIER),
+    basic_strike: action("Power Strike", FOCUS_MULTIPLIER, OFF_FOCUS_MULTIPLIER, OFF_FOCUS_MULTIPLIER),
+    precise_strike: action("Precise Strike", OFF_FOCUS_MULTIPLIER, FOCUS_MULTIPLIER, OFF_FOCUS_MULTIPLIER),
+    bountiful_hit: action("Bountiful Hit", OFF_FOCUS_MULTIPLIER, OFF_FOCUS_MULTIPLIER, FOCUS_MULTIPLIER),
 } satisfies Record<string, ActionDef>;
 
 export type ActionId = keyof typeof ACTIONS;

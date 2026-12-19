@@ -63,7 +63,7 @@ export const SLOT_LAYOUT = [
     { key: "legs", name: "Legs", type: "legs" },
     { key: "hands", name: "Hands", type: "hands" },
     { key: "feet", name: "Feet", type: "feet" },
-    { key: "jewelry_1", name: "Jewelry 1", type: "jewelry" },
+    { key: "jewelry_1", name: "Jewelry", type: "jewelry" },
 ] as const;
 
 export type SlotId = `${CategoryId}_${(typeof SLOT_LAYOUT)[number]["key"]}`;
@@ -87,3 +87,9 @@ export const SLOTS = Object.fromEntries(
 
 export const equipmentFitsCategory = (categoryIds: readonly string[], categoryId: string): boolean =>
     categoryIds.length === 0 || categoryIds.includes(categoryId);
+
+type SlotFitItem = { typeId: string; categoryIds: readonly string[] };
+type SlotFitTarget = { equipmentTypeId: string; categoryId: string };
+
+export const equipmentFitsSlot = (item: SlotFitItem, slot: SlotFitTarget): boolean =>
+    item.typeId === slot.equipmentTypeId && equipmentFitsCategory(item.categoryIds, slot.categoryId);

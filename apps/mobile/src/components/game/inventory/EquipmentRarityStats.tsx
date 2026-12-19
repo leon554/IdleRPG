@@ -5,9 +5,13 @@ import { StatList } from "@/components/game/equipment/StatList";
 import { GameDataUtil } from "@/util/game-data-util";
 import { ItemIcon } from "../item/ItemIcon";
 
-export function EquipmentRarityStats({ stacks }: { stacks: EquipmentStack[] }) {
-    const def = EQUIPMENT[stacks[0].equipment.id as EquipmentId];
-    const ownedByRarity = new Map(stacks.map((s) => [s.rarity.id, s.quantity]));
+type RarityStatRowsProps = {
+    equipmentId: EquipmentId;
+    ownedByRarity: ReadonlyMap<string, number>;
+};
+
+export function RarityStatRows({ equipmentId, ownedByRarity }: RarityStatRowsProps) {
+    const def = EQUIPMENT[equipmentId];
 
     const rows = (Object.entries(RARITIES) as [RarityId, RarityDef][])
         .map(([rarityId, rarity]) => ({ rarityId, rarity, stats: def?.stats[rarityId] }))
@@ -18,7 +22,7 @@ export function EquipmentRarityStats({ stacks }: { stacks: EquipmentStack[] }) {
     }
 
     return (
-        <ModalScrollView className="max-h-96" contentContainerClassName="gap-2" showsVerticalScrollIndicator={false}>
+        <View className="gap-2">
             {rows.map(({ rarityId, rarity, stats }) => {
                 const owned = ownedByRarity.get(rarityId);
                 return (
@@ -27,7 +31,7 @@ export function EquipmentRarityStats({ stacks }: { stacks: EquipmentStack[] }) {
                         className={`gap-1.5 rounded-md border border-border bg-surfaceRaised px-3 py-2.5 ${owned ? "" : "opacity-50"}`}
                     >
                         <View className="flex-row items-center gap-2">
-                            <ItemIcon item={{ type: "equipment", id: stacks[0].equipment.id }} rarity={rarity} size={36} />
+                            <ItemIcon item={{ type: "equipment", id: equipmentId }} rarity={rarity} size={36} />
                             <View className="flex-1 gap-1.5">
                                 <View className="flex-row">
                                     <Text className="text-textSecondary flex-1">{rarity.name}</Text>
@@ -41,6 +45,16 @@ export function EquipmentRarityStats({ stacks }: { stacks: EquipmentStack[] }) {
                     </View>
                 );
             })}
+        </View>
+    );
+}
+
+export function EquipmentRarityStats({ stacks }: { stacks: EquipmentStack[] }) {
+    const ownedByRarity = new Map(stacks.map((s) => [s.rarity.id, s.quantity]));
+
+    return (
+        <ModalScrollView className="max-h-96" showsVerticalScrollIndicator={false}>
+            <RarityStatRows equipmentId={stacks[0].equipment.id as EquipmentId} ownedByRarity={ownedByRarity} />
         </ModalScrollView>
     );
 }

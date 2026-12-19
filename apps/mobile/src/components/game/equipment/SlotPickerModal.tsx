@@ -1,9 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { ModalScrollView } from "@/components/primitives/ModalScroll";
-import { equipmentFitsCategory, type CategoryStats, type EquipmentStack, type EquippedSlot } from "@idlerpg/shared";
+import { equipmentFitsSlot, type CategoryStats, type EquipmentStack, type EquippedSlot } from "@idlerpg/shared";
 import { Modal } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
+import { SegmentedControl, type SegmentedControlOption } from "@/components/primitives/SegmentedControl";
+import { SwipeableTabs, useTabPosition } from "@/components/primitives/SwipeableTabs";
 import { toast } from "@/components/primitives/Toast";
 import { useStore } from "@/lib/store";
 import { errorMessage } from "@/lib/api-service-layer/errors";
@@ -14,11 +16,20 @@ import { inventoryStore } from "@/stores/inventory";
 import { progressStore } from "@/stores/progress";
 import { StatList } from "./StatList";
 import { ItemIcon } from "../item/ItemIcon";
+import { EquipmentRow } from "./EquipmentRow";
+import { SlotCatalogue } from "./SlotCatalogue";
 
 const NO_STATS: CategoryStats = { progress: 0, quality: 0, yield: 0, gatheringPoints: 0 };
 const statScore = (s: CategoryStats | null) => (s ? s.progress + s.quality + s.yield + s.gatheringPoints : -1);
 
 type Candidate = { stack: EquipmentStack; blockedReason: string | null };
+
+type Tab = "owned" | "all";
+const TABS: readonly Tab[] = ["owned", "all"];
+const TAB_OPTIONS: SegmentedControlOption<Tab>[] = [
+    { value: "owned", label: "Your items", icon: "package-variant-closed" },
+    { value: "all", label: "All items", icon: "format-list-bulleted" },
+];
 
 
 export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: EquippedSlot; onClose: () => void }) {
@@ -27,10 +38,11 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
     const level = useStore(progressStore, (p) => p.progress[slot.categoryId]?.level) ?? 1;
     const pendingTarget = useStore(equipmentStore, (s) => (s.pendingSlotId === slot.id ? s.pendingTarget : null));
     const pending = pendingTarget !== null;
+    const [tab, setTab] = useState<Tab>("owned");
+    const position = useTabPosition(TABS, tab);
 
     const candidates = useMemo<Candidate[]>(() => (stacks ?? [])
-        .filter((s) => s.equipment.typeId === slot.equipmentTypeId
-            && equipmentFitsCategory(s.equipment.categoryIds, slot.categoryId))
+        .filter((s) => equipmentFitsSlot(s.equipment, slot))
         .map((stack) => ({
             stack,
             blockedReason: !stack.stats
@@ -53,7 +65,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
     };
 
     return (
-        <Modal visible onClose={onClose} title={slot.name} scrollable={false} className="gap-2">
+        <Modal visible onClose={onClose} title={slot.name} scrollable={false} dragFromContent={false} fixedHeight closeButton className="gap-2">
 
             {equipped ? (
                 <Card
@@ -80,46 +92,47 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                 </Card>
             }
 
-            <Text className="text-textSecondary text-sm">Your items</Text>
-            {candidates.length === 0 ? (
-                <Card variant="raised" className="p-3 py-5">
-                    <Text className="text-textMuted">You don&apos;t have any items that fit this slot.</Text>
-                </Card>
-            ) : (
-                <ModalScrollView className="max-h-80" contentContainerClassName="gap-2" showsVerticalScrollIndicator={false}>
-                    {candidates.map(({ stack, blockedReason }) => (
-                        <Card
-                            key={`${stack.equipment.id}:${stack.rarity.id}`}
-                            variant="raised"
-                            className={`gap-1 p-3 ${blockedReason ? "opacity-50" : ""}`}
-                            onPress={blockedReason ? undefined
-                                : () => run(() => equipItem(slot.id, stack), `Equipped ${stack.equipment.name}`)}
-                        >
-                            <View className="flex-row items-center justify-between">
-                                <View className="flex-row items-center gap-2 flex-1">
-                                    <ItemIcon item={{ type: "equipment", id: stack.equipment.id }} rarity={stack.rarity} size={36} />
-                                    <View className="gap-1">
-                                        <View className="flex-row gap-1 items-center">
-                                            <Text className="text-textPrimary">{stack.equipment.name}</Text>
-                                            <Text className="text-textMuted text-xs">×{stack.quantity}</Text>
-                                        </View>
-                                        <View>
-                                            {blockedReason ? (
-                                                <Text className="text-xs text-danger">{blockedReason}</Text>
-                                            ) : (
-                                                <StatList stats={stack.stats!} compareTo={equipped?.stats ?? NO_STATS} />
-                                            )}
-                                        </View>
-                                    </View>
+            <SegmentedControl<Tab> options={TAB_OPTIONS} value={tab} onChange={setTab} position={position} />
+
+            <SwipeableTabs
+                values={TABS}
+                value={tab}
+                onChange={setTab}
+                position={position}
+                className="grow shrink"
+                renderPage={(page) => (
+                    <ModalScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+                        {page === "all" ? <SlotCatalogue slot={slot} /> : (
+                            candidates.length === 0 ? (
+                                <Card variant="raised" className="p-3 py-5">
+                                    <Text className="text-textMuted">You don&apos;t have any items that fit this slot.</Text>
+                                </Card>
+                            ) : (
+                                <View className="gap-2">
+                                    {candidates.map(({ stack, blockedReason }) => (
+                                        <EquipmentRow
+                                            key={`${stack.equipment.id}:${stack.rarity.id}`}
+                                            equipmentId={stack.equipment.id}
+                                            name={stack.equipment.name}
+                                            rarity={stack.rarity}
+                                            dimmed={blockedReason !== null}
+                                            meta={<Text className="text-textMuted text-xs">×{stack.quantity}</Text>}
+                                            detail={blockedReason
+                                                ? <Text className="text-xs text-danger">{blockedReason}</Text>
+                                                : <StatList stats={stack.stats!} compareTo={equipped?.stats ?? NO_STATS} />}
+                                            trailing={!blockedReason && (pendingTarget === stackTarget(stack)
+                                                ? <ActivityIndicator size="small" color={colors.primary} />
+                                                : <Text className={`text-primary text-xs ${pending ? "opacity-50" : ""}`}>{equipped ? "Swap" : "Equip"}</Text>)}
+                                            onPress={blockedReason ? undefined
+                                                : () => run(() => equipItem(slot.id, stack), `Equipped ${stack.equipment.name}`)}
+                                        />
+                                    ))}
                                 </View>
-                                {!blockedReason && (pendingTarget === stackTarget(stack)
-                                    ? <ActivityIndicator size="small" color={colors.primary} />
-                                    : <Text className={`text-primary text-xs ${pending ? "opacity-50" : ""}`}>{equipped ? "Swap" : "Equip"}</Text>)}
-                            </View>
-                        </Card>
-                    ))}
-                </ModalScrollView>
-            )}
+                            )
+                        )}
+                    </ModalScrollView>
+                )}
+            />
         </Modal>
     );
 }

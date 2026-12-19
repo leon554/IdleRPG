@@ -4,6 +4,7 @@ import { CATEGORIES } from '@idlerpg/shared'
 import { Screen } from '@/components/primitives/Screen'
 import PageHeader from '@/components/primitives/PageHeader'
 import NavList from '@/components/primitives/NavList'
+import { CategoryIcon } from '@/components/game/CategoryIcon'
 import { useStore } from '@/lib/store'
 import { staticDataStore } from '@/stores/staticData'
 import { levelOf, progressStore } from '@/stores/progress'
@@ -19,6 +20,7 @@ export default function Crafting() {
             key: id,
             name: CATEGORIES[id].name,
             label: `Lv ${levelOf(progress, id)}`,
+            icon: <CategoryIcon id={id}/>,
             onPress: () => router.push(`/home/category-recipes/${id}`),
         }))
 

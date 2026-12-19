@@ -1,6 +1,7 @@
 import { Screen } from '@/components/primitives/Screen'
 import NavList from '@/components/primitives/NavList'
 import PlayerCard from '@/components/game/PlayerCard'
+import { CategoryTypeIcon } from '@/components/game/CategoryIcon'
 import { useStore } from '@/lib/store'
 import { progressStore, totalLevel } from '@/stores/progress'
 import { GameDataUtil } from '@/util/game-data-util'
@@ -29,12 +30,14 @@ export default function Home() {
                     key: 'gathering',
                     name: 'Gathering',
                     label: `Total Lv ${totalLevel(progress, GameDataUtil.GATHERING_CATEGORY_IDS)}`,
+                    icon: <CategoryTypeIcon type='gathering'/>,
                     onPress: () => router.push('/home/gathering'),
                 },
                 {
                     key: 'crafting',
                     name: 'Crafting',
                     label: `Total Lv ${totalLevel(progress, GameDataUtil.CRAFTING_CATEGORY_IDS)}`,
+                    icon: <CategoryTypeIcon type='crafting'/>,
                     onPress: () => router.push('/home/crafting'),
                 },
             ]}/>

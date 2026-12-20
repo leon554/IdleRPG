@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Generate Expo types
+        working-directory: apps/mobile
+        env:
+          CI: "1"
+        run: |
+          npx expo start --port 8099 > /tmp/expo.log 2>&1 &
+          for i in $(seq 1 120); do
+            [ -f .expo/types/router.d.ts ] && break
+            sleep 1
+          done
+          kill %1 || true
+          if [ ! -f .expo/types/router.d.ts ]; then
+            cat /tmp/expo.log
+            exit 1
+          fi
+
+      - name: Typecheck
+        run: npm run typecheck --workspaces --if-present
+
+      - name: Lint
+        run: npm run lint --workspaces --if-present
+
+      - name: Build
+        run: |
+          npm run build -w apps/api
+          npm run build -w apps/admin

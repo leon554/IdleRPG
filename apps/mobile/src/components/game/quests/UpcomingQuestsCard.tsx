@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { QUEST_TRACK_IDS, QUESTS, TRACK_QUEST_IDS, type QuestTrackId } from "@idlerpg/shared";
+import { QUEST_TRACK_IDS, QUESTS, TRACK_QUEST_IDS, type QuestId, type QuestTrackId } from "@idlerpg/shared";
 import { Card } from "@/components/primitives/Card";
 import { EmptyState } from "@/components/primitives/EmptyState";
 import { InfoButton } from "@/components/primitives/InfoButton";
@@ -9,7 +9,7 @@ import { QuestRewards } from "./QuestRewards";
 
 const UPCOMING_PER_TRACK = 1;
 
-const upcomingFor = (track: QuestTrackId, activeQuestIds: string[]) => {
+const upcomingFor = (track: QuestTrackId, activeQuestIds: QuestId[]) => {
     const ids = TRACK_QUEST_IDS[track];
     const activeIndex = ids.findIndex((id) => activeQuestIds.includes(id));
     if (activeIndex !== -1) return ids.slice(activeIndex + 1, activeIndex + 1 + UPCOMING_PER_TRACK);
@@ -18,12 +18,12 @@ const upcomingFor = (track: QuestTrackId, activeQuestIds: string[]) => {
     return trackNotStarted ? ids.slice(0, UPCOMING_PER_TRACK) : [];
 };
 
-const requiredQuestNames = (questId: string) =>
+const requiredQuestNames = (questId: QuestId) =>
     (QUESTS[questId].requirments ?? [])
         .map((r) => r.requirment)
-        .flatMap((r) => (r.type === "quest" && QUESTS[r.questId] ? [QUESTS[r.questId].name] : []));
+        .flatMap((r) => (r.type === "quest" ? [QUESTS[r.questId].name] : []));
 
-function UpcomingQuest({ questId, divided }: { questId: string; divided: boolean }) {
+function UpcomingQuest({ questId, divided }: { questId: QuestId; divided: boolean }) {
     const quest = QUESTS[questId];
     const required = requiredQuestNames(questId);
 
@@ -47,7 +47,7 @@ function UpcomingQuest({ questId, divided }: { questId: string; divided: boolean
     );
 }
 
-export function UpcomingQuestsCard({ activeQuestIds }: { activeQuestIds: string[] }) {
+export function UpcomingQuestsCard({ activeQuestIds }: { activeQuestIds: QuestId[] }) {
     const questIds = QUEST_TRACK_IDS.flatMap((track) => upcomingFor(track, activeQuestIds));
 
     return (

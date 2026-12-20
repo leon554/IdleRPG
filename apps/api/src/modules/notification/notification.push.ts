@@ -2,6 +2,7 @@ import { Expo, type ExpoPushMessage } from "expo-server-sdk";
 import {
     EQUIPMENT,
     QUESTS,
+    isQuestId,
     RARITIES,
     RESOURCES,
     type MarketNotificationItem,
@@ -34,7 +35,7 @@ function itemLabel({ type, id, rarityId }: MarketNotificationItem): string {
 }
 
 function questName(id: string): string {
-    return Object.hasOwn(QUESTS, id) ? QUESTS[id as keyof typeof QUESTS].name : "a new quest";
+    return isQuestId(id) ? QUESTS[id].name : "a new quest";
 }
 
 const PUSH_CONTENT: { [T in NotificationType]: (p: NotificationPayloads[T]) => PushContent } = {

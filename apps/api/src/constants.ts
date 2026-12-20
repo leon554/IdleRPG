@@ -1,4 +1,4 @@
-import { INVENTORY_SPACE_STEP } from "@idlerpg/shared";
+import { INVENTORY_SPACE_STEP, SLOT_PRICE } from "@idlerpg/shared";
 
 const SECOND_MS = 1000;
 export const MINUTE_MS = 60 * SECOND_MS;
@@ -45,7 +45,7 @@ export const RATE_LIMITS = {
 
 export const INVENTORY = {
     DEFAULT_MAX_SPACE: 25,
-    BOUGHT_MAX_SPACE: 180,
+    BOUGHT_MAX_SPACE: SLOT_PRICE.maxSlots,
     SPACE_INCREASE_STEP: INVENTORY_SPACE_STEP,
 } as const;
 

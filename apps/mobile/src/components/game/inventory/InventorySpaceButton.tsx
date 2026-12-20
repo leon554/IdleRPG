@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
-import { INVENTORY_SPACE_STEP, slotPrice } from '@idlerpg/shared'
+import { INVENTORY_SPACE_STEP, SLOT_PRICE, slotPrice } from '@idlerpg/shared'
 import { IconButton } from '@/components/primitives/IconButton'
 import { Modal, ModalFooter } from '@/components/primitives/Modal'
 import { Button } from '@/components/primitives/Button'
@@ -34,7 +34,7 @@ export function InventorySpaceButton({ size = 14 }: { size?: number }) {
         <>
             <IconButton icon='plus-circle' size={size} onPress={() => setOpen(true)} accessibilityLabel='Increase inventory space' />
             <Modal visible={open} onClose={() => setOpen(false)} title='Inventory space' className='gap-1'>
-                {maxSpace == 180 ? 
+                {maxSpace == SLOT_PRICE.maxSlots ? 
                     <Text className='text-textSecondary text-xs'>
                        Inventory is at max capacity...
                     </Text>

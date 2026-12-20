@@ -28,16 +28,16 @@ export const AVATAR_CHANGE_PRICE = 50_000;
 
 export const INVENTORY_SPACE_STEP = 5;
 
-const SLOT_PRICE = {
+export const SLOT_PRICE = {
     firstSlot: 30,
-    lastSlot: 200,
+    maxSlots: 200,
     firstPrice: 50_000,
     lastPrice: 60_000_000,
     roundTo: 1_000,
 } as const;
 
 export const getSlotPrice = (slot: number): number => {
-    const { firstSlot, lastSlot, firstPrice, lastPrice, roundTo } = SLOT_PRICE;
+    const { firstSlot, maxSlots: lastSlot, firstPrice, lastPrice, roundTo } = SLOT_PRICE;
     if (slot < firstSlot) return 0;
 
     const progress = (slot - firstSlot) / (lastSlot - firstSlot);

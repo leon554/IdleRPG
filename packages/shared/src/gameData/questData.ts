@@ -5,7 +5,8 @@ import { RECIPES } from "./recipes.js";
 import { RESOURCES, type ResourceId } from "./resources.js";
 import type { Quest, QuestReward, QuestStep } from "./quests.js";
 
-type QuestEntry = Omit<Quest, "requirments">;
+type DefStep = QuestStep<never>;
+type QuestEntry<Id extends string = string> = { id: Id; name: string; description: string; steps: DefStep[]; rewards: QuestReward[] };
 type ItemId = ResourceId | EquipmentId;
 
 const GATHER_VERBS: Partial<Record<CategoryId, string>> = { mining: "Mine", logging: "Chop", foraging: "Gather", hunting: "Hunt" };
@@ -30,19 +31,19 @@ const craftVerb = (id: ItemId) => {
     return (recipe && CRAFT_VERBS[recipe.category]) ?? "Craft";
 };
 
-const level = (categoryId: CategoryId, target: number): QuestStep => ({
+const level = (categoryId: CategoryId, target: number): DefStep => ({
     id: `${categoryId}_${target}`,
     name: `Reach ${CATEGORIES[categoryId].name} Lv ${target}`,
     objective: { type: "level", categoryId, level: target },
 });
 
-const gather = (resourceId: ResourceId, amount: number, rarityId?: RarityId): QuestStep => ({
+const gather = (resourceId: ResourceId, amount: number, rarityId?: RarityId): DefStep => ({
     id: `gather_${rarityId ?? "any"}_${resourceId}`,
     name: `${GATHER_VERBS[RESOURCES[resourceId].category]} ${describeItem(resourceId, amount, rarityId, false)}`,
     objective: { type: "gather", resourceId, amount, ...(rarityId && { rarityId }) },
 });
 
-const craft = (id: ItemId, amount: number, rarityId?: RarityId): QuestStep => ({
+const craft = (id: ItemId, amount: number, rarityId?: RarityId): DefStep => ({
     id: `craft_${rarityId ?? "any"}_${id}`,
     name: `${craftVerb(id)} ${describeItem(id, amount, rarityId, !isResource(id))}`,
     objective: isResource(id)
@@ -50,7 +51,7 @@ const craft = (id: ItemId, amount: number, rarityId?: RarityId): QuestStep => ({
         : { type: "craft", itemType: "equipment", equipmentId: id, amount, ...(rarityId && { rarityId }) },
 });
 
-const equip = (equipmentId: EquipmentId, rarityId?: RarityId): QuestStep => ({
+const equip = (equipmentId: EquipmentId, rarityId?: RarityId): DefStep => ({
     id: `equip_${rarityId ?? "any"}_${equipmentId}`,
     name: `Equip ${describeItem(equipmentId, 1, rarityId, true)}`,
     objective: { type: "equip", equipmentId, amount: 1, ...(rarityId && { rarityId }) },
@@ -63,18 +64,18 @@ const xp = (categoryId: CategoryId, amount: number): QuestReward => ({ type: "xp
 const item = (id: ItemId, rarityId: RarityId, amount = 1): QuestReward =>
     isResource(id) ? { type: "resource", resourceId: id, rarityId, amount } : { type: "equipment", equipmentId: id, rarityId, amount };
 
-const autoDescription = ([first, second]: QuestStep[]) => {
+const autoDescription = ([first, second]: DefStep[]) => {
     if (first.objective.type !== "level" || !second) return `${first.name}.`;
     const task = second.name.charAt(0).toLowerCase() + second.name.slice(1);
     return `Train ${CATEGORIES[first.objective.categoryId].name} to level ${first.objective.level} and ${task}.`;
 };
 
-const quest = ({ description, ...entry }: Omit<QuestEntry, "description"> & { description?: string }): QuestEntry => ({
+const quest = <Id extends string>({ description, ...entry }: Omit<QuestEntry<Id>, "description"> & { description?: string }): QuestEntry<Id> => ({
     ...entry,
     description: description ?? autoDescription(entry.steps),
 });
 
-const TOOLMAKER_PROLOGUE: QuestEntry[] = [
+const TOOLMAKER_PROLOGUE = [
     quest({
         id: "first_swing",
         name: "First Swing",
@@ -105,7 +106,7 @@ const TOOLMAKER_PROLOGUE: QuestEntry[] = [
     }),
 ];
 
-const TOOLMAKER_APPRENTICE: QuestEntry[] = [
+const TOOLMAKER_APPRENTICE = [
     quest({
         id: "toolmaker_mining_5",
         name: "Apprentice Miner: Lv 5",
@@ -182,7 +183,7 @@ const TOOLMAKER_APPRENTICE: QuestEntry[] = [
     }),
 ];
 
-const TOOLMAKER_JOURNEYMAN: QuestEntry[] = [
+const TOOLMAKER_JOURNEYMAN = [
     quest({
         id: "toolmaker_gate_2",
         name: "Deeper Veins",
@@ -333,7 +334,7 @@ const TOOLMAKER_JOURNEYMAN: QuestEntry[] = [
     }),
 ];
 
-const TOOLMAKER_ARTISAN: QuestEntry[] = [
+const TOOLMAKER_ARTISAN = [
     quest({
         id: "toolmaker_gate_3",
         name: "Into the Dark",
@@ -544,7 +545,7 @@ const TOOLMAKER_ARTISAN: QuestEntry[] = [
     }),
 ];
 
-const TOOLMAKER_MASTER: QuestEntry[] = [
+const TOOLMAKER_MASTER = [
     quest({
         id: "toolmaker_gate_4",
         name: "Heart of the Mountain",
@@ -790,7 +791,7 @@ const TOOLMAKER_MASTER: QuestEntry[] = [
     }),
 ];
 
-const TOOLMAKER_GRANDMASTER: QuestEntry[] = [
+const TOOLMAKER_GRANDMASTER = [
     quest({
         id: "toolmaker_gate_5",
         name: "The Last Vein",
@@ -1031,7 +1032,7 @@ const TOOLMAKER_GRANDMASTER: QuestEntry[] = [
     }),
 ];
 
-const TOOLMAKER_FINALE: QuestEntry[] = [
+const TOOLMAKER_FINALE = [
     quest({
         id: "epic_toolset",
         name: "Epic Toolset",
@@ -1065,7 +1066,7 @@ const TOOLMAKER_FINALE: QuestEntry[] = [
     }),
 ];
 
-const OUTFITTER_PROLOGUE: QuestEntry[] = [
+const OUTFITTER_PROLOGUE = [
     quest({
         id: "forager_and_hunter",
         name: "Forager and Hunter",
@@ -1113,7 +1114,7 @@ const OUTFITTER_PROLOGUE: QuestEntry[] = [
     }),
 ];
 
-const OUTFITTER_APPRENTICE: QuestEntry[] = [
+const OUTFITTER_APPRENTICE = [
     quest({
         id: "outfitter_foraging_5",
         name: "Apprentice Forager: Lv 5",
@@ -1178,7 +1179,7 @@ const OUTFITTER_APPRENTICE: QuestEntry[] = [
     }),
 ];
 
-const OUTFITTER_JOURNEYMAN: QuestEntry[] = [
+const OUTFITTER_JOURNEYMAN = [
     quest({
         id: "outfitter_gate_2",
         name: "Wider Wilds",
@@ -1305,7 +1306,7 @@ const OUTFITTER_JOURNEYMAN: QuestEntry[] = [
     }),
 ];
 
-const OUTFITTER_ARTISAN: QuestEntry[] = [
+const OUTFITTER_ARTISAN = [
     quest({
         id: "outfitter_gate_3",
         name: "Into the Fields",
@@ -1480,7 +1481,7 @@ const OUTFITTER_ARTISAN: QuestEntry[] = [
     }),
 ];
 
-const OUTFITTER_MASTER: QuestEntry[] = [
+const OUTFITTER_MASTER = [
     quest({
         id: "outfitter_gate_4",
         name: "Silk and Fang",
@@ -1679,7 +1680,7 @@ const OUTFITTER_MASTER: QuestEntry[] = [
     }),
 ];
 
-const OUTFITTER_GRANDMASTER: QuestEntry[] = [
+const OUTFITTER_GRANDMASTER = [
     quest({
         id: "outfitter_gate_5",
         name: "The Primal Hunt",
@@ -1883,7 +1884,7 @@ const OUTFITTER_GRANDMASTER: QuestEntry[] = [
     }),
 ];
 
-const OUTFITTER_FINALE: QuestEntry[] = [
+const OUTFITTER_FINALE = [
     quest({
         id: "epic_outfit",
         name: "Epic Outfit",
@@ -1912,7 +1913,7 @@ const OUTFITTER_FINALE: QuestEntry[] = [
     }),
 ];
 
-const TOOLMAKER: QuestEntry[] = [
+const TOOLMAKER = [
     ...TOOLMAKER_PROLOGUE,
     ...TOOLMAKER_APPRENTICE,
     ...TOOLMAKER_JOURNEYMAN,
@@ -1922,7 +1923,7 @@ const TOOLMAKER: QuestEntry[] = [
     ...TOOLMAKER_FINALE,
 ];
 
-const OUTFITTER: QuestEntry[] = [
+const OUTFITTER = [
     ...OUTFITTER_PROLOGUE,
     ...OUTFITTER_APPRENTICE,
     ...OUTFITTER_JOURNEYMAN,
@@ -1932,25 +1933,29 @@ const OUTFITTER: QuestEntry[] = [
     ...OUTFITTER_FINALE,
 ];
 
-const chain = (entries: QuestEntry[], startsAfter?: string): Quest[] =>
+const chain = <Id extends QuestId>(entries: QuestEntry<Id>[], startsAfter?: QuestId): Quest[] =>
     entries.map((entry, i) => {
         const previous = i === 0 ? startsAfter : entries[i - 1].id;
         if (!previous) return entry;
         return { ...entry, requirments: [{ id: `claim_${previous}`, name: "Complete the previous quest", requirment: { type: "quest", questId: previous, amount: 1 } }] };
     });
 
+const questIds = (quests: { id: QuestId }[]): QuestId[] => quests.map((q) => q.id);
+
 export const TRACK_QUEST_IDS = {
-    toolmaker: TOOLMAKER.map((q) => q.id),
-    outfitter: OUTFITTER.map((q) => q.id),
+    toolmaker: questIds(TOOLMAKER),
+    outfitter: questIds(OUTFITTER),
 };
 
 export type QuestTrackId = keyof typeof TRACK_QUEST_IDS;
 
 export const QUEST_TRACK_IDS = Object.keys(TRACK_QUEST_IDS) as QuestTrackId[];
 
-export const questTrack = (questId: string): QuestTrackId | null =>
+export type QuestId = (typeof TOOLMAKER)[number]["id"] | (typeof OUTFITTER)[number]["id"];
+
+export const questTrack = (questId: QuestId): QuestTrackId | null =>
     QUEST_TRACK_IDS.find((track) => TRACK_QUEST_IDS[track].includes(questId)) ?? null;
 
-export const QUEST_DEFS: Record<string, Quest> = Object.fromEntries(
+export const QUEST_DEFS = Object.fromEntries(
     [...chain(TOOLMAKER), ...chain(OUTFITTER, TOOLMAKER[0].id)].map((q) => [q.id, q]),
-);
+) as Record<QuestId, Quest>;

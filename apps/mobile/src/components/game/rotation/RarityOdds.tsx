@@ -20,7 +20,7 @@ export function RarityOdds({ odds }: { odds: RarityOddsMap }) {
                 {RARITY_LIST.filter((rarity) => rarity.id in odds).map((rarity) => (
                     <View key={rarity.id} className=' flex-row items-center justify-between gap-1.5 px-1.5 py-0.5 bg-surfaceRaised rounded-md border border-border'>
                         <Text className="text-xs" style={{ color: rarity.color }}>
-                            {GameDataUtil.roundToSignificant(odds[rarity.id] * 100)}%
+                            {GameDataUtil.roundToSignificant((odds[rarity.id] ?? 0) * 100)}%
                         </Text>
                     </View>
                 ))}

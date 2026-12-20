@@ -46,6 +46,9 @@ jobs:
       - name: Lint
         run: npm run lint --workspaces --if-present
 
+      - name: Test
+        run: npm run test --workspaces --if-present
+
       - name: Build
         run: |
           npm run build -w apps/api

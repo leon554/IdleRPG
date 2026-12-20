@@ -51,6 +51,7 @@ export default function LotteryView() {
     return (
         <ScrollView
             showsVerticalScrollIndicator={false}
+            className="rounded-md overflow-hidden"
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
             contentContainerClassName="gap-2"
         >

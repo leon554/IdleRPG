@@ -8,7 +8,7 @@ import { markIntroSeen } from "@/stores/intro";
 import { haptics } from "@/lib/haptics";
 import { WELCOME_SLIDES } from "./slides";
 import { WelcomeSlide } from "./WelcomeSlide";
-import { PagerDots } from "./PagerDots";
+import { PagerDots } from "@/components/primitives/PagerDots";
 
 const MAX_CONTENT_WIDTH = 480;
 

@@ -1944,6 +1944,13 @@ export const TRACK_QUEST_IDS = {
     outfitter: OUTFITTER.map((q) => q.id),
 };
 
+export type QuestTrackId = keyof typeof TRACK_QUEST_IDS;
+
+export const QUEST_TRACK_IDS = Object.keys(TRACK_QUEST_IDS) as QuestTrackId[];
+
+export const questTrack = (questId: string): QuestTrackId | null =>
+    QUEST_TRACK_IDS.find((track) => TRACK_QUEST_IDS[track].includes(questId)) ?? null;
+
 export const QUEST_DEFS: Record<string, Quest> = Object.fromEntries(
     [...chain(TOOLMAKER), ...chain(OUTFITTER, TOOLMAKER[0].id)].map((q) => [q.id, q]),
 );

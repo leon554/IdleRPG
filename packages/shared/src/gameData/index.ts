@@ -44,6 +44,7 @@ export {
     type StepProgress,
     type APIGetQuestReturn,
 } from "./quests.js";
+export { QUEST_TRACK_IDS, questTrack, TRACK_QUEST_IDS, type QuestTrackId } from "./questData.js";
 export { RARITIES, RARITY_LIST, type RarityId } from "./rarities.js";
 export * from "./rarityOdds.js";
 export { RECIPES } from "./recipes.js";

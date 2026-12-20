@@ -1,7 +1,7 @@
-import { Pressable, ScrollView, Text, View, type LayoutChangeEvent } from "react-native";
+import { Pressable, ScrollView, Text, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 import { router, type Href } from "expo-router";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { QUESTS, QuestUtils, type QuestCounters, type QuestRow, type QuestStepDef, type StepProgress } from "@idlerpg/shared";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
@@ -15,11 +15,11 @@ import { haptics } from "@/lib/haptics";
 import { useStore } from "@/lib/store";
 import { claimQuest, questStore } from "@/stores/quests";
 import { colors } from "@/theme";
-import { useVisibleRowsHeight } from "@/hooks/useVisibleRowsHeight";
 import { objectiveRoute } from "./questRoutes";
 import { QuestRewards } from "./QuestRewards";
 
 const VISIBLE_STEPS = 4;
+const ESTIMATED_STEP_HEIGHT = 36;
 
 type StepState = {
     step: QuestStepDef;
@@ -28,7 +28,7 @@ type StepState = {
     route: Href | null;
 };
 
-function StepRow({ step, progress, done, route, isNext, onLayout }: StepState & { isNext: boolean; onLayout: (e: LayoutChangeEvent) => void }) {
+function StepRow({ step, progress, done, route, isNext, onLayout }: StepState & { isNext: boolean; onLayout?: (e: LayoutChangeEvent) => void }) {
     const count = progress.kind === "level"
         ? `Lv ${progress.current} / ${progress.target}`
         : `${progress.current} / ${progress.target}`;
@@ -52,7 +52,7 @@ function StepRow({ step, progress, done, route, isNext, onLayout }: StepState & 
                 size={18}
                 color={done ? colors.success : isNext ? colors.primary : colors.textMuted}
             />
-            <Text className={`flex-1 text-sm ${done ? "text-textMuted line-through" : "text-textSecondary"}`}>
+            <Text numberOfLines={1} className={`flex-1 text-sm ${done ? "text-textMuted line-through" : "text-textSecondary"}`}>
                 {step.name}
             </Text>
             {!done && <Text className="text-xs text-textSecondary">{count}</Text>}
@@ -61,7 +61,7 @@ function StepRow({ step, progress, done, route, isNext, onLayout }: StepState & 
     );
 }
 
-export function QuestCard(progress: {questInfo: QuestRow, progress: QuestCounters}) {
+export function QuestCard(progress: { questInfo: QuestRow; progress: QuestCounters; fill?: boolean }) {
     const claiming = useStore(questStore, (s) => s.claimingId === progress.questInfo.questId);
     const quest = QUESTS[progress.questInfo.questId as keyof typeof QUESTS];
     const baseline = progress.questInfo.questStartProgress;
@@ -74,7 +74,9 @@ export function QuestCard(progress: {questInfo: QuestRow, progress: QuestCounter
     const doneSteps = steps.filter((s) => s.done).length;
     const complete = doneSteps === steps.length;
     const nextStep = steps.find((s) => !s.done);
-    const { maxHeight, onRowLayout } = useVisibleRowsHeight(VISIBLE_STEPS);
+    const { fontScale } = useWindowDimensions();
+    const [stepHeight, setStepHeight] = useState(ESTIMATED_STEP_HEIGHT * fontScale);
+    const onFirstStepLayout = (e: LayoutChangeEvent) => setStepHeight(e.nativeEvent.layout.height);
 
     const claim = async () => {
         try {
@@ -92,7 +94,7 @@ export function QuestCard(progress: {questInfo: QuestRow, progress: QuestCounter
     };
 
     return (
-        <Card className="gap-2 p-3">
+        <Card className={`gap-2 p-3 ${progress.fill ? "grow" : ""}`}>
             <View className="gap-0.5">
                 <View className="flex-row items-center justify-between gap-2">
                     <View className="flex-row items-center gap-1.5 shrink">
@@ -101,25 +103,27 @@ export function QuestCard(progress: {questInfo: QuestRow, progress: QuestCounter
                     </View>
                     <Text className="text-xs text-textSecondary">{doneSteps} / {quest.steps.length}</Text>
                 </View>
-                <Text className="text-xs text-textMuted">{quest.description}</Text>
+                <Text className="text-xs text-textMuted" numberOfLines={2}>{quest.description}</Text>
             </View>
             <ProgressBar value={doneSteps} max={quest.steps.length} size="sm" variant={complete ? "success" : "primary"} />
-            <ScrollView className="-mx-2" style={{ maxHeight }} nestedScrollEnabled showsVerticalScrollIndicator={false}>
+            <ScrollView className="-mx-2" style={{ height: stepHeight * VISIBLE_STEPS }} nestedScrollEnabled showsVerticalScrollIndicator={false}>
                 {steps.map((state, index) => (
-                    <StepRow key={state.step.id} {...state} isNext={state === nextStep} onLayout={onRowLayout(index)} />
+                    <StepRow key={state.step.id} {...state} isNext={state === nextStep} onLayout={index === 0 ? onFirstStepLayout : undefined} />
                 ))}
             </ScrollView>
-            <CardSection title="Rewards">
-                <QuestRewards rewards={quest.rewards} />
-            </CardSection>
-            {complete && (
-                <Button
-                    title="Claim rewards"
-                    fullWidth
-                    loading={claiming}
-                    onPress={claim}
-                />
-            )}
+            <View className="mt-auto gap-2">
+                <CardSection title="Rewards">
+                    <QuestRewards rewards={quest.rewards} />
+                </CardSection>
+                {complete && (
+                    <Button
+                        title="Claim rewards"
+                        fullWidth
+                        loading={claiming}
+                        onPress={claim}
+                    />
+                )}
+            </View>
         </Card>
     );
 }

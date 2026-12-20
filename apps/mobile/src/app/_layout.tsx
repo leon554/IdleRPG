@@ -14,6 +14,7 @@ import { loadHapticsPreference } from '@/stores/haptics';
 import { loadCompactToastsPreference, loadToastsPreference } from '@/stores/toasts';
 import { loadPlayerCardExpanded } from '@/stores/playerCard';
 import { loadGlobalEffectsExpanded } from '@/stores/globalEffectsCard';
+import { loadLastViewedQuestTrack } from '@/stores/questView';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -42,6 +43,7 @@ function RootNavigator() {
         loadCompactToastsPreference();
         loadPlayerCardExpanded();
         loadGlobalEffectsExpanded();
+        loadLastViewedQuestTrack();
     }, []);
 
     useEffect(() => {

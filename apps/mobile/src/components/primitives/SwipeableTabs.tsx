@@ -66,6 +66,7 @@ export function SwipeableTabs<T extends string>({ values, value, onChange, posit
     const requestedIndex = useSharedValue(index);
     const gestureRequests = useRef<{ index: number; at: number }[]>([]);
     const [visited, setVisited] = useState<ReadonlySet<number>>(() => new Set([index]));
+    const [measured, setMeasured] = useState(false);
 
     if (!visited.has(index)) setVisited(new Set(visited).add(index));
 
@@ -134,12 +135,14 @@ export function SwipeableTabs<T extends string>({ values, value, onChange, posit
     });
 
     const rowStyle = useAnimatedStyle(() => ({
-        opacity: pageWidth.get() > 0 ? 1 : 0,
         transform: [{ translateX: -position.get() * pageWidth.get() }],
     }));
 
     const onLayout = (e: LayoutChangeEvent) => {
-        pageWidth.set(e.nativeEvent.layout.width);
+        const width = e.nativeEvent.layout.width;
+        if (width === pageWidth.get()) return;
+        pageWidth.set(width);
+        if (width > 0 && !measured) setMeasured(true);
     };
 
     const pageShare = `${100 / values.length}%` as const;
@@ -150,7 +153,7 @@ export function SwipeableTabs<T extends string>({ values, value, onChange, posit
         <SwipeTabsGestureContext.Provider value={pan}>
             <GestureDetector gesture={pan}>
                 <View onLayout={onLayout} style={{ marginHorizontal: -PAGE_GAP / 2 }} className={twMerge("overflow-hidden", className)}>
-                    <Animated.View style={[{ flexDirection: "row", width: `${values.length * 100}%`, flexGrow: 1, flexShrink: 1 }, rowStyle]}>
+                    <Animated.View style={[{ flexDirection: "row", width: `${values.length * 100}%`, flexGrow: 1, flexShrink: 1, opacity: measured ? 1 : 0 }, rowStyle]}>
                         {values.map((pageValue, i) => (
                             <View
                                 key={pageValue}

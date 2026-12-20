@@ -1,4 +1,5 @@
-import { FlatList, RefreshControl, Text, View } from "react-native";
+import { Fragment } from "react";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
 import type { LotteryResult } from "@idlerpg/shared";
 import { useStore } from "@/lib/store";
 import { loadLottery, lotteryStore } from "@/stores/lottery";
@@ -48,22 +49,25 @@ export default function LotteryView() {
     if (!lottery) return <LoadState failed={status === "error"} errorMessage="Couldn't load the lottery." onRetry={onRefresh} />;
 
     return (
-        <FlatList
-            data={lottery.history}
-            keyExtractor={(result) => result.id}
+        <ScrollView
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
             contentContainerClassName="gap-2"
-            ListHeaderComponent={
-                <View className="gap-2">
-                    {lottery.current
-                        ? <CurrentLotteryCard lottery={lottery.current} />
-                        : <Card><EmptyState title="No lottery is running" hint="A new lottery starts every week." /></Card>}
-                    <SectionHeading>Recent draws</SectionHeading>
-                </View>
-            }
-            renderItem={({ item }) => <Card variant="default" className="p-0"><LotteryResultRow result={item} /></Card>}
-            ListEmptyComponent={<EmptyState title="No lotteries have been drawn yet" />}
-        />
+        >
+            {lottery.current
+                ? <CurrentLotteryCard lottery={lottery.current} />
+                : <Card><EmptyState title="No lottery is running" hint="A new lottery starts every week." /></Card>}
+            <SectionHeading>Recent draws</SectionHeading>
+            <View className="overflow-hidden rounded-md border border-border bg-surface">
+                {lottery.history.length === 0
+                    ? <EmptyState title="No lotteries have been drawn yet" />
+                    : lottery.history.map((result, index) => (
+                        <Fragment key={result.id}>
+                            {index > 0 && <View className="h-px bg-border" />}
+                            <LotteryResultRow result={result} />
+                        </Fragment>
+                    ))}
+            </View>
+        </ScrollView>
     );
 }

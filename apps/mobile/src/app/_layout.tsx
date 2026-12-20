@@ -11,6 +11,7 @@ import { ToastHost } from '@/components/primitives/Toast';
 import { GameBootstrap } from '@/providers/GameBootstrap';
 import { useAppGate, useIntroFlag } from '@/providers/useAppGate';
 import { loadHapticsPreference } from '@/stores/haptics';
+import { loadCompactToastsPreference, loadToastsPreference } from '@/stores/toasts';
 import { loadPlayerCardExpanded } from '@/stores/playerCard';
 import { loadGlobalEffectsExpanded } from '@/stores/globalEffectsCard';
 
@@ -37,6 +38,8 @@ function RootNavigator() {
 
     useEffect(() => {
         loadHapticsPreference();
+        loadToastsPreference();
+        loadCompactToastsPreference();
         loadPlayerCardExpanded();
         loadGlobalEffectsExpanded();
     }, []);

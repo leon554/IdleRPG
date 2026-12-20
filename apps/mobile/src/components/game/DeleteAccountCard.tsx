@@ -3,7 +3,6 @@ import { Text, View } from 'react-native'
 import { useAuth } from '@/providers/AuthProvider'
 import { errorMessage } from '@/lib/api-service-layer/errors'
 import { Button } from '../primitives/Button'
-import { Card } from '../primitives/Card'
 import { Modal, ModalFooter } from '../primitives/Modal'
 import { TextBox } from '../primitives/TextBox'
 import { toast } from '../primitives/Toast'
@@ -32,13 +31,13 @@ export default function DeleteAccountCard() {
     }
 
     return (
-        <Card className='gap-4' variant='none'>
+        <>
             <Button
                 title="Delete account"
                 onPress={() => setOpen(true)}
-                size="md"
-                fullWidth
+                size="sm"
                 variant="danger"
+                className='flex-1'
             />
 
             <Modal visible={open} onClose={close} title='Delete account?' className='gap-3'>
@@ -76,6 +75,6 @@ export default function DeleteAccountCard() {
                     </View>
                 </ModalFooter>
             </Modal>
-        </Card>
+        </>
     )
 }

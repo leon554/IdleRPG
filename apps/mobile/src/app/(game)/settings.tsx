@@ -9,6 +9,8 @@ import PageHeader from '@/components/primitives/PageHeader'
 import ProfileSettings from '@/components/game/profile/ProfileSettings'
 import HapticsToggle from '@/components/game/HapticsToggle'
 import NotificationsSetting from '@/components/game/NotificationsSetting'
+import ToastsToggle from '@/components/game/ToastsToggle'
+import CompactToastsToggle from '@/components/game/CompactToastsToggle'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
@@ -29,10 +31,14 @@ export default function settings() {
             <Section title='Preferences'>
                 <HapticsToggle/>
                 <View className='border-t border-border h-1 mt-1'></View>
+                <ToastsToggle/>
+                <View className='border-t border-border h-1 mt-1'></View>
+                <CompactToastsToggle/>
+                <View className='border-t border-border h-1 mt-1'></View>
                 <NotificationsSetting/>
             </Section>
             <Section title='Account'>
-                <View className='gap-2'>
+                <View className='flex-row gap-2'>
                     <LogoutCard/>
                     <DeleteAccountCard/>
                 </View>

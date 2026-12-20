@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Animated, Pressable, Text, View, useWindowDimensions } from "react-native";
 import { useIsFocused } from "expo-router";
 import { createStore, useStore } from "@/lib/store";
+import { compactToastsStore } from "@/stores/toasts";
 
 type CompactToastOptions = { duration?: number };
 type CompactToastItem = { id: number; message: React.ReactNode; expiresAt: number };
@@ -19,6 +20,7 @@ let nextHostId = 1;
 
 export const compactToast = {
     show: (message: React.ReactNode, opts?: CompactToastOptions) => {
+        if (!compactToastsStore.getState().value) return;
         if (compactToastStore.getState().hostIds.length === 0) return;
         const expiresAt = Date.now() + (opts?.duration ?? DEFAULT_DURATION_MS);
         compactToastStore.setState({ item: { id: nextId++, message, expiresAt } });

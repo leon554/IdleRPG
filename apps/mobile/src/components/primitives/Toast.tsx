@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { haptics } from "@/lib/haptics";
+import { toastsStore } from "@/stores/toasts";
+import { SCREEN_GUTTER } from "./Screen";
 
 type ToastType = "success" | "error" | "warning" | "info";
 type ToastOptions = { duration?: number };
@@ -32,6 +34,7 @@ const DEFAULT_DURATION: Record<ToastType, number> = {
 
 function emit(type: ToastType, message: ToastMessage, opts?: ToastOptions) {
     if (type !== "info") haptics[type]();
+    if (!toastsStore.getState().value && (type === "success" || type === "info")) return;
     listeners[listeners.length - 1]?.({ id: nextId++, type, message, duration: opts?.duration ?? DEFAULT_DURATION[type] });
 }
 
@@ -99,8 +102,8 @@ export function ToastHost({ active = true }: { active?: boolean } = {}) {
             style={{
                 position: "absolute",
                 top: insets.top + 8,
-                left: 16,
-                right: 16,
+                left: SCREEN_GUTTER,
+                right: SCREEN_GUTTER,
                 zIndex: 9999,
                 elevation: 9999,
                 opacity,

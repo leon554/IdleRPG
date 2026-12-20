@@ -2,7 +2,6 @@ import { toast } from '../primitives/Toast'
 import { useAuth } from '@/providers/AuthProvider'
 import { errorMessage } from '@/lib/api-service-layer/errors'
 import { Button } from '../primitives/Button'
-import { Card } from '../primitives/Card'
 
 export default function LogoutCard() {
     const auth = useAuth()
@@ -16,15 +15,12 @@ export default function LogoutCard() {
     }
 
     return (
-        <Card className='gap-4 flex-row justify-between items-center' variant='none'>
-
-            <Button
-                title="Log out"
-                onPress={logOut}
-                size="md"
-                fullWidth
-                variant="secondary"
-            />
-        </Card>
+        <Button
+            title="Log out"
+            onPress={logOut}
+            size="sm"
+            variant="secondary"
+            className='flex-1'
+        />
     )
 }

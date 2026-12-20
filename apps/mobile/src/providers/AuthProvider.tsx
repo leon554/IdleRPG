@@ -2,6 +2,8 @@ import { clearToken, getToken, saveToken } from "@/auth/token";
 import { unregisterPush } from "@/lib/push";
 import { getAuthState } from "@/auth/util";
 import { request, setAccountStatusHandler, setUnauthorizedHandler } from "@/lib/api-service-layer/util";
+import { isApiError } from "@/lib/api-service-layer/errors";
+import { loadInventory, setInventoryGold } from "@/stores/inventory";
 import { AuthState, User, type BanFields, type UpdateProfileStringRequest, type UpdateProfileStringResult } from "@idlerpg/shared";
 import {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode,} from "react";
 
@@ -141,11 +143,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const updateProfileString = useCallback(async (profileString: string) => {
         const body: UpdateProfileStringRequest = { profileString };
-        const result = await request<UpdateProfileStringResult>("/auth/profile-string", {
-            method: "PATCH",
-            body: JSON.stringify(body),
-        });
-        setUser((prev) => (prev ? { ...prev, profileString: result.profileString } : prev));
+        try {
+            const result = await request<UpdateProfileStringResult>("/auth/profile-string", {
+                method: "PATCH",
+                body: JSON.stringify(body),
+            });
+            setUser((prev) => (prev ? { ...prev, profileString: result.profileString } : prev));
+            setInventoryGold(result.gold);
+        } catch (error) {
+            if (isApiError(error, "not_enough_gold")) await loadInventory().catch(() => {});
+            throw error;
+        }
     }, []);
 
     const value = useMemo<AuthContextType>(

@@ -42,6 +42,7 @@ const MESSAGES = {
     inventory_space_maxed: "Your inventory is already at its maximum size.",
     duplicate_user: "The same player was listed more than once.",
     negative_gold_amount: "Gold amounts can't be negative.",
+    avatar_unchanged: "That's already your avatar.",
     slot_not_found: "That gear slot doesn't exist.",
     equipment_wrong_slot: "That item doesn't fit this slot.",
     slot_locked_by_task: "You can't change gear in this category while a task is running.",

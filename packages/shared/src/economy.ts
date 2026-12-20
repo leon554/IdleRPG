@@ -14,6 +14,7 @@ export const GOLD_LEDGER_TYPES = [
     "market-purchase",
     "market-sale",
     "market-swap-fee",
+    "avatar-change",
 ] as const;
 
 export type GoldLedgerType = (typeof GOLD_LEDGER_TYPES)[number];
@@ -34,6 +35,7 @@ export const GOLD_FLOW_CATEGORY: Record<GoldLedgerType, GoldFlowCategory> = {
     "market-purchase": "transfer",
     "market-sale": "transfer",
     "market-swap-fee": "sunk",
+    "avatar-change": "sunk",
 };
 
 export const GOLD_LEDGER_LABELS: Record<GoldLedgerType, string> = {
@@ -50,6 +52,7 @@ export const GOLD_LEDGER_LABELS: Record<GoldLedgerType, string> = {
     "market-purchase": "Market purchases",
     "market-sale": "Market sales",
     "market-swap-fee": "Conversion fees",
+    "avatar-change": "Avatar changes",
 };
 
 export const ECONOMY_RANGE_DAYS = [7, 30, 90] as const;

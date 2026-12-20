@@ -379,6 +379,13 @@
       "when": 1797723714469,
       "tag": "0053_lean_unicorn",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1797725306659,
+      "tag": "0054_avatar_change_ledger",
+      "breakpoints": true
     }
   ]
 }

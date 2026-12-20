@@ -24,6 +24,8 @@ export const PRICE_RANGE_CONFIG: Record<PriceRange, { lookbackMs: number | null;
 };
 
 
+export const AVATAR_CHANGE_PRICE = 50_000;
+
 export const INVENTORY_SPACE_STEP = 5;
 
 const SLOT_PRICE = {

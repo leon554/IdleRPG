@@ -60,7 +60,7 @@ export type User = BanFields & {
 export type AuthState = "Logged-Out" | "Signed-In-Email-Verified" | "Signed-In-Email-Not-Verified" | "Signed-In-Banned"
 
 export type UpdateProfileStringRequest = { profileString: string };
-export type UpdateProfileStringResult = { profileString: string };
+export type UpdateProfileStringResult = { profileString: string; gold: number };
 
 export type GatheringGroup = {
     id: string,

@@ -34,7 +34,7 @@ export function ClaimedItemNotificationList({ items, xp, overCapacity = false, c
                     </Card>
                 ))}
                 <View
-                    className="w-fit rounded-md bg-surfaceRaised h-14 border border-border items-center justify-center"
+                    className="w-fit rounded-md bg-surfaceRaised h-16 border grow border-border items-center justify-center"
                 >
                     <Text className="text-xs font-semibold text-textSecondary px-3 p-1 ">
                         +{GameDataUtil.formatCompactNumber(xp)} XP

@@ -1,7 +1,7 @@
 export { ACTIONS } from "./actions.js";
 export { BALANCE } from "./balance.js";
 export { CATEGORIES, type CategoryId } from "./categories.js";
-export { getSlotPrice as slotPrice, INVENTORY_SPACE_STEP, LISTING_TAX, listingFee, LOTTERY_WINNER_SHARE, lotteryPrizePool, lotteryWinnerCount, PRICE_RANGE_CONFIG, PRICE_RANGES, unitSellPrice, type PriceRange } from "./economy.js";
+export { AVATAR_CHANGE_PRICE, getSlotPrice as slotPrice, INVENTORY_SPACE_STEP, LISTING_TAX, listingFee, LOTTERY_WINNER_SHARE, lotteryPrizePool, lotteryWinnerCount, PRICE_RANGE_CONFIG, PRICE_RANGES, unitSellPrice, type PriceRange } from "./economy.js";
 export {
     consolidateDuplicateEffects,
     EFFECT_IDS,

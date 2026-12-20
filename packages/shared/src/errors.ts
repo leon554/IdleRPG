@@ -39,6 +39,7 @@ export const ERROR_CODES = [
   "inventory_space_maxed",
   "duplicate_user",
   "negative_gold_amount",
+  "avatar_unchanged",
 
   "slot_not_found",
   "equipment_wrong_slot",

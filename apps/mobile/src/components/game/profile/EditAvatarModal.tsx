@@ -1,8 +1,11 @@
-import { useState } from 'react'
-import { View } from 'react-native'
-import { withRandomColor, withRandomShape } from '@idlerpg/shared'
+import { useEffect, useState } from 'react'
+import { Text, View } from 'react-native'
+import { AVATAR_CHANGE_PRICE, withRandomColor, withRandomShape } from '@idlerpg/shared'
 import { useAuth } from '@/providers/AuthProvider'
 import { errorMessage } from '@/lib/api-service-layer/errors'
+import { useStore } from '@/lib/store'
+import { inventoryStore, loadInventory, selectGold } from '@/stores/inventory'
+import { GameDataUtil } from '@/util/game-data-util'
 import { Modal, ModalFooter } from '@/components/primitives/Modal'
 import { Button } from '@/components/primitives/Button'
 import { PixelCircle } from '@/components/primitives/PixelCircle'
@@ -26,8 +29,16 @@ function AvatarEditor({ onSaved }: { onSaved: () => void }) {
     const savedProfileString = auth.user?.profileString ?? ''
     const [draft, setDraft] = useState(savedProfileString)
     const [saving, setSaving] = useState(false)
+    const gold = useStore(inventoryStore, selectGold)
+    const inventoryReady = useStore(inventoryStore, (s) => s.status === 'ready')
+
+    useEffect(() => {
+        if (!inventoryReady) loadInventory().catch(() => {})
+    }, [inventoryReady])
 
     const hasChanges = draft !== savedProfileString
+    const canAfford = gold >= AVATAR_CHANGE_PRICE
+    const price = GameDataUtil.formatCompactNumber(AVATAR_CHANGE_PRICE)
 
     const save = async () => {
         setSaving(true)
@@ -61,12 +72,17 @@ function AvatarEditor({ onSaved }: { onSaved: () => void }) {
                     />
                 </View>
                 <Button
-                    title='Save avatar'
+                    title={`Save · ${price} gold`}
                     fullWidth
                     loading={saving}
-                    disabled={!hasChanges}
+                    disabled={!hasChanges || !canAfford}
                     onPress={save}
                 />
+                {inventoryReady && !canAfford && (
+                    <Text className='text-textMuted text-xs text-center'>
+                        Not enough gold. You need {price} to change your avatar.
+                    </Text>
+                )}
             </ModalFooter>
         </View>
     )

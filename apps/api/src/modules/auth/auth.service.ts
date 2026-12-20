@@ -1,4 +1,4 @@
-import type { AuthUser, UpdateProfileStringResult } from "@idlerpg/shared";
+import { AVATAR_CHANGE_PRICE, type AuthUser, type UpdateProfileStringResult } from "@idlerpg/shared";
 import { withTransaction } from "../../db/transaction.js";
 import { isUniqueViolation } from "../../db/helpers.js";
 import { badRequest, conflict, forbidden, HttpError, notFound, tooManyRequests, unauthorized } from "../../http/errors.js";
@@ -150,8 +150,16 @@ export async function getUser(userId: string) {
 }
 
 export async function updateProfileString(userId: string, profileString: string): Promise<UpdateProfileStringResult> {
-    await authRepo.updateProfileString(userId, profileString);
-    return { profileString };
+    return withTransaction(async (tx) => {
+        const user = await authRepo.findUserById(userId, tx);
+        if (!user) throw unauthorized();
+        if (user.profileString === profileString) throw conflict("avatar_unchanged");
+
+        const { remainingGold } = await inventoryService.takeGold(userId, AVATAR_CHANGE_PRICE, { type: "avatar-change" }, tx);
+        await authRepo.updateProfileString(userId, profileString, tx);
+
+        return { profileString, gold: remainingGold };
+    });
 }
 
 export async function sendNewEmailVerificationCode(user: AuthUser){

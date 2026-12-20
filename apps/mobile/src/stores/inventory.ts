@@ -28,6 +28,13 @@ export const addManualInventoryLoadData = (inventory: Inventory) => {
     inventoryStore.setState({ inventory, status: "ready" });
 }
 
+export const setInventoryGold = (gold: number) => {
+    const { inventory } = inventoryStore.getState();
+    if (inventory) inventoryStore.setState({ inventory: { ...inventory, gold } });
+};
+
+export const selectGold = (s: InventoryState) => s.inventory?.gold ?? 0;
+
 export const sellStack = async (stack: ItemStack, quantity: number): Promise<VendorSellResult> => {
     inventoryStore.setState({ selling: true });
     try {

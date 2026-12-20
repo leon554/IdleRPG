@@ -20,6 +20,7 @@ export const FLOW_COLORS: Partial<Record<GoldLedgerType, string>> = {
     "inventory-upgrade": "#0aac23",
     "lottery-ticket": "#9887ef",
     "account-deleted": "#eb6263",
+    "avatar-change": "#c2a1f5",
 };
 
 export const STATUS_COLORS = {

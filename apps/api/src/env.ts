@@ -39,6 +39,17 @@ function corsOrigins(): string[] {
     return value.split(',').map((o) => o.trim()).filter(Boolean);
 }
 
+export type EmailConfig = { resendApiKey: string; from: string };
+
+function emailConfig(): EmailConfig | undefined {
+    const resendApiKey = process.env.RESEND_API_KEY?.trim() || undefined;
+    const from = process.env.EMAIL_FROM?.trim() || undefined;
+    if (isProduction && !resendApiKey) throw new Error('RESEND_API_KEY must be set in production so players receive their email codes');
+    if (!resendApiKey) return undefined;
+    if (!from) throw new Error('EMAIL_FROM must be set when RESEND_API_KEY is set, e.g. "Idlesmith <noreply@idlesmith.app>"');
+    return { resendApiKey, from };
+}
+
 export const env = {
     port: Number(process.env.API_PORT ?? 3000),
     databaseUrl: required('DATABASE_URL'),
@@ -48,4 +59,5 @@ export const env = {
     isProduction,
     logLevel: logLevel(),
     expoAccessToken: process.env.EXPO_ACCESS_TOKEN?.trim() || undefined,
+    email: emailConfig(),
 };

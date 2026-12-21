@@ -11,6 +11,7 @@ export const ERROR_CODES = [
   "wrong_code",
   "code_expired",
   "invalid_or_expired_code",
+  "email_unavailable",
   "invalid_credentials",
   "already_verified",
   "wrong_password",

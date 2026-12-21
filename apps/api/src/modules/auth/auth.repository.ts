@@ -17,8 +17,13 @@ export async function findUserById(userId: string, conn: Connection = db) {
     return firstOrNull(rows)
 }
 
-export async function findUserIdByEmail(email: string, conn: Connection = db) {
-    const rows = await conn.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+export async function findUserEmailById(userId: string, conn: Connection = db) {
+    const rows = await conn.select({ id: users.id, email: users.email }).from(users).where(eq(users.id, userId)).limit(1);
+    return firstOrNull(rows)
+}
+
+export async function findUserByEmail(email: string, conn: Connection = db) {
+    const rows = await conn.select({ id: users.id, email: users.email }).from(users).where(eq(users.email, email)).limit(1);
     return firstOrNull(rows)
 }
 
@@ -83,7 +88,8 @@ export async function insertEmailVerification(
     values: { userId: string; purpose: Purpose; tokenHash: string; expiresAt: Date },
     conn: Connection = db,
 ) {
-    await conn.insert(emailVerification).values(values);
+    const [row] = await conn.insert(emailVerification).values(values).returning({ id: emailVerification.id });
+    return row;
 }
 
 export async function findLatestEmailVerification(userId: string, purpose: Purpose, unexpiredAt?: Date, conn: Connection = db) {

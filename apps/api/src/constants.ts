@@ -25,6 +25,11 @@ export const AUTH = {
     MAX_EMAIL_CODE_ATTEMPTS: 5,
 } as const;
 
+export const EMAIL = {
+    SEND_TIMEOUT_MS: 10_000,
+    SUPPORT_ADDRESS: "support@idlesmith.app",
+} as const;
+
 export const RATE_LIMITS = {
     GLOBAL_PER_IP: { windowMS: MINUTE_MS, maxRequests: 600 },
     EMAIL_PER_IP: { windowMS: MINUTE_MS, maxRequests: 5 },

@@ -1,7 +1,7 @@
 import { AVATAR_CHANGE_PRICE, type AuthUser, type UpdateProfileStringResult } from "@idlerpg/shared";
 import { withTransaction } from "../../db/transaction.js";
 import { isUniqueViolation } from "../../db/helpers.js";
-import { badRequest, conflict, forbidden, HttpError, notFound, tooManyRequests, unauthorized } from "../../http/errors.js";
+import { badRequest, conflict, forbidden, HttpError, notFound, serviceUnavailable, tooManyRequests, unauthorized } from "../../http/errors.js";
 import { Util } from "../../util/generalUtil/util.js";
 import { AUTH, EmailVerificationPurpose } from "../../constants.js";
 import {
@@ -13,23 +13,31 @@ import * as inventoryService from "../inventory/inventory.service.js";
 import type { Purpose } from "./auth.types.js";
 import { env } from "../../env.js";
 import { getLogger } from "../../logging/requestContext.js";
+import { sendEmail } from "../../email/email.js";
+import { emailCodeMessage } from "./auth.emails.js";
 
 const PURPOSE = EmailVerificationPurpose.EmailVerification;
 const DUMMY_HASH = await hashPassword("timing-safety-placeholder");
 
 
-function logDevEmailCode(purpose: Purpose, emailCode: string, userId?: string) {
+function logDevEmailCode(purpose: Purpose, emailCode: string, userId: string) {
     if (env.isProduction) return;
     getLogger().debug({ purpose, userId, devCode: emailCode }, "email code issued");
+}
+
+async function deliverEmailCode(user: { id: string; email: string }, purpose: Purpose, emailCode: string) {
+    logDevEmailCode(purpose, emailCode, user.id);
+    await sendEmail(emailCodeMessage(user.email, purpose, emailCode));
 }
 
 export async function signUp(data: { userName: string; email: string; password: string; profileString: string }) {
     const passwordHash = await hashPassword(data.password);
     const sessionToken = generateSessionToken();
     const emailCode = generateEmailCode();
+    let userId: string;
 
     try {
-        await withTransaction(async (tx) => {
+        userId = await withTransaction(async (tx) => {
             const user = await authRepo.insertUser({
                 userName: data.userName,
                 email: data.email,
@@ -49,6 +57,8 @@ export async function signUp(data: { userName: string; email: string; password: 
                 tokenHash: hashEmailCode(emailCode),
                 expiresAt: new Date(Date.now() + AUTH.EMAIL_CODE_EXPIRATION_MS),
             }, tx);
+
+            return user.id;
         });
     } catch (err) {
         if (isUniqueViolation(err, "users_email_unique")) throw conflict("email_taken");
@@ -56,7 +66,11 @@ export async function signUp(data: { userName: string; email: string; password: 
         throw err;
     }
 
-    logDevEmailCode(PURPOSE, emailCode);
+    try {
+        await deliverEmailCode({ id: userId, email: data.email }, PURPOSE, emailCode);
+    } catch (err) {
+        getLogger().error({ err, userId, purpose: PURPOSE }, "verification email failed at sign-up");
+    }
 
     return { token: sessionToken };
 }
@@ -87,11 +101,11 @@ export function sendForgotPasswordEmailCode(email: string) {
 }
 
 async function issuePasswordResetCode(email: string) {
-    const user = await authRepo.findUserIdByEmail(email);
+    const user = await authRepo.findUserByEmail(email);
     if (!user) return;
 
     try {
-        await sendNewEmailCode(user.id, EmailVerificationPurpose.PasswordReset);
+        await sendNewEmailCode(user, EmailVerificationPurpose.PasswordReset);
     } catch (err) {
         if (err instanceof HttpError && err.code === "resend_cooldown") return;
         throw err;
@@ -101,7 +115,7 @@ async function issuePasswordResetCode(email: string) {
 export async function resetPassword(email: string, code: string, password: string) {
     const invalidCode = badRequest("invalid_or_expired_code");
 
-    const user = await authRepo.findUserIdByEmail(email);
+    const user = await authRepo.findUserByEmail(email);
     if (!user) throw invalidCode;
 
     const attempt = await authRepo.claimEmailCodeAttempt(
@@ -164,12 +178,14 @@ export async function updateProfileString(userId: string, profileString: string)
 
 export async function sendNewEmailVerificationCode(user: AuthUser){
     if (user.emailVerifiedAt) throw conflict("already_verified");
-    return sendNewEmailCode(user.id, EmailVerificationPurpose.EmailVerification)
+    const recipient = await authRepo.findUserEmailById(user.id);
+    if (!recipient) throw unauthorized();
+    return sendNewEmailCode(recipient, EmailVerificationPurpose.EmailVerification)
 }
 
-async function sendNewEmailCode(userId: string, purpose: Purpose) {
+async function sendNewEmailCode(user: { id: string; email: string }, purpose: Purpose) {
     const now = Date.now();
-    const latest = await authRepo.findLatestEmailVerification(userId, purpose);
+    const latest = await authRepo.findLatestEmailVerification(user.id, purpose);
 
     if (latest) {
         const waitMs = latest.createdAt.getTime() + AUTH.EMAIL_CODE_RESEND_COOLDOWN_MS - now;
@@ -180,17 +196,23 @@ async function sendNewEmailCode(userId: string, purpose: Purpose) {
 
     const emailCode = generateEmailCode();
 
-    await withTransaction(async (tx) => {
-        await authRepo.deleteEmailVerifications(userId, purpose, tx);
-        await authRepo.insertEmailVerification({
-            userId,
+    const verification = await withTransaction(async (tx) => {
+        await authRepo.deleteEmailVerifications(user.id, purpose, tx);
+        return authRepo.insertEmailVerification({
+            userId: user.id,
             purpose,
             tokenHash: hashEmailCode(emailCode),
             expiresAt: new Date(now + AUTH.EMAIL_CODE_EXPIRATION_MS),
         }, tx);
     });
 
-    logDevEmailCode(purpose, emailCode, userId);
+    try {
+        await deliverEmailCode(user, purpose, emailCode);
+    } catch (err) {
+        getLogger().error({ err, userId: user.id, purpose }, "email code delivery failed");
+        await authRepo.deleteEmailVerificationById(verification.id);
+        throw serviceUnavailable("email_unavailable");
+    }
 
     return { sent: true, retryAfter: AUTH.EMAIL_CODE_RESEND_COOLDOWN_MS / 1000 };
 }

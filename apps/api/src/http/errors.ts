@@ -19,3 +19,4 @@ export const forbidden = (code: ErrorCode, details?: ErrorDetails) => new HttpEr
 export const notFound = (code: ErrorCode, details?: ErrorDetails) => new HttpError(404, code, details);
 export const conflict = (code: ErrorCode, details?: ErrorDetails) => new HttpError(409, code, details);
 export const tooManyRequests = (code: ErrorCode = "rate_limited", details?: ErrorDetails) => new HttpError(429, code, details);
+export const serviceUnavailable = (code: ErrorCode, details?: ErrorDetails) => new HttpError(503, code, details);

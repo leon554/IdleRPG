@@ -138,14 +138,15 @@ Written from what the code actually stores:
 - **What's deleted:** your account, inventory, gold, equipment, progress, quests, notifications and push tokens.
 - **What's kept:** anonymous trade history, no longer linked to you.
 
-## 4. Deploy (Cloudflare Pages)
+## 4. Deploy (Cloudflare Workers, static assets)
 
-1. Cloudflare → Workers & Pages → Create → Pages → connect the GitHub repo.
-2. Build command: `npm run build -w apps/site`. Output folder: `apps/site/dist`.
-3. Custom domains: `idlesmith.app` and `www.idlesmith.app`, with a Cloudflare redirect rule sending `www` to the main domain.
-4. Every push to `main` deploys automatically, and pull requests get preview URLs.
-5. Email isn't affected: Cloudflare Email Routing and Resend use MX/TXT records, while Pages only adds the web records.
-6. `public/_headers`: security headers (HSTS, no framing, a strict content security policy).
+1. Cloudflare → Workers & Pages → Create → Import a repository → `leon554/IdleRPG`.
+2. Project name: `idlesmith` (must match `name` in `apps/site/wrangler.jsonc`).
+3. Build command: `npm run build -w apps/site`. Deploy command: `npx wrangler deploy --config apps/site/wrangler.jsonc`. Preview command: `npx wrangler versions upload --config apps/site/wrangler.jsonc`. Root directory empty. Build variable `NODE_VERSION=22`.
+4. `wrangler.jsonc` serves `apps/site/dist` and answers unknown paths with `index.html`, so links like `/privacy` work when opened directly.
+5. Custom domains: `idlesmith.app` and `www.idlesmith.app`, with a Cloudflare redirect rule sending `www` to the main domain.
+6. Every push to `main` deploys automatically. Email isn't affected: Email Routing and Resend use MX/TXT records.
+7. `public/_headers`: security headers (HSTS, no framing, a strict content security policy).
 
 ## 5. After the site is live
 

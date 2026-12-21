@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { AuthCard } from "./AuthCard";
 import { AuthLink } from "./AuthLink";
+import { LegalAgreement } from "./LegalAgreement";
 import { EmailField, NewPasswordFields } from "./AuthFields";
 import { Button } from "../primitives/Button";
 import { TextBox, TextBoxRef } from "../primitives/TextBox";
@@ -65,6 +66,8 @@ export function SignupCard() {
                 disabled={!canSubmit}
                 onPress={submit}
             />
+
+            <LegalAgreement/>
 
             <AuthLink prompt="Already have an account?" label="Log in" href="/login"/>
         </AuthCard>

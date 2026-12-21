@@ -11,6 +11,7 @@ import HapticsToggle from '@/components/game/HapticsToggle'
 import NotificationsSetting from '@/components/game/NotificationsSetting'
 import ToastsToggle from '@/components/game/ToastsToggle'
 import CompactToastsToggle from '@/components/game/CompactToastsToggle'
+import HelpLinks from '@/components/game/HelpLinks'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
@@ -36,6 +37,9 @@ export default function settings() {
                 <CompactToastsToggle/>
                 <View className='border-t border-border h-1 mt-1'></View>
                 <NotificationsSetting/>
+            </Section>
+            <Section title='Help & legal'>
+                <HelpLinks/>
             </Section>
             <Section title='Account'>
                 <View className='flex-row gap-2'>

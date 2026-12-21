@@ -22,10 +22,36 @@ sed -i \
 systemctl enable --now dnf-automatic.timer
 
 install -d -m 700 "$APP_DIR"
-for file in deploy.sh compose.yml; do
+for file in deploy.sh compose.yml backup.sh restore.sh; do
     curl -fsSL "https://raw.githubusercontent.com/$REPOSITORY/main/deploy/ec2/$file" -o "$APP_DIR/$file"
 done
-chmod 700 "$APP_DIR/deploy.sh"
+chmod 700 "$APP_DIR"/*.sh
+
+cat >/etc/systemd/system/idlesmith-backup.service <<UNIT
+[Unit]
+Description=Idlesmith nightly database backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=$APP_DIR/backup.sh daily
+UNIT
+
+cat >/etc/systemd/system/idlesmith-backup.timer <<UNIT
+[Unit]
+Description=Run the Idlesmith database backup every night
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 Australia/Sydney
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now idlesmith-backup.timer
 
 docker compose version
 echo "idlesmith bootstrap complete"

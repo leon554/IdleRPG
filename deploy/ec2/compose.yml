@@ -8,6 +8,39 @@ x-logging: &cloudwatch
     tag: "{{.Name}}-{{.ID}}"
 
 services:
+  db:
+    image: postgres:16-alpine
+    container_name: idlesmith-db
+    env_file: db.env
+    environment:
+      POSTGRES_USER: idlesmith
+      POSTGRES_DB: idlesmith
+    command:
+      - postgres
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - effective_cache_size=1GB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - max_connections=50
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    shm_size: 256m
+    stop_grace_period: 60s
+    restart: unless-stopped
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U idlesmith -d idlesmith"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging: *cloudwatch
+
   api:
     image: ${API_IMAGE:?}
     container_name: idlesmith-api
@@ -15,6 +48,9 @@ services:
     restart: unless-stopped
     mem_limit: 1g
     logging: *cloudwatch
+    depends_on:
+      db:
+        condition: service_healthy
 
   cloudflared:
     image: cloudflare/cloudflared:latest
@@ -28,3 +64,6 @@ services:
     depends_on:
       api:
         condition: service_healthy
+
+volumes:
+  pgdata:

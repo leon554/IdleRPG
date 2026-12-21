@@ -86,7 +86,7 @@ jobs:
           IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ env.TAG }}
           FILES_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ steps.commit.outputs.sha }}/deploy/ec2
         run: |
-          command="set -e; install -d -m 700 /opt/idlesmith; cd /opt/idlesmith; for f in deploy.sh compose.yml; do curl -fsSL '$FILES_URL/'\$f -o \$f; done; chmod 700 deploy.sh; ./deploy.sh '$IMAGE' '$AWS_REGION'"
+          command="set -e; install -d -m 700 /opt/idlesmith; cd /opt/idlesmith; for f in deploy.sh compose.yml backup.sh restore.sh; do curl -fsSL '$FILES_URL/'\$f -o \$f; done; chmod 700 ./*.sh; ./deploy.sh '$IMAGE' '$AWS_REGION'"
           jq -n --arg command "$command" '{commands: [$command], executionTimeout: ["900"]}' > parameters.json
 
           command_id="$(aws ssm send-command \

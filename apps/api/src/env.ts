@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { config } from 'dotenv';
 
@@ -34,9 +35,48 @@ const DEFAULT_CORS_ORIGINS = ['http://localhost:8081', 'http://localhost:5173'];
 
 function corsOrigins(): string[] {
     const value = process.env.CORS_ORIGINS?.trim();
+    if (!value && isProduction) throw new Error('CORS_ORIGINS must be set in production, e.g. "https://admin.idlesmith.app"');
     if (!value) return DEFAULT_CORS_ORIGINS;
     if (value === '*') throw new Error('CORS_ORIGINS=* allows every website to call the API from a signed-in browser; list the allowed origins instead');
     return value.split(',').map((o) => o.trim()).filter(Boolean);
+}
+
+const MIN_PRODUCTION_CODE_SECRET_LENGTH = 32;
+
+function codeSecret(): string {
+    const value = required('CODE_SECRET');
+    if (isProduction && value.length < MIN_PRODUCTION_CODE_SECRET_LENGTH) {
+        throw new Error(`CODE_SECRET must be at least ${MIN_PRODUCTION_CODE_SECRET_LENGTH} characters in production; generate one with "openssl rand -base64 48"`);
+    }
+    return value;
+}
+
+const DATABASE_SSL_MODES = ['off', 'require', 'verify'] as const;
+type DatabaseSslMode = (typeof DATABASE_SSL_MODES)[number];
+
+export type DatabaseSsl = false | { rejectUnauthorized: boolean; ca?: string };
+
+function databaseUrl(): string {
+    const value = required('DATABASE_URL');
+    if (/[?&](sslmode|ssl)=/i.test(value)) throw new Error('Remove sslmode/ssl from DATABASE_URL; set DATABASE_SSL to off, require or verify instead');
+    return value;
+}
+
+function databaseSslMode(): DatabaseSslMode {
+    const value = process.env.DATABASE_SSL?.trim();
+    if (!value) return isProduction ? 'verify' : 'off';
+    const mode = DATABASE_SSL_MODES.find((m) => m === value);
+    if (!mode) throw new Error(`DATABASE_SSL must be one of ${DATABASE_SSL_MODES.join(', ')}`);
+    return mode;
+}
+
+function databaseSsl(): DatabaseSsl {
+    const mode = databaseSslMode();
+    if (mode === 'off') return false;
+    if (mode === 'require') return { rejectUnauthorized: false };
+    const caFile = process.env.DATABASE_SSL_CA_FILE?.trim();
+    if (!caFile) throw new Error('DATABASE_SSL=verify needs DATABASE_SSL_CA_FILE, the path to the database certificate bundle');
+    return { rejectUnauthorized: true, ca: fs.readFileSync(caFile, 'utf8') };
 }
 
 export type EmailConfig = { resendApiKey: string; from: string };
@@ -52,7 +92,9 @@ function emailConfig(): EmailConfig | undefined {
 
 export const env = {
     port: Number(process.env.API_PORT ?? 3000),
-    databaseUrl: required('DATABASE_URL'),
+    databaseUrl: databaseUrl(),
+    databaseSsl: databaseSsl(),
+    codeSecret: codeSecret(),
     enableJobs: process.env.ENABLE_JOBS !== 'false',
     trustProxy: trustProxy(),
     corsOrigins: corsOrigins(),

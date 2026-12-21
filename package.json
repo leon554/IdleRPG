@@ -17,7 +17,9 @@
     "db:push": "docker compose exec api npm run db:push -w apps/api",
     "db:seed": "docker compose exec api npm run db:seed -w apps/api",
     "admin:set-role": "docker compose exec api npm run admin:set-role -w apps/api --",
-    "dev:admin": "npm run dev -w apps/admin"
+    "dev:admin": "npm run dev -w apps/admin",
+    "prod:rehearsal": "docker compose -f docker-compose.prod.yml --profile two-instances up --build",
+    "prod:rehearsal:down": "docker compose -f docker-compose.prod.yml --profile two-instances down -v"
   },
   "devDependencies": {
     "typescript": "~6.0.3"

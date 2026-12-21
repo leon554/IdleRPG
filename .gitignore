@@ -12,4 +12,4 @@ apps/mobile/android/
 .DS_Store
 *.log
 
-IdleRPG-release-checklist.md
+IdleRPG-release-checklist.md.wrangler

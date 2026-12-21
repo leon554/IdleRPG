@@ -1,0 +1,46 @@
+name: idlesmith-prod-rehearsal
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: idlesmith
+      POSTGRES_PASSWORD: idlesmith
+      POSTGRES_DB: idlesmith
+    volumes:
+      - prod-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U idlesmith -d idlesmith"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: idlesmith-api:local
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: &api-env
+      DATABASE_URL: postgres://idlesmith:idlesmith@db:5432/idlesmith
+      DATABASE_SSL: "off"
+      CODE_SECRET: rehearsal-only-secret-not-for-production-use
+      TRUST_PROXY: "2"
+      CORS_ORIGINS: https://admin.idlesmith.app
+      RESEND_API_KEY: ${RESEND_API_KEY:-re_rehearsal_placeholder}
+      EMAIL_FROM: ${EMAIL_FROM:-Idlesmith <noreply@idlesmith.app>}
+    ports:
+      - "3002:3000"
+
+  api-second:
+    image: idlesmith-api:local
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: *api-env
+    profiles: ["two-instances"]
+
+volumes:
+  prod-pgdata:

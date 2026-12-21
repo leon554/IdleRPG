@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 import { randomBytes, createHash, randomInt, createHmac, timingSafeEqual } from "node:crypto";
 import { AUTH } from "../../constants.js";
+import { env } from "../../env.js";
 
 
 export async function hashPassword(password: string): Promise<string> {
@@ -20,15 +21,12 @@ export function hashSessionToken(token: string): string {
 }
 
 
-
-const CODE_SECRET = process.env.CODE_SECRET!;
-
 export function generateEmailCode(): string {
   return randomInt(0, 10 ** AUTH.EMAIL_CODE_DIGITS).toString().padStart(AUTH.EMAIL_CODE_DIGITS, "0");
 }
 
 export function hashEmailCode(code: string): string {
-  return createHmac("sha256", CODE_SECRET).update(code).digest("hex");
+  return createHmac("sha256", env.codeSecret).update(code).digest("hex");
 }
 
 export function emailCodesMatch(code: string, storedHash: string): boolean {

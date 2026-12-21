@@ -23,7 +23,7 @@ export function LoginPage() {
             <Card className="w-full max-w-sm">
                 <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                     <div>
-                        <h1 className="text-xl font-bold">IdleRPG Admin</h1>
+                        <h1 className="text-xl font-bold">Idlesmith Admin</h1>
                         <p className="text-sm text-textMuted">Log in with an admin account.</p>
                     </div>
                     <FormField label="Email">

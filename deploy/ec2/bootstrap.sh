@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPOSITORY="leon554/IdleRPG"
+APP_DIR="/opt/idlesmith"
+COMPOSE_VERSION="v5.8.1"
+COMPOSE_SHA256="e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce"
+
+dnf install -y docker jq dnf-automatic
+systemctl enable --now docker
+
+install -d /usr/local/lib/docker/cli-plugins
+curl -fsSL "https://github.com/docker/compose/releases/download/$COMPOSE_VERSION/docker-compose-linux-aarch64" -o /tmp/docker-compose
+echo "$COMPOSE_SHA256  /tmp/docker-compose" | sha256sum --check --quiet
+install -m 755 /tmp/docker-compose /usr/local/lib/docker/cli-plugins/docker-compose
+rm /tmp/docker-compose
+
+sed -i \
+    -e 's/^upgrade_type *=.*/upgrade_type = security/' \
+    -e 's/^apply_updates *=.*/apply_updates = yes/' \
+    /etc/dnf/automatic.conf
+systemctl enable --now dnf-automatic.timer
+
+install -d -m 700 "$APP_DIR"
+for file in deploy.sh compose.yml; do
+    curl -fsSL "https://raw.githubusercontent.com/$REPOSITORY/main/deploy/ec2/$file" -o "$APP_DIR/$file"
+done
+chmod 700 "$APP_DIR/deploy.sh"
+
+docker compose version
+echo "idlesmith bootstrap complete"

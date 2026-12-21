@@ -51,6 +51,8 @@ COPY --chown=node:node apps/api/drizzle /app/apps/api/drizzle
 WORKDIR /app/apps/api
 USER node
 
+LABEL app.idlesmith.service=api
+
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \

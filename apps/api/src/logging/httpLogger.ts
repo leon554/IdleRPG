@@ -24,7 +24,7 @@ function requestFields(req: IncomingMessage, res: ServerResponse) {
     const expressReq = req as Request;
     const route = expressReq.route ? expressReq.originalUrl.split("?")[0] : undefined;
     const userId = (res as Response).locals?.user?.id as string | undefined;
-    return { route, userId };
+    return { route, userId, ip: expressReq.ip };
 }
 
 export const httpLogger = pinoHttp({

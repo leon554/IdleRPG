@@ -15,6 +15,16 @@
       "port": 8081
     },
     {
+      "name": "site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "cwd": "apps/site",
+      "port": 4321
+    },
+    {
       "name": "admin-web",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

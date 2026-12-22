@@ -20,24 +20,44 @@ const MATCHING_SIDE = { buy: "sell", sell: "buy" } as const satisfies Record<Ord
 
 export async function createMarketListing(userId: string, orderInfo: MarketOrder, conn: Connection = db): Promise<CreateListingResult> {
     const item = parseItem(orderInfo);
+    const target = await resolveTarget(userId, orderInfo.targetUsername, conn);
 
     const result = await withTransaction(async (tx) => {
         await inventoryService.takeGold(userId, calculateListingFee(orderInfo.unitPrice, orderInfo.quantity), { type: "market-listing-fee" }, tx)
 
-        const filled = await autoFillListing(userId, item, orderInfo, tx)
+        const filled = target ? 0 : await autoFillListing(userId, item, orderInfo, tx)
         const listed = orderInfo.quantity - filled
         if (listed === 0) return { filled, listed }
 
-        const listingId = await marketRepo.createMarketListing(userId, { ...orderInfo, quantity: listed }, tx)
+        const listingId = await marketRepo.createMarketListing(userId, { ...orderInfo, quantity: listed }, target?.id ?? null, tx)
 
         if (orderInfo.orderType === "sell") await takeItems(userId, item, orderInfo.rarityId, listed, tx)
         else await inventoryService.takeGold(userId, orderInfo.unitPrice * listed, { type: "market-escrow", refId: listingId }, tx)
+
+        if (target) {
+            await notificationService.notify(target.id, "market_private_offer", {
+                listingId,
+                orderType: orderInfo.orderType,
+                item: notificationItem(orderInfo),
+                fromUserName: (await marketRepo.findUserName(userId, tx)) ?? "",
+                quantity: listed,
+                unitPrice: orderInfo.unitPrice,
+            }, tx);
+        }
 
         return { filled, listed }
     }, { conn });
 
     if (result.filled > 0) priceHistoryCache.invalidatePrefix(priceHistoryKey(item, orderInfo.rarityId));
     return result;
+}
+
+async function resolveTarget(userId: string, targetUsername: string | null | undefined, conn: Connection) {
+    if (!targetUsername) return null;
+    const target = await marketRepo.findUserByUsername(targetUsername, conn);
+    if (!target) throw notFound("target_user_not_found");
+    if (target.id === userId) throw badRequest("cannot_target_self");
+    return target;
 }
 
 async function autoFillListing(userId: string, item: ListingItem, order: MarketOrder, tx: Connection): Promise<number> {
@@ -83,9 +103,14 @@ function toActiveListing({ resource, equipment, ...base }: ListingRow): ActiveLi
     throw new Error(`Market listing ${base.id} has neither a resource nor equipment`);
 }
 
-export async function getOrderBook(query: ItemQuery): Promise<ActiveListing[]> {
+export async function getOrderBook(viewerId: string, query: ItemQuery): Promise<ActiveListing[]> {
     const item = parseItem(query);
-    const rows = await marketRepo.findActiveListings({ item, rarityId: query.rarityId });
+    const rows = await marketRepo.findActiveListings({ item, rarityId: query.rarityId, viewerId });
+    return rows.map(toActiveListing);
+}
+
+export async function getOffersForUser(userId: string): Promise<ActiveListing[]> {
+    const rows = await marketRepo.findActiveListings({ targetUserId: userId });
     return rows.map(toActiveListing);
 }
 
@@ -148,6 +173,7 @@ export async function fillListing(userId: string, listingId: string, amount: num
         if (!listing) throw notFound("listing_not_found");
         if (listing.status !== "active" || listing.expiresAt <= new Date()) throw badRequest("listing_not_active");
         if (listing.userId === userId) throw badRequest("cannot_fill_own_listing");
+        if (listing.targetUserId && listing.targetUserId !== userId) throw notFound("listing_not_found");
         if (amount > listing.quantity) throw badRequest("listing_does_not_have_enough_items", { available: listing.quantity });
 
         const item = itemOf(listing);
@@ -177,6 +203,7 @@ export async function fillListing(userId: string, listingId: string, amount: num
             rarityId: listing.rarityId,
             unitPrice: listing.unitPrice,
             quantity: amount,
+            wasPrivate: listing.targetUserId !== null,
         }, tx);
 
         await notificationService.notify(listing.userId, "market_order_filled", {

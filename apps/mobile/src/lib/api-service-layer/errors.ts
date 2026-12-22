@@ -55,6 +55,8 @@ const MESSAGES = {
     listing_does_not_have_enough_items: "That listing doesn't have that many left.",
     cannot_fill_own_listing: "You can't buy from or sell to your own listing.",
     listing_not_active: "That listing has already been filled, cancelled or has expired.",
+    target_user_not_found: "No player has that username.",
+    cannot_target_self: "You can't make a private offer to yourself.",
     item_not_found: "That item doesn't exist.",
     swap_same_item: "Pick a different rarity to convert into.",
     not_enough_buyers: "There aren't enough buy orders to sell that many.",

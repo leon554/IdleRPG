@@ -141,6 +141,8 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
     const [quantity, setQuantity] = useState<number | null>(1);
     const [priceText, setPriceText] = useState(String(suggestedPrice(rarity)));
     const [price, setPrice] = useState<number | null>(suggestedPrice(rarity));
+    const [targetText, setTargetText] = useState("");
+    const targetUsername = targetText.trim() || null;
 
     const pickRarity = (r: Rarity) => {
         setRarity(r);
@@ -166,10 +168,16 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
             rarityId: rarity.id,
             quantity,
             unitPrice: price,
+            targetUsername,
         };
         try {
             const { filled, listed } = await createListing(order);
             const itemLabel = `${rarity.name} ${choice.name}`;
+            if (targetUsername) {
+                toast.success(<Gold prefix={`Private offer sent to ${targetUsername}: ${listed.toLocaleString()} ${itemLabel} at `} amount={price} suffix=" each" className={TOAST_TEXT} />);
+                onPlaced();
+                return;
+            }
             const traded = `${side === "buy" ? "Bought" : "Sold"} ${filled.toLocaleString()} ${itemLabel} instantly`;
             if (listed === 0) toast.success(traded);
             else if (filled === 0) toast.success(<Gold prefix={`${side === "buy" ? "Buy" : "Sell"} order placed: ${listed.toLocaleString()} ${itemLabel} at `} amount={price} suffix=" each" className={TOAST_TEXT} />);
@@ -239,11 +247,22 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
                 </View>
             </View>
 
+            <TextBox
+                label="Offer to player (optional)"
+                placeholder="Username"
+                value={targetText}
+                onChangeText={setTargetText}
+                autoCapitalize="none"
+                autoCorrect={false}
+                maxLength={50}
+                helperText={targetUsername ? "Only this player can fill it. It won't fill instantly." : undefined}
+            />
+
             <ModalFooter>
                 <View className="flex-row gap-2">
                     <Button title="Back" variant="secondary" size="md" className="flex-1" onPress={onBack} />
                     <Button
-                        title={side === "buy" ? "Place buy order" : "Place sell order"}
+                        title={targetUsername ? "Send private offer" : side === "buy" ? "Place buy order" : "Place sell order"}
                         size="md"
                         className="flex-1"
                         loading={creating}

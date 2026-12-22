@@ -64,6 +64,7 @@ export async function findLedger(userId: string, limit: number, conn: Connection
 const itemName = sql<string>`coalesce(${resources.itemName}, ${equipment.name})`;
 
 export async function findActiveListings(userId: string, limit: number, conn: Connection = db) {
+    const targetUser = alias(users, "targetUser");
     return conn
         .select({
             id: marketListing.id,
@@ -78,9 +79,11 @@ export async function findActiveListings(userId: string, limit: number, conn: Co
             unitPrice: marketListing.unitPrice,
             listedAt: marketListing.listedAt,
             expiresAt: marketListing.expiresAt,
+            targetUserName: targetUser.userName,
         })
         .from(marketListing)
         .innerJoin(rarity, eq(rarity.id, marketListing.rarityId))
+        .leftJoin(targetUser, eq(targetUser.id, marketListing.targetUserId))
         .leftJoin(resources, eq(resources.id, marketListing.resourceId))
         .leftJoin(equipment, eq(equipment.id, marketListing.equipmentId))
         .where(and(eq(marketListing.userId, userId), eq(marketListing.status, "active"), gt(marketListing.expiresAt, sql`now()`)))
@@ -103,6 +106,7 @@ export async function findTrades(userId: string, limit: number, conn: Connection
             quantity: trades.quantity,
             unitPrice: trades.unitPrice,
             tradedAt: trades.tradedAt,
+            wasPrivate: trades.wasPrivate,
         })
         .from(trades)
         .innerJoin(rarity, eq(rarity.id, trades.rarityId))

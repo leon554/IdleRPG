@@ -15,6 +15,7 @@ import { PriceHistoryMessage } from "./PriceHistoryMessage";
 import { formatNoTradesMessage } from "./format";
 import { CONTENT_BOX } from "./styles";
 import useRecentTrades from "./useRecentTrades";
+import { Pill } from "../Pill";
 import { Card } from "@/components/primitives/Card";
 import { ItemIcon } from "../../item/ItemIcon";
 import { GameDataUtil } from "@/util/game-data-util";
@@ -109,6 +110,7 @@ export const PriceHistoryPanel = memo(function PriceHistoryPanel({ item, rarityI
                                     </View>
                                 </View>
                                 <View className="flex-row justify-end items-center gap-1.5">
+                                    {trade.wasPrivate && <Pill label="Private" onRaised />}
                                     <Text className="text-textMuted text-[10px] font-semibold leading-none" numberOfLines={1}>
                                         {GameDataUtil.formatCompactNumber(trade.quantity)} x
                                     </Text> 

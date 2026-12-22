@@ -22,7 +22,7 @@ const MARKET_TABS: readonly MarketTab[] = ["all", "mine", "lottery"]
 export default function Market() {
     const [tab, setTab] = useState<MarketTab>("all")
     const [search, setSearch] = useState("")
-    const myOrderCount = useStore(marketStore, (s) => s.myListings.length)
+    const myOrderCount = useStore(marketStore, (s) => s.myListings.length + s.offers.length)
     const myTicketCount = useStore(lotteryStore, (s) => s.lottery?.current?.yourTickets ?? 0)
     const position = useTabPosition(MARKET_TABS, tab)
 

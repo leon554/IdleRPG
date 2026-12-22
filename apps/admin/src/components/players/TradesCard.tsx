@@ -19,9 +19,12 @@ export function TradesCard({ trades }: { trades: AdminTrade[] }) {
                         <tr key={trade.id}>
                             <td className={`${tableCell} text-textMuted`}>{formatDate(trade.tradedAt)}</td>
                             <td className={tableCell}>
-                                <Badge tone={trade.side === "seller" ? "success" : "primary"}>
-                                    {trade.side === "seller" ? "sold" : "bought"}
-                                </Badge>
+                                <span className="inline-flex gap-1">
+                                    <Badge tone={trade.side === "seller" ? "success" : "primary"}>
+                                        {trade.side === "seller" ? "sold" : "bought"}
+                                    </Badge>
+                                    {trade.wasPrivate && <Badge>private</Badge>}
+                                </span>
                             </td>
                             <td className={tableCell}>{formatItemName(trade.item)}</td>
                             <td className={numericCell}>{formatNumber(trade.quantity)}</td>

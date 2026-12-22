@@ -1,0 +1,4 @@
+ALTER TABLE "marketListing" ADD COLUMN "targetUserId" uuid;--> statement-breakpoint
+ALTER TABLE "marketListing" ADD CONSTRAINT "marketListing_targetUserId_users_id_fk" FOREIGN KEY ("targetUserId") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "marketListing_targetUserId_index" ON "marketListing" USING btree ("targetUserId") WHERE "marketListing"."status" = 'active' AND "marketListing"."targetUserId" IS NOT NULL;--> statement-breakpoint
+ALTER TABLE "marketListing" ADD CONSTRAINT "marketListing_target_not_self_check" CHECK ("marketListing"."targetUserId" IS NULL OR "marketListing"."targetUserId" <> "marketListing"."userId");

@@ -61,6 +61,7 @@ export type AdminListing = {
     unitPrice: number;
     listedAt: string;
     expiresAt: string;
+    targetUserName: string | null;
 };
 
 export type AdminTrade = {
@@ -71,6 +72,7 @@ export type AdminTrade = {
     quantity: number;
     unitPrice: number;
     tradedAt: string;
+    wasPrivate: boolean;
 };
 
 export type AdminInventoryEntry = {

@@ -11,6 +11,7 @@ import { useAuth } from '@/providers/AuthProvider'
 import { toast } from '@/components/primitives/Toast'
 import { Gold } from "@/components/game/Gold";
 import { itemNameOf, itemRefOf } from "@/util/items"
+import { Pill } from "./Pill"
 
 interface Props{
     listings: ActiveListing[]
@@ -47,7 +48,7 @@ function ListingCard({listings, selectListing, refreshing, onRefresh}: Props) {
                     <View className="flex-row gap-3">
                         <ItemIcon item={itemRefOf(item)} rarity={item.rarity} size={36}/>
                         <View className="gap-1">
-                            <View className='flex-row gap-2'>
+                            <View className='flex-row gap-2 items-center'>
                                 <Text className="text-textPrimary font-medium">
                                     {itemNameOf(item)}
                                 </Text>
@@ -55,9 +56,12 @@ function ListingCard({listings, selectListing, refreshing, onRefresh}: Props) {
                                     {item.userName}
                                 </Text>
                             </View>
-                            <Text className="text-textMuted text-[10px] font-semibold leading-none">
-                                ×{GameDataUtil.formatCompactNumber(item.quantity)}
-                            </Text>
+                            <View className='flex-row gap-2 items-center'>
+                                {item.targetUserId && <Pill label="Private" onRaised />}
+                                <Text className="text-textMuted text-[10px] font-semibold leading-none">
+                                    ×{GameDataUtil.formatCompactNumber(item.quantity)}
+                                </Text>
+                            </View>
                         </View>
                     </View>
                     <Gold

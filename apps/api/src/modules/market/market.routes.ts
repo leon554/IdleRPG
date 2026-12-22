@@ -8,6 +8,7 @@ marketRouter.get("/market/summary", marketReadRateLimiter, marketController.getS
 marketRouter.get("/market/stats", marketReadRateLimiter, marketController.getMarketStats);
 marketRouter.get("/market/book", marketReadRateLimiter, marketController.getOrderBook);
 marketRouter.get("/market/my-listings", marketReadRateLimiter, marketController.getMyListings);
+marketRouter.get("/market/offers", marketReadRateLimiter, marketController.getOffers);
 marketRouter.post("/market/listings", marketWriteRateLimiter, marketController.createListing);
 marketRouter.delete("/market/listings", marketWriteRateLimiter, marketController.cancelMarketListing);
 marketRouter.post("/market/listings/fill", marketWriteRateLimiter, marketController.fillListing);

@@ -9,6 +9,7 @@ export const createListingSchema = {
     rarityId: str(),
     quantity: int(1, Number.MAX_SAFE_INTEGER),
     unitPrice: int(1, Number.MAX_SAFE_INTEGER),
+    targetUsername: optional(nullable(str({ maxLength: 50 }))),
 } satisfies Schema;
 
 

@@ -7,6 +7,7 @@ import { refresh } from "./refresh";
 type MarketState = {
     summaries: MarketSummary[];
     myListings: ActiveListing[];
+    offers: ActiveListing[];
     marketStats: MarketStats | null,
     status: "idle" | "loading" | "ready" | "error";
     creating: boolean;  
@@ -15,6 +16,7 @@ type MarketState = {
 export const marketStore = createStore<MarketState>({ 
     summaries: [], 
     myListings: [], 
+    offers: [],
     marketStats: null,
     status: "idle", creating: false });
 
@@ -32,11 +34,12 @@ const itemParams = (item: ItemRef, rarityId: string) => ({
 const loadListings = async () => {
     if (marketStore.getState().status !== "ready") marketStore.setState({ status: "loading" });
     try {
-        const [summaries, myListings] = await Promise.all([
+        const [summaries, myListings, offers] = await Promise.all([
             request<MarketSummary[]>("/gamedata/market/summary"),
             request<ActiveListing[]>("/gamedata/market/my-listings"),
+            request<ActiveListing[]>("/gamedata/market/offers"),
         ]);
-        marketStore.setState({ summaries, myListings: myListings.map(parseDates), status: "ready" });
+        marketStore.setState({ summaries, myListings: myListings.map(parseDates), offers: offers.map(parseDates), status: "ready" });
     } catch (error) {
         marketStore.setState({ status: "error" });
         throw error;

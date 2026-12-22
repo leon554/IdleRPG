@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import {pgTable, uuid, text, integer, bigint, doublePrecision, timestamp, date, primaryKey, unique, uniqueIndex, index, check, foreignKey, jsonb, numeric,} from "drizzle-orm/pg-core";
+import {pgTable, uuid, text, integer, bigint, doublePrecision, timestamp, date, primaryKey, unique, uniqueIndex, index, check, foreignKey, jsonb, numeric, boolean,} from "drizzle-orm/pg-core";
 import { GOLD_LEDGER_TYPES, ROLES, type NotificationType, type QuestCounters } from "@idlerpg/shared";
 import { LOTTERY } from "../constants.js";
 
@@ -452,6 +452,7 @@ export const marketListing = pgTable(
     listedAt: timestamptz().notNull().defaultNow(),
     expiresAt: timestamptz().notNull(),
     collectedAt: timestamptz(),
+    targetUserId: uuid().references(() => users.id, { onDelete: "set null" }),
   },
   (t) => [
     check("marketListing_orderType_check", sql`${t.orderType} IN ('buy', 'sell')`),
@@ -471,6 +472,8 @@ export const marketListing = pgTable(
       .where(sql`${t.status} = 'active' AND ${t.equipmentId} IS NOT NULL`),
     index("marketListing_userId_index").on(t.userId),
     index("marketListing_expiresAt_index").on(t.expiresAt).where(sql`${t.status} = 'active'`),
+    index("marketListing_targetUserId_index").on(t.targetUserId).where(sql`${t.status} = 'active' AND ${t.targetUserId} IS NOT NULL`),
+    check("marketListing_target_not_self_check", sql`${t.targetUserId} IS NULL OR ${t.targetUserId} <> ${t.userId}`),
   ],
 );
 
@@ -487,6 +490,7 @@ export const trades = pgTable(
     quantity: bigint({ mode: "number" }).notNull(),
     unitPrice: bigint({ mode: "number" }).notNull(),
     tradedAt: timestamptz().notNull().defaultNow(),
+    wasPrivate: boolean().notNull().default(false),
   },
   (t) => [
     check("trades_item_check", sql`(${t.equipmentId} IS NULL) <> (${t.resourceId} IS NULL)`),

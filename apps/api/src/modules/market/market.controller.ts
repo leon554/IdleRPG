@@ -9,8 +9,12 @@ export const getSummary: RequestHandler = async (_req, res) => {
 };
 
 export const getOrderBook = withQuery(itemQuerySchema, async (query, _req, res) => {
-    res.status(200).json(await marketService.getOrderBook(query));
+    res.status(200).json(await marketService.getOrderBook(getAuthUser(res).id, query));
 });
+
+export const getOffers: RequestHandler = async (_req, res) => {
+    res.status(200).json(await marketService.getOffersForUser(getAuthUser(res).id));
+};
 
 export const getMyListings: RequestHandler = async (_req, res) => {
     res.status(200).json(await marketService.getUserListings(getAuthUser(res).id));
@@ -21,6 +25,7 @@ export const createListing = withBody(createListingSchema, async (body, _req, re
         ...body,
         equipmentId: body.equipmentId ?? null,
         resourceId: body.resourceId ?? null,
+        targetUsername: body.targetUsername ?? null,
     });
     res.status(201).json(result);
 });

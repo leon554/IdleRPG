@@ -48,6 +48,13 @@ const PUSH_CONTENT: { [T in NotificationType]: (p: NotificationPayloads[T]) => P
             url: "/market",
         };
     },
+    market_private_offer: (p) => ({
+        title: "Private offer",
+        body: p.orderType === "sell"
+            ? `${p.fromUserName} offers you ${fmt(p.quantity)}× ${itemLabel(p.item)} at ${fmt(p.unitPrice)} gold each`
+            : `${p.fromUserName} wants to buy ${fmt(p.quantity)}× ${itemLabel(p.item)} from you at ${fmt(p.unitPrice)} gold each`,
+        url: "/market",
+    }),
     market_order_expired: (p) => {
         const refund = p.goldReturned > 0 ? `, ${fmt(p.goldReturned)} gold returned` : "";
         return {

@@ -25,6 +25,7 @@ export const dismissAwayClaim = () => notificationStore.setState({ awayClaim: nu
 const SUPPORTED_TYPES = {
     market_order_filled: true,
     market_order_expired: true,
+    market_private_offer: true,
     task_expired: true,
     announcement: true,
     quest_unlocked: true,
@@ -34,7 +35,7 @@ const SUPPORTED_TYPES = {
 const isSupported = (n: Notification) => Object.hasOwn(SUPPORTED_TYPES, n.type);
 const parseDates = (n: Notification): Notification => ({ ...n, createdAt: new Date(n.createdAt) });
 
-const MARKET_TYPES: ReadonlySet<NotificationType> = new Set(["market_order_filled", "market_order_expired"]);
+const MARKET_TYPES: ReadonlySet<NotificationType> = new Set(["market_order_filled", "market_order_expired", "market_private_offer"]);
 
 const hasNew = (previous: Notification[], next: Notification[], matches: (n: Notification) => boolean) => {
     const seen = new Set(previous.map((n) => n.id));

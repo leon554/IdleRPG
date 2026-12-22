@@ -4,16 +4,17 @@ import type { Connection } from "../../types/db.js";
 import { db } from "../../db/index.js";
 import { equipment, marketListing, rarity, resources, trades, users } from "../../db/schema.js";
 import { equipmentColumns } from "../../db/columns.js";
-import { and, eq, gt, gte, inArray, lte, ne, sql, asc, desc, type SQL } from "drizzle-orm";
+import { and, eq, gt, gte, inArray, isNull, lte, ne, or, sql, asc, desc, type SQL } from "drizzle-orm";
 import { firstOrNull } from "../../db/helpers.js";
 import { MARKET } from "../../constants.js";
 import { alias } from "drizzle-orm/pg-core";
 
 
-export async function createMarketListing(userId: string, orderInfo: MarketOrder, conn: Connection = db): Promise<string> {
+export async function createMarketListing(userId: string, orderInfo: MarketOrder, targetUserId: string | null, conn: Connection = db): Promise<string> {
     const [row] = await conn.insert(marketListing)
         .values({
             userId: userId,
+            targetUserId,
             orderType: orderInfo.orderType,
             resourceId: orderInfo.resourceId,
             equipmentId: orderInfo.equipmentId,
@@ -35,11 +36,30 @@ export async function findListing(listingId: string, conn: Connection = db){
 }
 
 const isActiveListing = and(eq(marketListing.status, "active"), gt(marketListing.expiresAt, sql`now()`));
+const isPublicListing = isNull(marketListing.targetUserId);
+
+const visibleTo = (viewerId: string) =>
+    or(isPublicListing, eq(marketListing.targetUserId, viewerId), eq(marketListing.userId, viewerId));
+
+export async function findUserByUsername(userName: string, conn: Connection = db) {
+    const rows = await conn.select({ id: users.id, userName: users.userName })
+        .from(users)
+        .where(eq(sql`lower(${users.userName})`, userName.toLowerCase()))
+        .limit(1);
+    return firstOrNull(rows);
+}
+
+export async function findUserName(userId: string, conn: Connection = db) {
+    const rows = await conn.select({ userName: users.userName }).from(users).where(eq(users.id, userId)).limit(1);
+    return firstOrNull(rows)?.userName ?? null;
+}
 
 const matchesItem = (item: ListingItem) =>
     item.kind === "equipment" ? eq(marketListing.equipmentId, item.id) : eq(marketListing.resourceId, item.id);
 
-type ActiveListingFilter = { userId?: string; item?: ListingItem; rarityId?: string };
+type ActiveListingFilter = { userId?: string; targetUserId?: string; viewerId?: string; item?: ListingItem; rarityId?: string };
+
+const targetUser = alias(users, "targetUser");
 
 export async function findActiveListings(filter: ActiveListingFilter, conn: Connection = db){
     return conn
@@ -55,16 +75,21 @@ export async function findActiveListings(filter: ActiveListingFilter, conn: Conn
             quantity: marketListing.quantity,
             unitPrice: marketListing.unitPrice,
             listedAt: marketListing.listedAt,
-            expiresAt: marketListing.expiresAt
+            expiresAt: marketListing.expiresAt,
+            targetUserId: marketListing.targetUserId,
+            targetUserName: targetUser.userName,
         })
         .from(marketListing)
         .innerJoin(users, eq(users.id, marketListing.userId))
+        .leftJoin(targetUser, eq(targetUser.id, marketListing.targetUserId))
         .innerJoin(rarity, eq(rarity.id, marketListing.rarityId))
         .leftJoin(resources, eq(marketListing.resourceId, resources.id))
         .leftJoin(equipment, eq(marketListing.equipmentId, equipment.id))
         .where(and(
             isActiveListing,
             filter.userId ? eq(marketListing.userId, filter.userId) : undefined,
+            filter.targetUserId ? eq(marketListing.targetUserId, filter.targetUserId) : undefined,
+            filter.viewerId ? visibleTo(filter.viewerId) : undefined,
             filter.item ? matchesItem(filter.item) : undefined,
             filter.rarityId ? eq(marketListing.rarityId, filter.rarityId) : undefined,
         ))
@@ -87,7 +112,7 @@ export async function findMarketSummaryRows(conn: Connection = db){
         .innerJoin(rarity, eq(rarity.id, marketListing.rarityId))
         .leftJoin(resources, eq(marketListing.resourceId, resources.id))
         .leftJoin(equipment, eq(marketListing.equipmentId, equipment.id))
-        .where(isActiveListing)
+        .where(and(isActiveListing, isPublicListing))
         .groupBy(marketListing.orderType, rarity.id, resources.id, equipment.id)
 }
 
@@ -117,6 +142,7 @@ export async function lockMatchingListings(
         .where(and(
             eq(marketListing.orderType, side),
             isActiveListing,
+            isPublicListing,
             matchesItem(item),
             eq(marketListing.rarityId, order.rarityId),
             ne(marketListing.userId, excludeUserId),
@@ -226,6 +252,7 @@ export async function getRecentTrades(item: ListingItem, rarityId: string, limit
             unitPrice: trades.unitPrice,
             quantity: trades.quantity,
             tradedAt: trades.tradedAt,
+            wasPrivate: trades.wasPrivate,
         })
         .from(trades)
         .leftJoin(seller, eq(seller.id, trades.sellerId))

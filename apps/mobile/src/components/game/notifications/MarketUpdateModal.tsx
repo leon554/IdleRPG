@@ -8,10 +8,10 @@ import { ItemIcon } from "../item/ItemIcon";
 import { Gold } from "../Gold";
 import { useMountHaptic } from "@/lib/haptics";
 
-export type MarketNotification = Extract<Notification, { type: "market_order_filled" | "market_order_expired" }>;
+export type MarketNotification = Extract<Notification, { type: "market_order_filled" | "market_order_expired" | "market_private_offer" }>;
 
 export const isMarketNotification = (n: Notification): n is MarketNotification =>
-    n.type === "market_order_filled" || n.type === "market_order_expired";
+    n.type === "market_order_filled" || n.type === "market_order_expired" || n.type === "market_private_offer";
 
 const itemLabel = ({ type, id, rarityId }: MarketNotificationItem) => {
     const name = type === "resource"
@@ -25,6 +25,15 @@ const count = (n: number) => GameDataUtil.formatCompactNumber(n);
 
 function describe(n: MarketNotification) {
     const p = n.payload;
+    if (n.type === "market_private_offer") {
+        return {
+            verb: `${n.payload.fromUserName} ${p.orderType === "sell" ? "offers" : "wants"}`,
+            amount: n.payload.quantity,
+            detail: `${count(n.payload.unitPrice)} gold each · see My orders`,
+            gold: null,
+            goldPrefix: "",
+        };
+    }
     if (n.type === "market_order_filled") {
         const remaining = n.payload.remainingQuantity;
         const status = remaining > 0 ? `${count(remaining)} still listed` : "Listing complete";

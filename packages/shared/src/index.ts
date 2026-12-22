@@ -261,6 +261,14 @@ export type NotificationPayloads = {
         total: number;
         remainingQuantity: number;
     };
+    market_private_offer: {
+        listingId: string;
+        orderType: OrderType;
+        item: MarketNotificationItem;
+        fromUserName: string;
+        quantity: number;
+        unitPrice: number;
+    };
     market_order_expired: {
         listingId: string;
         orderType: OrderType;
@@ -313,6 +321,7 @@ export type MarketOrder = {
     rarityId: string
     quantity: number
     unitPrice: number
+    targetUsername?: string | null
 }
 
 export type CreateListingResult = { filled: number; listed: number };
@@ -353,6 +362,7 @@ export type Trade = {
     unitPrice: number,
     tradedAt?: Date,
     quantity: number,
+    wasPrivate: boolean,
 }
 
 
@@ -367,6 +377,7 @@ export type RecentTrades = {
     unitPrice: number,
     tradedAt?: Date,
     quantity: number,
+    wasPrivate: boolean,
 }
 
 export type VendorSellRequest = {
@@ -406,6 +417,8 @@ type ActiveListingBase = {
     unitPrice: number;
     listedAt: Date;
     expiresAt: Date;
+    targetUserId: string | null;
+    targetUserName: string | null;
 };
 
 

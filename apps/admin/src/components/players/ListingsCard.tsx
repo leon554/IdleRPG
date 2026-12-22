@@ -6,7 +6,7 @@ import { DataTable } from "../ui/DataTable";
 import { EmptyState } from "../ui/EmptyState";
 import { numericCell, tableCell } from "../ui/classes";
 
-const HEAD = ["Side", "Item", "Remaining", "Unit price", "Expires"];
+const HEAD = ["Side", "Item", "Private to", "Remaining", "Unit price", "Expires"];
 
 export function ListingsCard({ listings }: { listings: AdminListing[] }) {
     return (
@@ -21,6 +21,7 @@ export function ListingsCard({ listings }: { listings: AdminListing[] }) {
                                 <Badge tone={listing.orderType === "sell" ? "success" : "primary"}>{listing.orderType}</Badge>
                             </td>
                             <td className={tableCell}>{formatItemName(listing.item)}</td>
+                            <td className={`${tableCell} ${listing.targetUserName ? "" : "text-textMuted"}`}>{listing.targetUserName ?? "Public"}</td>
                             <td className={numericCell}>
                                 {formatNumber(listing.quantity)} / {formatNumber(listing.originalQuantity)}
                             </td>

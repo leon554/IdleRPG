@@ -43,6 +43,7 @@ export async function getUserDetail(userId: string): Promise<AdminUserDetail> {
             unitPrice: l.unitPrice,
             listedAt: iso(l.listedAt),
             expiresAt: iso(l.expiresAt),
+            targetUserName: l.targetUserName,
         })),
         trades: tradeRows.map((t) => ({
             id: t.id,
@@ -52,6 +53,7 @@ export async function getUserDetail(userId: string): Promise<AdminUserDetail> {
             quantity: t.quantity,
             unitPrice: t.unitPrice,
             tradedAt: iso(t.tradedAt),
+            wasPrivate: t.wasPrivate,
         })),
         inventory: [
             ...items.resourceRows.map((r) => ({ item: { kind: "resource" as const, id: r.id, name: r.name, rarityId: r.rarityId, rarityName: r.rarityName }, quantity: r.quantity })),

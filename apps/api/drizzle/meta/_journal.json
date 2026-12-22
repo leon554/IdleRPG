@@ -386,6 +386,20 @@
       "when": 1797725306659,
       "tag": "0054_avatar_change_ledger",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1797915676549,
+      "tag": "0055_private_listings",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797916722331,
+      "tag": "0056_trades_was_private",
+      "breakpoints": true
     }
   ]
 }

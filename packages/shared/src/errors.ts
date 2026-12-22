@@ -54,6 +54,8 @@ export const ERROR_CODES = [
   "listing_does_not_have_enough_items",
   "cannot_fill_own_listing",
   "listing_not_active",
+  "target_user_not_found",
+  "cannot_target_self",
   "item_not_found",
   "swap_same_item",
   "not_enough_buyers",

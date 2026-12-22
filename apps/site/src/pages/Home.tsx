@@ -26,6 +26,14 @@ export function Home() {
             </div>
 
             <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <a
+                    href={SITE.discordUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2.5 font-mono text-sm font-bold text-onPrimary transition-colors hover:bg-primary/80"
+                >
+                    Join our Discord
+                </a>
                 <ButtonLink to="/rules" variant="secondary">Game rules</ButtonLink>
                 <ButtonLink to="/support" variant="secondary">Support</ButtonLink>
             </div>

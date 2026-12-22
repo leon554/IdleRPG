@@ -3,6 +3,7 @@ export const SITE = {
     url: "https://idlesmith.app",
     tagline: "Gather, craft and trade in a pixel-art idle RPG that keeps working while you're away.",
     supportEmail: "support@idlesmith.app",
+    discordUrl: "https://discord.gg/v5dVDVUMH",
     operator: "an independent developer based in Victoria, Australia",
     governingState: "Victoria",
     hostingRegion: "Sydney, Australia",

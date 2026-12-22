@@ -12,6 +12,7 @@ import NotificationsSetting from '@/components/game/NotificationsSetting'
 import ToastsToggle from '@/components/game/ToastsToggle'
 import CompactToastsToggle from '@/components/game/CompactToastsToggle'
 import HelpLinks from '@/components/game/HelpLinks'
+import DiscordCard from '@/components/game/DiscordCard'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
@@ -40,6 +41,7 @@ export default function settings() {
                 <View className='border-t border-border h-1 mt-1'></View>
                 <NotificationsSetting/>
             </Section>
+            <DiscordCard/>
             <Section title='Help & legal'>
                 <HelpLinks/>
             </Section>

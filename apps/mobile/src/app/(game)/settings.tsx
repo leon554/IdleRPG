@@ -1,4 +1,4 @@
-import { View } from 'react-native'
+import { ScrollView, View } from 'react-native'
 import type { ReactNode } from 'react'
 import { Screen } from '@/components/primitives/Screen'
 import { Card } from '@/components/primitives/Card'
@@ -24,7 +24,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export default function settings() {
     return (
-       <Screen edges={['top', 'left', 'right']} className='gap-2'>
+       <Screen edges={['top', 'left', 'right']}>
+          <View className='flex-1 rounded-md overflow-hidden'>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName='gap-2'>
             <PageHeader name='Settings'/>
             <Card>
                 <ProfileSettings/>
@@ -47,6 +49,8 @@ export default function settings() {
                     <DeleteAccountCard/>
                 </View>
             </Section>
+          </ScrollView>
+          </View>
        </Screen>
     )
 }

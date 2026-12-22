@@ -15,6 +15,7 @@ import { env } from "../../env.js";
 import { getLogger } from "../../logging/requestContext.js";
 import { sendEmail } from "../../email/email.js";
 import { emailCodeMessage } from "./auth.emails.js";
+import { isInappropriateUserName } from "./auth.usernameFilter.js";
 
 const PURPOSE = EmailVerificationPurpose.EmailVerification;
 const DUMMY_HASH = await hashPassword("timing-safety-placeholder");
@@ -31,6 +32,9 @@ async function deliverEmailCode(user: { id: string; email: string }, purpose: Pu
 }
 
 export async function signUp(data: { userName: string; email: string; password: string; profileString: string }) {
+    if (isInappropriateUserName(data.userName)) {
+        throw badRequest("username_inappropriate", { message: "That username isn't appropriate. Please choose a different one." });
+    }
     const passwordHash = await hashPassword(data.password);
     const sessionToken = generateSessionToken();
     const emailCode = generateEmailCode();

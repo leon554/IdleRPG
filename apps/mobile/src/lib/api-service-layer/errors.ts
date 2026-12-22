@@ -10,6 +10,7 @@ const MESSAGES = {
 
     email_taken: "Email is already in use. Log in instead.",
     username_taken: "That username is taken. Try another one.",
+    username_inappropriate: "That username isn't appropriate. Please choose a different one.",
     resend_cooldown: "Please wait before requesting a new code.",
     wrong_code: "That code is incorrect. Try again.",
     code_expired: "That code has expired. Request a new one.",

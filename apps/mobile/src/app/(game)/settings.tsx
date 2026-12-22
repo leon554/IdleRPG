@@ -24,10 +24,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export default function settings() {
     return (
-       <Screen edges={['top', 'left', 'right']}>
+       <Screen edges={['top', 'left', 'right']} className='gap-2'>
+          <PageHeader name='Settings'/>
           <View className='flex-1 rounded-md overflow-hidden'>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName='gap-2'>
-            <PageHeader name='Settings'/>
             <Card>
                 <ProfileSettings/>
             </Card>

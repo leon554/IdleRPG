@@ -62,9 +62,9 @@ export default function LotteryView() {
                 ? <CurrentLotteryCard lottery={lottery.current} />
                 : <Card><EmptyState title="No lottery is running" hint="A new lottery starts every week." /></Card>}
             <SectionHeading>Recent draws</SectionHeading>
-            <View className="flex-1 overflow-hidden rounded-md border border-border bg-surface">
+            <View className="shrink overflow-hidden rounded-md border border-border bg-surface">
                 {lottery.history.length === 0
-                    ? <EmptyState title="No lotteries have been drawn yet" />
+                    ? <EmptyState title="No lotteries have been drawn yet" hint="Results appear here after each weekly draw." />
                     : (
                         <ScrollView showsVerticalScrollIndicator={false} bounces={false} nestedScrollEnabled>
                             {lottery.history.map((result, index) => (

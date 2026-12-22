@@ -16,6 +16,7 @@
     "db:seed": "tsx src/db/seed.ts",
     "db:migrate-and-seed": "tsx src/migrate.ts",
     "admin:set-role": "tsx src/scripts/setRole.ts",
+    "admin:seed-players": "tsx src/scripts/seedPlayers.ts",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },

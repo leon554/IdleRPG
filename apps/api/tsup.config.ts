@@ -5,6 +5,7 @@ export default defineConfig({
     index: "src/index.ts",
     migrate: "src/migrate.ts",
     setRole: "src/scripts/setRole.ts",
+    seedPlayers: "src/scripts/seedPlayers.ts",
   },
   format: "esm",
   target: "node22",

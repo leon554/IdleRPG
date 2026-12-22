@@ -49,7 +49,7 @@ const RULES: Rule[] = [
     },
     {
         title: "Be decent",
-        body: "Your username and profile are visible to other players.",
+        body: "Your username and profile are visible to other players. Usernames are checked automatically when you sign up, and we may change or remove ones that break this rule.",
         examples: [
             "Offensive, hateful, sexual or threatening usernames",
             "Pretending to be another player, a moderator or the Idlesmith team",

@@ -39,7 +39,8 @@ export function DeleteAccount() {
             <h2>What's kept</h2>
             <p>
                 Records of completed market trades and gold transactions are kept because they're part of the game's economy history, for example
-                price charts. They're no longer linked to you or your account. Server logs are removed within 30 days.
+                price charts. They're no longer linked to you or your account. Server logs are removed within 30 days, and copies in our encrypted
+                backups are deleted automatically within 30 days.
             </p>
         </LegalPage>
     );

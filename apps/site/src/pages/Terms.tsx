@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-import { Fill } from "../components/Fill";
 import { LegalPage } from "../components/LegalPage";
 import { SITE } from "../site";
 
@@ -15,7 +14,7 @@ export function Terms() {
         >
             <h2>1. Who we are</h2>
             <p>
-                {SITE.name} is run by <Fill value={SITE.operatorName} />, an individual based in Australia ("we", "us"). You can contact us at {email}.
+                {SITE.name} is run by {SITE.operator} ("we", "us"). You can contact us at {email}.
             </p>
 
             <h2>2. Agreeing to these terms</h2>
@@ -108,7 +107,7 @@ export function Terms() {
 
             <h2>14. Governing law</h2>
             <p>
-                These terms are governed by the laws of <Fill value={SITE.governingState} />, Australia, and the courts there have jurisdiction.
+                These terms are governed by the laws of {SITE.governingState}, Australia, and the courts there have jurisdiction.
             </p>
 
             <h2>15. Contact</h2>

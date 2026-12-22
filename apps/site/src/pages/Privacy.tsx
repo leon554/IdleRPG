@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-import { Fill } from "../components/Fill";
 import { LegalPage } from "../components/LegalPage";
 import { SITE } from "../site";
 
@@ -17,10 +16,11 @@ const COLLECTED = [
 ];
 
 const PROVIDERS = [
-    { name: "Amazon Web Services", role: "Hosting the game servers and database", location: <Fill value={SITE.hostingRegion} /> },
+    { name: "Amazon Web Services", role: "Hosting the game servers, database, backups and server logs", location: SITE.hostingRegion },
+    { name: "Cloudflare", role: "Securely connecting the app to our servers, running this website and DNS, and forwarding support email", location: "Global network" },
     { name: "Resend", role: "Sending verification and password reset emails", location: "United States" },
     { name: "Expo", role: "Delivering push notifications to Apple and Google", location: "United States" },
-    { name: "Cloudflare", role: "Running this website, DNS and forwarding support email", location: "Global network" },
+    { name: "Google (Gmail)", role: "Receiving and storing support emails you send us", location: "United States" },
 ];
 
 export function Privacy() {
@@ -33,7 +33,7 @@ export function Privacy() {
             description="What personal information Idlesmith collects, why, who handles it, and how to access or delete it."
             intro={
                 <p>
-                    {SITE.name} is run by <Fill value={SITE.operatorName} /> in Australia. This policy explains how we handle your personal
+                    {SITE.name} is run by {SITE.operator}. This policy explains how we handle your personal
                     information under the Australian Privacy Act 1988 and the Australian Privacy Principles.
                 </p>
             }
@@ -71,8 +71,10 @@ export function Privacy() {
                 </tbody>
             </table>
             <p>
-                Some of these providers store or process information outside Australia, mainly in the United States. We choose providers with strong
-                security and privacy commitments.
+                Your account and game data, our backups and our server logs are stored in {SITE.hostingRegion}. Some providers process
+                information outside Australia, mainly in the United States: your email address when we send you a code, your push notification
+                token when we send a notification, and any emails you send to support. We choose providers with strong security and privacy
+                commitments.
             </p>
 
             <h2>What other players can see</h2>
@@ -91,7 +93,13 @@ export function Privacy() {
             <h2>How long we keep it</h2>
             <ul>
                 <li>Account and game data: until you delete your account.</li>
-                <li>Server logs: up to 30 days.</li>
+                <li>Server logs, which include IP addresses: up to 30 days.</li>
+                <li>
+                    Backups: we keep encrypted copies of the database for up to 30 days, and copies of the whole server for up to 7 days, so we can
+                    recover from problems. If you delete your account, your information can stay in these backups until they're automatically
+                    deleted. We only use backups to restore the game, not to bring back deleted accounts.
+                </li>
+                <li>Support emails: as long as needed to help you, and deleted on request.</li>
                 <li>Verification and password reset codes: they expire after 10 minutes and are removed when used.</li>
                 <li>
                     After you delete your account, records of completed market trades and gold transactions stay, because they're part of the game's
@@ -101,8 +109,8 @@ export function Privacy() {
 
             <h2>Keeping it safe</h2>
             <p>
-                Passwords, session tokens and email codes are stored as hashes, connections use HTTPS, and access to our servers and database is
-                restricted. No system is perfectly secure, so if a data breach is likely to cause you serious harm, we'll tell you and the Office of
+                Passwords, session tokens and email codes are stored as hashes, connections use HTTPS, the database, backups and secrets are
+                encrypted at rest, our servers accept no direct connections from the internet, and access to them is restricted to us. No system is perfectly secure, so if a data breach is likely to cause you serious harm, we'll tell you and the Office of
                 the Australian Information Commissioner (OAIC) as the law requires.
             </p>
 
@@ -133,7 +141,7 @@ export function Privacy() {
             </p>
 
             <h2>Contact</h2>
-            <p><Fill value={SITE.operatorName} />, {email}</p>
+            <p>{SITE.name}, {email}</p>
         </LegalPage>
     );
 }

@@ -38,7 +38,7 @@ A pixel-art idle RPG with a player-driven economy, built solo as a full-stack Ty
 
 **Rarity and gear.** Every item rolls one of six rarities, from Common to Mythical. A task runs a *rotation* of actions (Power Strike, Precise Strike, Bountiful Hit, Careful Strike) that turns your gear's stats into progress, quality and yield. Each skill has its own tool, armour and jewellery slots.
 
-**Economy.** A player market with buy and sell orders, order matching, escrowed buy orders, instant swaps, price-history charts and a 10% listing fee. There's also a vendor, an hourly lottery and server-wide boosts.
+**Economy.** A player market with buy and sell orders, order matching, escrowed buy orders, instant swaps, price-history charts and a 10% listing fee. There's also a vendor, an recurring lottery and server-wide boosts.
 
 **Progression.** Skills level to 99, there's a top-100 leaderboard, quest chains with rewards, and push notifications for finished tasks, filled orders and lottery results.
 

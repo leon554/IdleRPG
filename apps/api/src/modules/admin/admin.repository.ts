@@ -2,7 +2,10 @@ import { and, count, desc, eq, gt, ilike, or, sql, type SQL } from "drizzle-orm"
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "../../db/index.js";
 import { firstOrNull } from "../../db/helpers.js";
-import { equipment, equipmentCollection, goldLedger, inventory, marketListing, rarity, resourceCollection, resources, trades, users } from "../../db/schema.js";
+import {
+    categories, equipment, equipmentCollection, goldLedger, inventory, marketListing, rarity, recipes,
+    resourceCollection, resourceGatheringGroup, resources, task, trades, users,
+} from "../../db/schema.js";
 import type { Connection } from "../../types/db.js";
 
 const summaryColumns = {
@@ -49,6 +52,26 @@ export async function lockUser(userId: string, conn: Connection) {
 
 export async function findInventory(userId: string, conn: Connection = db) {
     const rows = await conn.select({ id: inventory.id, gold: inventory.gold, maxSpace: inventory.maxSpace }).from(inventory).where(eq(inventory.userId, userId));
+    return firstOrNull(rows);
+}
+
+export async function findActiveTask(userId: string, conn: Connection = db) {
+    const rows = await conn
+        .select({
+            recipeId: task.recipeId,
+            name: sql<string>`coalesce(${recipes.name}, ${resourceGatheringGroup.name})`,
+            categoryName: categories.name,
+            completedCount: task.completedCount,
+            craftCount: task.craftCount,
+            startTime: task.startTime,
+            lastClaimedAt: task.lastClaimedAt,
+        })
+        .from(task)
+        .leftJoin(recipes, eq(recipes.id, task.recipeId))
+        .leftJoin(resourceGatheringGroup, eq(resourceGatheringGroup.id, task.gatheringGroupId))
+        .leftJoin(resources, eq(resources.id, resourceGatheringGroup.mainResourceId))
+        .innerJoin(categories, sql`${categories.id} = coalesce(${recipes.categoryId}, ${resources.categoryId})`)
+        .where(eq(task.userId, userId));
     return firstOrNull(rows);
 }
 

@@ -1,4 +1,4 @@
-import type { Role } from "./index.js";
+import type { ActiveTask, Role } from "./index.js";
 import type { GoldLedgerType } from "./economy.js";
 import type { EffectId } from "./gameData/effects.js";
 import type { CategoryId } from "./gameData/categories.js";
@@ -80,11 +80,22 @@ export type AdminInventoryEntry = {
     quantity: number;
 };
 
+export type AdminActiveTask = {
+    type: ActiveTask["taskType"];
+    name: string;
+    categoryName: string;
+    completedCount: number;
+    craftCount: number | null;
+    startedAt: string;
+    lastClaimedAt: string;
+};
+
 export type AdminUserDetail = {
     user: AdminUserSummary & { totalXp: number; profileString: string };
     ban: AdminBan | null;
     gold: number | null;
     maxSpace: number | null;
+    activeTask: AdminActiveTask | null;
     ledger: AdminLedgerEntry[];
     listings: AdminListing[];
     trades: AdminTrade[];

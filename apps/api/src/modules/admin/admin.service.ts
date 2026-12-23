@@ -1,6 +1,6 @@
 import {
     ADMIN_DETAIL_ROW_LIMIT, ADMIN_USER_PAGE_SIZE, isBanned,
-    type AdminItemRef, type AdminUserDetail, type AdminUserPage, type AdminUserSummary, type BanDurationHours,
+    type AdminActiveTask, type AdminItemRef, type AdminUserDetail, type AdminUserPage, type AdminUserSummary, type BanDurationHours,
 } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { withTransaction } from "../../db/transaction.js";
@@ -18,8 +18,9 @@ export async function getUserDetail(userId: string): Promise<AdminUserDetail> {
     const user = await adminRepo.findUser(userId);
     if (!user) throw notFound("user_not_found");
 
-    const [inv, ledger, listings, tradeRows] = await Promise.all([
+    const [inv, activeTask, ledger, listings, tradeRows] = await Promise.all([
         adminRepo.findInventory(userId),
+        adminRepo.findActiveTask(userId),
         adminRepo.findLedger(userId, ADMIN_DETAIL_ROW_LIMIT),
         adminRepo.findActiveListings(userId, ADMIN_DETAIL_ROW_LIMIT),
         adminRepo.findTrades(userId, ADMIN_DETAIL_ROW_LIMIT),
@@ -33,6 +34,7 @@ export async function getUserDetail(userId: string): Promise<AdminUserDetail> {
             : null,
         gold: inv?.gold ?? null,
         maxSpace: inv?.maxSpace ?? null,
+        activeTask: activeTask && toActiveTask(activeTask),
         ledger: ledger.map((l) => ({ ...l, createdAt: iso(l.createdAt) })),
         listings: listings.map((l) => ({
             id: l.id,
@@ -100,6 +102,18 @@ const toSummary = (row: SummaryRow): AdminUserSummary => ({
     lastLoggedIn: iso(row.lastLoggedIn),
     bannedAt: isoOrNull(row.bannedAt),
     bannedUntil: isoOrNull(row.bannedUntil),
+});
+
+type ActiveTaskRow = NonNullable<Awaited<ReturnType<typeof adminRepo.findActiveTask>>>;
+
+const toActiveTask = (row: ActiveTaskRow): AdminActiveTask => ({
+    type: row.recipeId === null ? "gathering" : "crafting",
+    name: row.name,
+    categoryName: row.categoryName,
+    completedCount: row.completedCount,
+    craftCount: row.craftCount,
+    startedAt: iso(row.startTime),
+    lastClaimedAt: iso(row.lastClaimedAt),
 });
 
 const itemRef = (row: { resourceId: string | null; equipmentId: string | null; itemName: string; rarityId: string; rarityName: string }): AdminItemRef => ({

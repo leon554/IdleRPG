@@ -1,4 +1,5 @@
 import type { AdminUserDetail } from "@idlerpg/shared";
+import { ActiveTaskCard } from "./ActiveTaskCard";
 import { BanCard } from "./BanCard";
 import { GoldCard } from "./GoldCard";
 import { InventoryCard } from "./InventoryCard";
@@ -25,6 +26,7 @@ export function PlayerDetail({ detail, onChange }: PlayerDetailProps) {
                 <GoldCard gold={detail.gold} maxSpace={detail.maxSpace} />
                 <BanCard detail={detail} onChange={onChange} />
             </div>
+            <ActiveTaskCard task={detail.activeTask} />
             <LedgerCard entries={detail.ledger} />
             <div className="grid gap-4 xl:grid-cols-2">
                 <ListingsCard listings={detail.listings} />

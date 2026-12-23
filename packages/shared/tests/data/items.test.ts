@@ -41,6 +41,25 @@ describe("equipment", () => {
     it("has reachable level requirements", () => {
         expect(Object.entries(EQUIPMENT).filter(([, e]) => e.levelRequirement < 1 || e.levelRequirement > MAX_LEVEL).map(([id]) => id)).toEqual([]);
     });
+
+    it("never loses gathering points as rarity goes up", () => {
+        const dropping = Object.entries(EQUIPMENT)
+            .filter(([, e]) => {
+                const points = RARITY_LIST.flatMap(({ id }) => e.stats[id]?.gatheringPoints ?? []);
+                return points.some((value, i) => i > 0 && value < points[i - 1]);
+            })
+            .map(([id]) => id);
+        expect(dropping).toEqual([]);
+    });
+
+    it.each([
+        ["iron_spear", 5],
+        ["iron_lantern", 2.5],
+        ["cobalt_spear", 10],
+        ["cobalt_lantern", 5],
+    ] as const)("gives a common %s %d gathering points", (id, gatheringPoints) => {
+        expect(EQUIPMENT[id].stats.common?.gatheringPoints).toBe(gatheringPoints);
+    });
 });
 
 describe("recipes", () => {

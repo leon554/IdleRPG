@@ -16,7 +16,6 @@ export const BALANCE = {
             legendary: 1 / REQUIREMENT_GROWTH,
             mythical: 1,
         } satisfies Record<RarityId, number>,
-        spareActions: 1,
         gatheringPointsPerTier: 5,
         gatheringPointsRarityBonus: 0.2,
     },

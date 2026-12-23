@@ -27,23 +27,18 @@ const statNeededForSet = (strength: number, requirement: number, multiplier: num
 
 const gearStats = (tier: number, weight: GearWeight): Record<RarityId, EquipmentStatsDef> => {
     const { progressRequirement, qualityRequirement, yieldRequirement } = tierRequirements(tier);
-    const { referenceAction, setStrength, spareActions, gatheringPointsPerTier, gatheringPointsRarityBonus } = BALANCE.gear;
+    const { referenceAction, setStrength, gatheringPointsPerTier, gatheringPointsRarityBonus } = BALANCE.gear;
     const action = ACTIONS[referenceAction];
     const share = GEAR_WEIGHTS[weight] / FULL_SET_WEIGHT;
 
     return Object.fromEntries(
         RARITY_LIST.map(({ id, tier: rarityTier }) => {
             const strength = setStrength[id];
-            const actionsToMax = Math.ceil(1 / strength - 1e-9);
-            const setGatheringPoints = Math.max(
-                (actionsToMax + spareActions) * action.gatheringPointCost - BASE_CATEGORY_STATS.baseGatheringPoints,
-                gatheringPointsPerTier * tier * (1 + gatheringPointsRarityBonus * (rarityTier - 1)) * FULL_SET_WEIGHT,
-            );
             const setStats = {
                 progress: statNeededForSet(strength, progressRequirement, action.progressMultiplier, BASE_CATEGORY_STATS.baseProgress),
                 quality: statNeededForSet(strength, qualityRequirement, action.qualityMultiplier, BASE_CATEGORY_STATS.baseQuality),
                 yield: statNeededForSet(strength, yieldRequirement, action.yieldMultiplier, BASE_CATEGORY_STATS.baseYield),
-                gatheringPoints: setGatheringPoints,
+                gatheringPoints: gatheringPointsPerTier * tier * (1 + gatheringPointsRarityBonus * (rarityTier - 1)) * FULL_SET_WEIGHT,
             };
             return [id, {
                 progress: ceilToTenth(setStats.progress * share),

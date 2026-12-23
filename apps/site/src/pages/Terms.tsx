@@ -43,6 +43,11 @@ export function Terms() {
                 The <Link to="/rules">Game rules</Link> are part of these terms. They cover multiple accounts, real-money trading, bots, bugs, the
                 market and usernames, and explain what we may do if they're broken.
             </p>
+            <p>
+                There is zero tolerance for offensive content and abusive players. This includes offensive, hateful, sexual or threatening usernames,
+                and using the market or private offers to harass other players. You can report a player on our <Link to="/support">Support</Link> page
+                or at {email}. We review reports within 24 hours, remove the offending content, and ban the account responsible.
+            </p>
 
             <h2>6. Gold and items</h2>
             <ul>

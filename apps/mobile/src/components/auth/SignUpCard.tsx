@@ -16,6 +16,7 @@ export function SignupCard() {
     const [profileString, setProfileString] = useState(randomProfileString);
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
+    const [agreed, setAgreed] = useState(false);
     const newPassword = useNewPassword();
 
     const emailRef = useRef<TextBoxRef>(null);
@@ -23,9 +24,13 @@ export function SignupCard() {
 
     const authContext = useAuth()
 
-    const canSubmit = username.trim() !== "" && email.trim() !== "" && newPassword.isComplete;
+    const canSubmit = username.trim() !== "" && email.trim() !== "" && newPassword.isComplete && agreed;
 
     const { submitting, submit } = useSubmit(async () => {
+        if (!agreed) {
+            toast.error("Agree to the terms to create an account.")
+            return
+        }
         if (!newPassword.matches) {
             toast.error("Passwords don't match.")
             return
@@ -59,6 +64,8 @@ export function SignupCard() {
 
             <NewPasswordFields ref={passwordRef} state={newPassword} onSubmitEditing={submit} />
 
+            <LegalAgreement agreed={agreed} onChange={setAgreed} />
+
             <Button
                 title="Sign up"
                 fullWidth
@@ -66,8 +73,6 @@ export function SignupCard() {
                 disabled={!canSubmit}
                 onPress={submit}
             />
-
-            <LegalAgreement/>
 
             <AuthLink prompt="Already have an account?" label="Log in" href="/login"/>
         </AuthCard>

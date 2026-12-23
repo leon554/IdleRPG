@@ -19,6 +19,7 @@ import { GameDataUtil } from "@/util/game-data-util";
 import { staticDataStore } from "@/stores/staticData";
 import { ProgressBar } from "../primitives/ProgressBar";
 import { ClaimedItemsList } from "./ClaimedItemsList";
+import { showClaimToast } from "./claimToast";
 import { InfoButton } from '@/components/primitives/InfoButton'
 import { AWAY_CLAIM_CYCLE_THRESHOLD, showAwayClaim } from "@/stores/notifications";
 
@@ -55,12 +56,12 @@ export function ActiveTaskBanner() {
                 return showAwayClaim({ result, awayMs: Date.now() - lastClaimedAt });
             }
             if (result.items.length === 0) return compactToast.show("No items this claim");
-            compactToast.show(<ClaimedItemsList items={result.items} xp={result.xp} overCapacity={result.overCapacity} centered onRaised />)
+            showClaimToast(result);
         } catch (error) {
             const message = errorMessage(error);
             const retryable = isRetryableError(error);
             const { shouldNotify } = retryable ? claimBackoff.fail(message, retryAfterMs(error)) : claimBackoff.halt(message);
-            if (!retryable) refresh("task", "notifications");
+            if (!retryable) refresh("task", "inventory", "progress", "quests", "notifications").catch(() => {});
             if (shouldNotify) toast.error(message);
         }
     };

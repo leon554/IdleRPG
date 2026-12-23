@@ -2,7 +2,6 @@ import { Card } from '@/components/primitives/Card';
 import { ProgressBar } from '@/components/primitives/ProgressBar';
 import { useStore } from '@/lib/store';
 import { progressStore } from '@/stores/progress';
-import { GameDataUtil } from '@/util/game-data-util';
 import { MAX_LEVEL, xpForLevel } from '@idlerpg/shared';
 
 export function CategoryProgressCard({ categoryId }: { categoryId: string }) {
@@ -11,16 +10,18 @@ export function CategoryProgressCard({ categoryId }: { categoryId: string }) {
     const levelStartXp = xpForLevel(progress.level);
     const nextLevelXp = xpForLevel(progress.level + 1);
     const maxed = progress.level >= MAX_LEVEL;
+    const xpIntoLevel = progress.xp - levelStartXp;
+    const xpForNextLevel = nextLevelXp - levelStartXp;
 
     return (
         <Card className="gap-2 p-3">
             <ProgressBar
-                value={maxed ? 1 : progress.xp - levelStartXp}
-                max={maxed ? 1 : nextLevelXp - levelStartXp}
+                value={maxed ? 1 : xpIntoLevel}
+                max={maxed ? 1 : xpForNextLevel}
                 size="sm"
                 showValue
                 label={maxed ? "Max level" : `Lv ${progress.level}`}
-                formatValue={() => `${GameDataUtil.formatCompactNumber(progress.xp)} / ${GameDataUtil.formatCompactNumber(nextLevelXp)} XP`}
+                formatValue={() => maxed ? `${progress.xp.toLocaleString()} XP` : `${xpIntoLevel.toLocaleString()} / ${xpForNextLevel.toLocaleString()} XP`}
             />
         </Card>
     );

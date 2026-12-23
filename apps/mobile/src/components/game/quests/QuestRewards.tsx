@@ -2,6 +2,7 @@ import { Text, View } from "react-native";
 import { CATEGORIES, RARITIES, type QuestReward } from "@idlerpg/shared";
 import { ItemIcon } from "@/components/game/item/ItemIcon";
 import { CoinIcon } from "@/components/game/Gold";
+import { RewardFlow } from "@/components/game/RewardFlow";
 import { RewardPanel } from "@/components/game/RewardPanel";
 import { GameDataUtil } from "@/util/game-data-util";
 
@@ -57,10 +58,10 @@ export function QuestRewards({ rewards, centered = false, iconSize = 32, onRaise
     const ordered = [...rewards.filter((reward) => !isItem(reward)), ...rewards.filter(isItem)];
 
     return (
-        <View className={`flex-row flex-wrap items-center gap-2 ${centered ? "justify-center" : ""}`}>
+        <RewardFlow centered={centered} inToast={onRaised}>
             {ordered.map((reward) => (
                 <RewardChip key={rewardKey(reward)} reward={reward} iconSize={iconSize} onRaised={onRaised} />
             ))}
-        </View>
+        </RewardFlow>
     );
 }

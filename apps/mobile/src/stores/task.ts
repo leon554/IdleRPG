@@ -35,7 +35,7 @@ export const addManualTaskLoadData = (task: ActiveTask | null) => {
     taskStore.setState({ activeTask: task ? parseDates(task) : null, status: "ready" });
 }
 
-type StartedTask = { craftCount: number | null };
+type StartedTask = { craftCount: number | null; claim: ClaimData | null };
 
 const startTask = async (path: string, body: object): Promise<StartedTask> => {
     taskStore.setState({ starting: true });

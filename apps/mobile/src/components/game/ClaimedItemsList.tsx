@@ -3,6 +3,7 @@ import type { ClaimedItem } from "@idlerpg/shared";
 import { GameDataUtil } from "@/util/game-data-util";
 import { ItemIcon } from "./item/ItemIcon";
 import { itemRefOf } from "@/util/items";
+import { RewardFlow } from "./RewardFlow";
 import { RewardPanel } from "./RewardPanel";
 
 const ICON_SIZE = 28;
@@ -23,7 +24,7 @@ export function ClaimedItemsList({ items, xp, overCapacity = false, centered = f
 
     return (
         <View className="gap-1.5">
-            <View className={`flex-row flex-wrap items-center gap-2 ${centered ? "justify-center" : ""}`}>
+            <RewardFlow centered={centered} inToast={onRaised}>
                 {sorted.map((item) => (
                     <View
                         key={`${item.type}:${itemId(item)}:${item.rarity.id}`}
@@ -40,7 +41,7 @@ export function ClaimedItemsList({ items, xp, overCapacity = false, centered = f
                         +{GameDataUtil.formatCompactNumber(xp)} XP
                     </Text>
                 </RewardPanel>
-            </View>
+            </RewardFlow>
             {overCapacity && (
                 <Text className={`text-xs text-warning ${centered ? "text-center" : ""}`}>Inventory full, so the task stopped. Sell items to start another.</Text>
             )}

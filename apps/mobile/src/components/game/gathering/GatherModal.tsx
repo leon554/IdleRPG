@@ -11,6 +11,7 @@ import { errorMessage } from '@/lib/api-service-layer/errors'
 import { Action, GatheringGroup, RARITY_LIST, gatheringRarityOdds } from '@idlerpg/shared'
 import { Button } from '@/components/primitives/Button'
 import { toast } from '@/components/primitives/Toast'
+import { showClaimToast } from '../claimToast'
 import { RotationStatBars } from '../rotation/RotationStatBars'
 import { RarityOdds } from '../rotation/RarityOdds'
 import { ActionList } from '../rotation/ActionList'
@@ -77,10 +78,11 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
 
     async function start(){
         try {
-            await startGatherTask(selectedGatheringGroup.id, usedActions.map((a) => a.id))
+            const { claim } = await startGatherTask(selectedGatheringGroup.id, usedActions.map((a) => a.id))
             toast.success(`Started gathering ${selectedGatheringGroup.mainResource.itemName}`)
             await writePreference(KEY, "seen")
             setOpenModal(false)
+            if (claim?.items.length) showClaimToast(claim)
             maybeAskForPush({ item: { type: 'resource', id: resource.id }, name: resource.itemName }).catch(() => {})
         } catch (error) {
             toast.error(errorMessage(error))

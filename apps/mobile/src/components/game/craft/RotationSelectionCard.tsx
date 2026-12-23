@@ -12,6 +12,7 @@ import { startCraftTask, taskStore, unclaimedCraftUse } from '@/stores/task'
 import { useNow } from '@/hooks/useNow'
 import { errorMessage } from '@/lib/api-service-layer/errors'
 import { RARITY_LIST, craftingRarityOdds, type Action, type Recipe, type ResourceStack } from '@idlerpg/shared'
+import { showClaimToast } from '../claimToast'
 import { RotationStatBars } from '../rotation/RotationStatBars'
 import { RarityOdds } from '../rotation/RarityOdds'
 import { ActionList } from '../rotation/ActionList'
@@ -105,6 +106,7 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
                 ? `Started crafting ${startedCount} ${recipe.name}: only enough materials left for ${startedCount}`
                 : `Started crafting ${recipe.name}`)
             onStarted()
+            if (started.claim?.items.length) showClaimToast(started.claim)
         } catch (error) {
             toast.error(errorMessage(error))
         }

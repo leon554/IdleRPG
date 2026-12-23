@@ -23,12 +23,20 @@ export const progressStore = createStore<ProgressState>({
 
 const toProgressMap = (rows: CategoryProgress[]): ProgressMap => Object.fromEntries(rows.map((p) => [p.categoryId, p]));
 
+let lastTicket = 0;
+let appliedTicket = 0;
+
 export const loadProgress = async () => {
+    const ticket = ++lastTicket;
+    const isStale = () => ticket < appliedTicket;
     if (progressStore.getState().status !== "ready") progressStore.setState({ status: "loading" });
     try {
         const rows = await request<CategoryProgress[]>("/gamedata/progress");
+        if (isStale()) return;
+        appliedTicket = ticket;
         progressStore.setState({ progress: toProgressMap(rows), status: "ready" });
     } catch (error) {
+        if (isStale()) return;
         progressStore.setState({ status: "error" });
         throw error;
     }
@@ -50,6 +58,7 @@ export const loadSelectedUserProgress = async (userId: string) => {
 };
 
 export const addManualProgressLoadData = (progress: CategoryProgress[]) => {
+    appliedTicket = ++lastTicket;
     progressStore.setState({ progress: toProgressMap(progress), status: "ready" });
 };
 

@@ -10,7 +10,9 @@ type CompactToastState = { item: CompactToastItem | null; hostIds: number[] };
 
 const DEFAULT_DURATION_MS = 2500;
 const HIDDEN_OFFSET = 8;
-const MAX_SCREEN_FRACTION = 2 / 3;
+const MAX_SCREEN_FRACTION = 0.8;
+const PADDING_X = 8;
+const BORDER_WIDTH = 1;
 const MIN_HANDOFF_DURATION_MS = 800;
 const FADE_OUT_MS = 150;
 
@@ -38,6 +40,11 @@ const registerHost = (hostId: number) => {
             return hostIds.length === 0 ? { hostIds, item: null } : { hostIds };
         });
 };
+
+export function useCompactToastContentWidth() {
+    const { width } = useWindowDimensions();
+    return width * MAX_SCREEN_FRACTION - 2 * (PADDING_X + BORDER_WIDTH);
+}
 
 export function CompactToastHost({ active = true }: { active?: boolean } = {}) {
     const { width } = useWindowDimensions();
@@ -97,9 +104,11 @@ export function CompactToastHost({ active = true }: { active?: boolean } = {}) {
             <Pressable
                 key={item.id}
                 onPress={() => hide(item.id)}
-                className="rounded-md border border-border bg-surfaceRaised px-2 py-1.5 active:opacity-80"
+                className="rounded-md border-border bg-surfaceRaised py-1.5 active:opacity-80"
                 style={{
                     maxWidth: width * MAX_SCREEN_FRACTION,
+                    paddingHorizontal: PADDING_X,
+                    borderWidth: BORDER_WIDTH,
                     shadowColor: "#000",
                     shadowOpacity: 0.35,
                     shadowRadius: 6,

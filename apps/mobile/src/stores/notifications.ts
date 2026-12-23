@@ -10,8 +10,10 @@ export type AwayClaim = {
     awayMs: number;
 };
 
+export type SupportedNotification = Exclude<Notification, { type: "lottery_drawn" }>;
+
 type NotificationState = {
-    notifications: Notification[];
+    notifications: SupportedNotification[];
     status: "idle" | "loading" | "ready" | "error";
     awayClaim: AwayClaim | null;
 };
@@ -29,15 +31,14 @@ const SUPPORTED_TYPES = {
     task_expired: true,
     announcement: true,
     quest_unlocked: true,
-    lottery_drawn: true,
-} satisfies Record<NotificationType, true>;
+} satisfies Record<SupportedNotification["type"], true>;
 
-const isSupported = (n: Notification) => Object.hasOwn(SUPPORTED_TYPES, n.type);
-const parseDates = (n: Notification): Notification => ({ ...n, createdAt: new Date(n.createdAt) });
+const isSupported = (n: Notification): n is SupportedNotification => Object.hasOwn(SUPPORTED_TYPES, n.type);
+const parseDates = (n: SupportedNotification): SupportedNotification => ({ ...n, createdAt: new Date(n.createdAt) });
 
 const MARKET_TYPES: ReadonlySet<NotificationType> = new Set(["market_order_filled", "market_order_expired", "market_private_offer"]);
 
-const hasNew = (previous: Notification[], next: Notification[], matches: (n: Notification) => boolean) => {
+const hasNew = (previous: SupportedNotification[], next: SupportedNotification[], matches: (n: SupportedNotification) => boolean) => {
     const seen = new Set(previous.map((n) => n.id));
     return next.some((n) => matches(n) && !seen.has(n.id));
 };
@@ -48,7 +49,6 @@ export const loadNotifications = async () => {
     try {
         const notifications = (await request<Notification[]>("/gamedata/notifications")).filter(isSupported).map(parseDates);
         notificationStore.setState({ notifications, status: "ready" });
-        if (status === "ready" && hasNew(previous, notifications, (n) => n.type === "lottery_drawn")) refresh("lottery", "inventory").catch(() => {});
         if (status === "ready" && hasNew(previous, notifications, (n) => MARKET_TYPES.has(n.type))) refresh("market", "inventory").catch(() => {});
     } catch (error) {
         notificationStore.setState({ status: "error" });

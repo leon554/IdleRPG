@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { Image, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { EQUIPMENT, RARITIES } from "@idlerpg/shared";
+import { EQUIPMENT, RARITIES, RESOURCES } from "@idlerpg/shared";
 import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 import { ItemIcon } from "@/components/game/item/ItemIcon";
-import { CoinIcon, Gold } from "@/components/game/Gold";
+import { Gold } from "@/components/game/Gold";
 import { useStore } from "@/lib/store";
 import { useMountHaptic } from "@/lib/haptics";
 import { notificationStore } from "@/stores/notifications";
@@ -18,6 +18,8 @@ const STAGGER_MS = 140;
 const FALLBACK_GATHERING: PushPromptGathering = { item: { type: "resource", id: "iron" }, name: "Iron" };
 const MARKET_ITEM = { type: "equipment" as const, id: "cobalt_pickaxe" };
 const MARKET_NAME = EQUIPMENT.cobalt_pickaxe.name;
+const OFFER_ITEM = { type: "resource" as const, id: "ruby" };
+const OFFER_NAME = RESOURCES.ruby.itemName;
 
 type PreviewProps = {
     index: number;
@@ -37,26 +39,13 @@ function NotificationPreview({ index, icon, title, body, time }: PreviewProps) {
             <View className="flex-1 gap-0.5">
                 <View className="flex-row items-center gap-1.5">
                     <Image source={APP_ICON} style={{ width: 14, height: 14, borderRadius: 3 }} />
-                    <Text className="text-textMuted text-[10px] font-semibold uppercase tracking-wider flex-1">IdleRPG</Text>
+                    <Text className="text-textMuted text-[10px] font-semibold uppercase tracking-wider flex-1">Idlesmith</Text>
                     <Text className="text-textMuted text-[10px]">{time}</Text>
                 </View>
                 <Text className="text-textPrimary text-sm font-semibold" numberOfLines={1}>{title}</Text>
                 {body}
             </View>
         </Animated.View>
-    );
-}
-
-function LotteryIcon() {
-    const color = RARITIES.legendary.color;
-    return (
-        <View
-            className="items-center justify-center rounded-md overflow-hidden"
-            style={{ width: ICON_SIZE, height: ICON_SIZE, borderWidth: 1, borderColor: color }}
-        >
-            <View className="absolute inset-0" style={{ backgroundColor: color, opacity: 0.1 }} />
-            <CoinIcon size={24} />
-        </View>
     );
 }
 
@@ -104,13 +93,13 @@ export function PushPromptModal() {
                 <NotificationPreview
                     index={2}
                     time="yesterday"
-                    icon={<LotteryIcon />}
-                    title="Lottery #12 drawn"
-                    body={<Gold amount={34000} exact prefix="You placed 2nd and won " className="text-textSecondary text-xs" />}
+                    icon={<ItemIcon item={OFFER_ITEM} rarity={RARITIES.rare} size={ICON_SIZE} />}
+                    title="Private offer"
+                    body={<Gold amount={900} exact prefix={`Someone wants 5 ${RARITIES.rare.name} ${OFFER_NAME} for `} suffix=" each" className="text-textSecondary text-xs" />}
                 />
             </View>
             <Text className="text-textSecondary text-sm">
-                Get a ping when your gathering finishes, your market orders sell, or the lottery is drawn. No spam, only things that need you.
+                Get a ping when your gathering finishes, your market orders sell, or someone sends you an offer. No spam, only things that need you.
             </Text>
             <ModalFooter>
                 <Button title="Turn on notifications" fullWidth onPress={accept} />

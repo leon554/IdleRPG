@@ -94,13 +94,6 @@ export const LOTTERY = {
     historySize: 10,
 } as const;
 
-export const LOTTERY_CREATION_DATA = () => ({
-    maxUserTickets: LOTTERY.maxUserTickets,
-    ticketPrice: LOTTERY.ticketPrice,
-    houseFee: LOTTERY.houseFee,
-    drawTime: new Date(Date.now() + DAY_MS * 6.5)
-})
-
 export const ECONOMY = {
     AGGREGATE_INTERVAL_MS: 15 * MINUTE_MS,
     AGGREGATE_LOCK_KEY: 724_101,

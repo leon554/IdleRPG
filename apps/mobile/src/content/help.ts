@@ -1,4 +1,4 @@
-import { EFFECT_IDS, EFFECTS, LOTTERY_WINNER_SHARE } from '@idlerpg/shared'
+import { EFFECT_IDS, EFFECTS } from '@idlerpg/shared'
 
 export type HelpBlock = string | { term: string; text: string }
 
@@ -100,17 +100,6 @@ export const HELP = {
             { term: 'Space', text: "Your inventory has limited space. When it's full you can't start new tasks, so sell or trade items to make room." },
             { term: 'Rarity bar', text: 'Shows how much of each rarity you have of that item.' },
             'Tap an item to see its rarities and sell it for gold.',
-        ],
-    },
-    lottery: {
-        title: 'Lottery',
-        body: [
-            'Buy tickets with gold for a share of the weekly prize pool.',
-            { term: 'Prize pool', text: 'Every ticket sold adds to the pool, minus a house fee (30%).' },
-            { term: 'Winners', text: `${LOTTERY_WINNER_SHARE * 100}% of ticket holders win. More tickets means better odds of placing.` },
-            { term: 'Prizes', text: '1st place wins the most, and each place after wins less.' },
-            { term: 'Ticket share', text: 'Your tickets as a share of all tickets sold so far.' },
-            "There's a limit on how many tickets you can hold in each lottery. Results arrive as a notification after the draw.",
         ],
     },
     leaderboard: {

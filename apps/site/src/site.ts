@@ -7,7 +7,7 @@ export const SITE = {
     operator: "an independent developer based in Victoria, Australia",
     governingState: "Victoria",
     hostingRegion: "Sydney, Australia",
-    effectiveDate: "22 December 2026",
+    effectiveDate: "23 December 2026",
     minimumAge: 13,
     appStoreUrl: null as string | null,
     playStoreUrl: null as string | null,

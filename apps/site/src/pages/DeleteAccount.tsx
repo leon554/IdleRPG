@@ -32,7 +32,7 @@ export function DeleteAccount() {
                 <li>Your account: email address, username, avatar and password</li>
                 <li>Your progress: skills, XP, quests and leaderboard position</li>
                 <li>Your inventory, gold, equipment and active tasks</li>
-                <li>Your open market orders and lottery tickets</li>
+                <li>Your open market orders</li>
                 <li>Your login sessions, notifications and push notification tokens</li>
             </ul>
 

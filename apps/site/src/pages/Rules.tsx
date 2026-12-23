@@ -43,7 +43,7 @@ const RULES: Rule[] = [
         title: "Fair market play",
         body: "The market works because every trade is between two independent players.",
         examples: [
-            "Moving gold or items between accounts you control, including through the market or the lottery",
+            "Moving gold or items between accounts you control, including through the market",
             "Arranging trades at fake prices to move value to another player",
         ],
     },

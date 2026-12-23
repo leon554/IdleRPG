@@ -7,7 +7,7 @@ const COLLECTED = [
     { what: "Username and avatar", why: "Showing you to other players in the game and on the leaderboard" },
     { what: "Password", why: "Logging in. We only store a one-way hash, so nobody, including us, can read your password" },
     {
-        what: "Game data: skills, XP, inventory, gold, equipment, tasks, quests, market orders and trades, lottery tickets",
+        what: "Game data: skills, XP, inventory, gold, equipment, tasks, quests, market orders and trades",
         why: "Running the game and its player market",
     },
     { what: "Login sessions", why: "Keeping you logged in. Session tokens are stored as hashes" },
@@ -80,7 +80,7 @@ export function Privacy() {
             <h2>What other players can see</h2>
             <p>
                 Other players can see your username, avatar, total XP and leaderboard position. Your username is also shown on your market orders
-                and trades, and if you win the lottery. Your email address is never shown to other players.
+                and trades. Your email address is never shown to other players.
             </p>
 
             <h2>What we don't do</h2>

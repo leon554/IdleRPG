@@ -7,7 +7,6 @@ import { loadMarket, marketStore } from "./market";
 import { leaderboardStore } from "./leaderboard";
 import { loadNotifications, notificationStore } from "./notifications";
 import { loadQuests, questStore } from "./quests";
-import { loadLottery, lotteryStore } from "./lottery";
 import { globalEffectsStore, loadGlobalEffects } from "./globalEffects";
 
 const loaders = {
@@ -19,11 +18,10 @@ const loaders = {
     market: loadMarket,
     notifications: loadNotifications,
     quests: loadQuests,
-    lottery: loadLottery,
     globalEffects: loadGlobalEffects,
 } as const;
 
-const stores = [statsStore, taskStore, inventoryStore, progressStore, equipmentStore, marketStore, leaderboardStore, notificationStore, questStore, lotteryStore, globalEffectsStore];
+const stores = [statsStore, taskStore, inventoryStore, progressStore, equipmentStore, marketStore, leaderboardStore, notificationStore, questStore, globalEffectsStore];
 
 type Slice = keyof typeof loaders;
 

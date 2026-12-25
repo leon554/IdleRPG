@@ -1,6 +1,6 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
-import type { ActiveListing, CreateListingResult, MarketOrder, MarketStats, MarketSummary, MarketSwapRequest, MarketSwapResult, PriceHistory, PriceRange, RecentTrades, Trade } from "@idlerpg/shared";
+import type { ActiveListing, CreateListingResult, MarketOrder, MarketStats, MarketSummary, MarketSwapRequest, MarketSwapResult, PlayerTradePage, PriceHistory, PriceRange, RecentTrades, Trade } from "@idlerpg/shared";
 import type { ItemRef } from "@/util/items";
 import { refresh } from "./refresh";
 
@@ -90,6 +90,12 @@ export const fetchPriceHistory = (item: ItemRef, rarityId: string, range: PriceR
 export const fetchRecentTrades = (item: ItemRef, rarityId: string) => {
     const params = new URLSearchParams({ ...itemParams(item, rarityId) });
     return request<RecentTrades[]>(`/gamedata/market/recent-trades?${params}`);
+};
+
+export const fetchPlayerTrades = async ({ search, cursor }: { search: string; cursor?: string }): Promise<PlayerTradePage> => {
+    const params = new URLSearchParams({ ...(search && { search }), ...(cursor && { cursor }) });
+    const page = await request<PlayerTradePage>(`/gamedata/market/my-trades?${params}`);
+    return { ...page, trades: page.trades.map((trade) => ({ ...trade, tradedAt: new Date(trade.tradedAt) })) };
 };
 
 export const fillListing =async (listingId: string, amount: number) => {

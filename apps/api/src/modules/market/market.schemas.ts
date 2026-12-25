@@ -1,5 +1,5 @@
 import type { Schema } from "../../validation/validate.js";
-import { int, nullable, obj, oneOf, optional, str } from "../../validation/typeValidation.js";
+import { int, nullable, obj, oneOf, optional, str, STRING_PATTERNS } from "../../validation/typeValidation.js";
 import { PRICE_RANGES } from "@idlerpg/shared";
 
 export const createListingSchema = {
@@ -26,6 +26,11 @@ export const itemQuerySchema = {
 export const priceHistorySchema = {
     ...itemQuerySchema,
     range: oneOf(...PRICE_RANGES),
+} satisfies Schema;
+
+export const playerTradesSchema = {
+    search: optional(str({ maxLength: 64 })),
+    cursor: optional(str({ pattern: STRING_PATTERNS.UUID_REGEX })),
 } satisfies Schema;
 
 export const fillListingSchema = {

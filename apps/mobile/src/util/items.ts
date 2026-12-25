@@ -1,6 +1,6 @@
-import type { ActiveListing, ClaimedItem, ItemStack } from "@idlerpg/shared";
+import type { ActiveListing, ClaimedItem, ItemRef, ItemStack } from "@idlerpg/shared";
 
-export type ItemRef = { type: "resource" | "equipment"; id: string };
+export type { ItemRef };
 
 type ItemSource = ItemStack | ClaimedItem | ActiveListing;
 

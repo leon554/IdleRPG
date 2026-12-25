@@ -69,6 +69,7 @@ export const MARKET = {
     MARKET_STATS_CACHE_TTL_MS: MINUTE_MS,
     MATCH_BATCH_SIZE: 20,
     RECENT_TRADE_LIMIT: 30,
+    PLAYER_TRADES_PAGE_SIZE: 30,
 } as const;
 
 export const LEADERBOARD = {

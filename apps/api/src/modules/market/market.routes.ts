@@ -15,3 +15,4 @@ marketRouter.post("/market/listings/fill", marketWriteRateLimiter, marketControl
 marketRouter.post("/market/swap", marketWriteRateLimiter, marketController.swapItems);
 marketRouter.get("/market/history", priceHistoryRateLimiter, marketController.getPriceHistory);
 marketRouter.get("/market/recent-trades", marketReadRateLimiter, marketController.getRecentTrades);
+marketRouter.get("/market/my-trades", marketReadRateLimiter, marketController.getPlayerTrades);

@@ -261,3 +261,50 @@ export async function getRecentTrades(item: ListingItem, rarityId: string, limit
         .orderBy(desc(trades.tradedAt))
         .limit(limit);
 }
+
+const idsOfKind = (items: ListingItem[], kind: ListingItem["kind"]) => items.filter((item) => item.kind === kind).map((item) => item.id);
+
+const tradeMatchesAnyItem = (items: ListingItem[]) =>
+    or(inArray(trades.resourceId, idsOfKind(items, "resource")), inArray(trades.equipmentId, idsOfKind(items, "equipment")));
+
+function tradedBefore(tradeId: string, conn: Connection) {
+    const cursorTrade = alias(trades, "cursorTrade");
+    const position = conn
+        .select({ tradedAt: cursorTrade.tradedAt, id: cursorTrade.id })
+        .from(cursorTrade)
+        .where(eq(cursorTrade.id, tradeId));
+    return sql`(${trades.tradedAt}, ${trades.id}) < (${position})`;
+}
+
+type PlayerTradesFilter = { userId: string; items?: ListingItem[]; cursor?: string; limit: number };
+
+export async function findPlayerTrades({ userId, items, cursor, limit }: PlayerTradesFilter, conn: Connection = db) {
+    return conn
+        .select({
+            id: trades.id,
+            sellerId: trades.sellerId,
+            sellerName: seller.userName,
+            buyerName: buyer.userName,
+            resourceId: trades.resourceId,
+            equipmentId: trades.equipmentId,
+            itemName: sql<string>`coalesce(${resources.itemName}, ${equipment.name})`,
+            rarity: rarity,
+            quantity: trades.quantity,
+            unitPrice: trades.unitPrice,
+            wasPrivate: trades.wasPrivate,
+            tradedAt: trades.tradedAt,
+        })
+        .from(trades)
+        .innerJoin(rarity, eq(rarity.id, trades.rarityId))
+        .leftJoin(resources, eq(resources.id, trades.resourceId))
+        .leftJoin(equipment, eq(equipment.id, trades.equipmentId))
+        .leftJoin(seller, eq(seller.id, trades.sellerId))
+        .leftJoin(buyer, eq(buyer.id, trades.buyerId))
+        .where(and(
+            or(eq(trades.sellerId, userId), eq(trades.buyerId, userId)),
+            items ? tradeMatchesAnyItem(items) : undefined,
+            cursor ? tradedBefore(cursor, conn) : undefined,
+        ))
+        .orderBy(desc(trades.tradedAt), desc(trades.id))
+        .limit(limit);
+}

@@ -1,4 +1,4 @@
-import type { APIGetQuestReturn, EffectStrength, PriceRange, QuestId, ResourceDef } from "./gameData/index.js";
+import type { APIGetQuestReturn, EffectStrength, ItemRef, PriceRange, QuestId, ResourceDef } from "./gameData/index.js";
 
 export * from "./gameData/index.js"
 export * from "./errors.js"
@@ -379,6 +379,20 @@ export type RecentTrades = {
     quantity: number,
     wasPrivate: boolean,
 }
+
+export type PlayerTrade = {
+    id: string;
+    side: OrderType;
+    item: ItemRef & { name: string };
+    rarity: Rarity;
+    quantity: number;
+    unitPrice: number;
+    otherPlayerName: string | null;
+    wasPrivate: boolean;
+    tradedAt: Date;
+};
+
+export type PlayerTradePage = { trades: PlayerTrade[]; nextCursor: string | null };
 
 export type VendorSellRequest = {
     itemType: "resource" | "equipment";

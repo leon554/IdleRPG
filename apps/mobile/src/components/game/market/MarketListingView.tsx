@@ -11,6 +11,10 @@ import { ItemIcon } from '../item/ItemIcon'
 import { OrderBookModal } from './OrderBookModal'
 import { Gold } from '@/components/game/Gold'
 import MarketSearchBar from './MarketSearchBar'
+import { Button } from '@/components/primitives/Button'
+import { FilterButton } from './filters/FilterButton'
+import { MarketFilterModal } from './filters/MarketFilterModal'
+import { countFilters, filterSummaries, NO_FILTERS, type MarketFilters } from './filters/marketFilters'
 
 const summaryKey = ({ item, rarity }: MarketSummary) => `${item.type}:${item.id}:${rarity.id}`
 
@@ -25,6 +29,19 @@ function PriceCell({ label, side }: { label: string; side: MarketSideSummary | n
     )
 }
 
+function NoMatches({ searching, filtering, onClearFilters }: { searching: boolean; filtering: boolean; onClearFilters: () => void }) {
+    if (filtering) {
+        return (
+            <View className='items-center pb-6'>
+                <EmptyState title={searching ? "No items match your search and filters" : "No items match your filters"} />
+                <Button title='Clear filters' variant='secondary' size='sm' className='self-center' onPress={onClearFilters} />
+            </View>
+        )
+    }
+    if (searching) return <EmptyState title="No items match your search" />
+    return <EmptyState title="No orders yet" hint="Tap + to create an order." />
+}
+
 type MarketListingViewProps = {
     search: string
     onSearchChange: (search: string) => void
@@ -33,18 +50,24 @@ type MarketListingViewProps = {
 export default function MarketListingView({ search, onSearchChange }: MarketListingViewProps) {
     const summaries = useStore(marketStore, s => s.summaries)
     const [selected, setSelected] = useState<MarketSummary | null>(null)
+    const [filters, setFilters] = useState<MarketFilters>(NO_FILTERS)
+    const [filtersOpen, setFiltersOpen] = useState(false)
+    const activeFilterCount = countFilters(filters)
     const { refreshing, onRefresh } = useRefresh(loadMarket)
 
-    const rows = useMemo(() => {
-        const term = search.trim().toLowerCase()
-        return summaries
-            .filter(s => s.item.name.toLowerCase().includes(term))
-            .sort((a, b) => a.item.name.localeCompare(b.item.name) || b.rarity.tier - a.rarity.tier)
-    }, [summaries, search])
+    const rows = useMemo(
+        () => filterSummaries(summaries, search, filters)
+            .sort((a, b) => a.item.name.localeCompare(b.item.name) || b.rarity.tier - a.rarity.tier),
+        [summaries, search, filters],
+    )
 
     return (
         <View className="flex-1 gap-2">
-            <MarketSearchBar search={search} onSearchChange={onSearchChange} />
+            <MarketSearchBar
+                search={search}
+                onSearchChange={onSearchChange}
+                filterButton={<FilterButton activeCount={activeFilterCount} onPress={() => setFiltersOpen(true)} />}
+            />
             <View className='shrink overflow-hidden border border-border rounded-md bg-surface'>
                 <FlatList
                     data={rows}
@@ -64,9 +87,18 @@ export default function MarketListingView({ search, onSearchChange }: MarketList
                             <PriceCell label='Sell' side={summary.buy} />
                         </Card>
                     )}
-                    ListEmptyComponent={<EmptyState title={search.trim() ? "No items match your search" : "No orders yet"} hint={search.trim() ? undefined : "Tap + to create an order."} />}
+                    ListEmptyComponent={
+                        <NoMatches searching={search.trim() !== ""} filtering={activeFilterCount > 0} onClearFilters={() => setFilters(NO_FILTERS)} />
+                    }
                 />
             </View>
+            <MarketFilterModal
+                visible={filtersOpen}
+                filters={filters}
+                resultCount={rows.length}
+                onChange={setFilters}
+                onClose={() => setFiltersOpen(false)}
+            />
             {selected && <OrderBookModal item={selected.item} rarity={selected.rarity} onClose={() => setSelected(null)} />}
         </View>
     )

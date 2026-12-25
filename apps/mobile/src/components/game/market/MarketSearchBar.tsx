@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import { TextBox } from '@/components/primitives/TextBox'
 import { CreateOrderButton } from './CreateOrderButton'
@@ -5,9 +6,10 @@ import { CreateOrderButton } from './CreateOrderButton'
 type MarketSearchBarProps = {
     search: string
     onSearchChange: (search: string) => void
+    filterButton?: ReactNode
 }
 
-export default function MarketSearchBar({ search, onSearchChange }: MarketSearchBarProps) {
+export default function MarketSearchBar({ search, onSearchChange, filterButton }: MarketSearchBarProps) {
     return (
         <View className='flex-row items-stretch gap-2'>
             <View className='flex-1'>
@@ -17,6 +19,7 @@ export default function MarketSearchBar({ search, onSearchChange }: MarketSearch
                     onChangeText={onSearchChange}
                 />
             </View>
+            {filterButton}
             <CreateOrderButton />
         </View>
     )

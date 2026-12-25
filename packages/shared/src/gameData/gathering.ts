@@ -3,7 +3,7 @@ import type { GatheringGroupDef } from "./types.js";
 
 const SIDE_DROP_CHANCE = 0.1;
 const COAL_DROP_CHANCE = 0.1;
-const GEM_DROP_CHANCE = 0.05;
+const GEM_DROP_CHANCE = 0.1;
 
 const group = (
     name: string,

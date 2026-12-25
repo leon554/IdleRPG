@@ -6,16 +6,17 @@ import { SegmentedControl, type SegmentedControlOption } from '@/components/prim
 import { SwipeableTabs, useTabPosition } from '@/components/primitives/SwipeableTabs'
 import MarketListingView from '@/components/game/market/MarketListingView'
 import UserListingView from '@/components/game/market/UserListingView'
+import { TradeHistoryView } from '@/components/game/market/history/TradeHistoryView'
 import MarketStatsLine from '@/components/game/market/MarketStatsLine'
 import { CompactToastAnchor } from '@/components/primitives/CompactToast'
 import { useStore } from '@/lib/store'
 import { marketStore } from '@/stores/market'
 import type { HelpTopic } from '@/content/help'
 
-type MarketTab = "all" | "mine"
+type MarketTab = "all" | "mine" | "history"
 
-const TAB_HELP: Record<MarketTab, HelpTopic> = { all: "market", mine: "market" }
-const MARKET_TABS: readonly MarketTab[] = ["all", "mine"]
+const TAB_HELP: Record<MarketTab, HelpTopic> = { all: "market", mine: "market", history: "market" }
+const MARKET_TABS: readonly MarketTab[] = ["all", "mine", "history"]
 
 export default function Market() {
     const [tab, setTab] = useState<MarketTab>("all")
@@ -26,6 +27,7 @@ export default function Market() {
     const tabOptions: SegmentedControlOption<MarketTab>[] = [
         { value: "all", label: "All orders", icon: "storefront-outline" },
         { value: "mine", label: "My orders", icon: "account-outline", count: myOrderCount },
+        { value: "history", label: "History", icon: "history" },
     ]
 
     return (
@@ -42,6 +44,7 @@ export default function Market() {
                     <View className='flex-1'>
                         {page == "all" && <MarketListingView search={search} onSearchChange={setSearch}/>}
                         {page == "mine" && <UserListingView search={search} onSearchChange={setSearch}/>}
+                        {page == "history" && <TradeHistoryView search={search} onSearchChange={setSearch}/>}
                     </View>
                 )}
             />

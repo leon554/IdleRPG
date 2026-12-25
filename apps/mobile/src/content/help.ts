@@ -80,7 +80,9 @@ export const HELP = {
             { term: 'Buy', text: 'The lowest price someone is selling at.' },
             { term: 'Sell', text: 'The highest price someone is buying at.' },
             'Tap an item to see its orders and price history, and to buy or sell straight away.',
-            'Orders last 48 hours. Cancelling returns your items or gold. Your open orders are under My orders.',
+            'Use the filter button to show only certain item types or skills.',
+            'Orders last 7 days. Cancelling returns your items or gold. Your open orders are under My orders.',
+            'Everything you have bought and sold is under History.',
         ],
     },
     createOrder: {
@@ -90,7 +92,7 @@ export const HELP = {
             { term: 'Buy', text: 'Offer gold for an item. The gold is held until the order fills or you cancel.' },
             { term: 'Fee', text: "Creating an order costs 10% of its total value. The fee isn't refunded if you cancel." },
             { term: 'Private offer', text: "Enter a player's username to make the order visible only to them. Only they can fill it, and it never fills instantly against other orders. If they delete their account it becomes a public order." },
-            'Orders expire after 48 hours.',
+            'Orders expire after 7 days.',
         ],
     },
     inventory: {

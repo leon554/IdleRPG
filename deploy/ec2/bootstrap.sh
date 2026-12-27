@@ -9,6 +9,16 @@ COMPOSE_SHA256="e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce
 dnf install -y docker jq dnf-automatic
 systemctl enable --now docker
 
+if [[ ! -f /swapfile ]]; then
+    dd if=/dev/zero of=/swapfile bs=1M count=1024 status=none
+    chmod 600 /swapfile
+    mkswap /swapfile >/dev/null
+    echo "/swapfile none swap sw 0 0" >>/etc/fstab
+    echo "vm.swappiness=10" >/etc/sysctl.d/99-idlesmith.conf
+    sysctl --quiet --load /etc/sysctl.d/99-idlesmith.conf
+    swapon /swapfile
+fi
+
 install -d /usr/local/lib/docker/cli-plugins
 curl -fsSL "https://github.com/docker/compose/releases/download/$COMPOSE_VERSION/docker-compose-linux-aarch64" -o /tmp/docker-compose
 echo "$COMPOSE_SHA256  /tmp/docker-compose" | sha256sum --check --quiet

@@ -142,7 +142,7 @@ These are tested against a real database. The integration suite starts 8 buyers 
 
 ## The gold economy
 
-**Market.** Players post buy and sell orders for any item and rarity. A new order first matches against the opposing side of the book, and anything left rests as a listing for 7 days. Selling costs a 10% listing fee. Buy orders hold their gold in escrow, so a buyer can't spend the same gold twice, and cancelling refunds only the unfilled part. Expired listings are settled by a background job. There is also an instant "swap" between items: the quote is worked out from the order book by a shared function, with a 1% fee. Price history and recent trades come from the `trades` table, which has covering indexes for those queries.
+**Market.** Players post buy and sell orders for any item and rarity. A new order first matches against the opposing side of the book, and anything left rests as a listing for 7 days. Selling costs a 2% listing fee. Buy orders hold their gold in escrow, so a buyer can't spend the same gold twice, and cancelling refunds only the unfilled part. Expired listings are settled by a background job. There is also an instant "swap" between items: the quote is worked out from the order book by a shared function, with a 1% fee. Price history and recent trades come from the `trades` table, which has covering indexes for those queries.
 
 **Gold ledger.** Every gold change goes through the inventory service and writes a row to `goldLedger`: one of 14 types (vendor sale, quest reward, listing fee, escrow and refund, purchase, sale, swap fee, lottery ticket and payout, inventory upgrade, avatar change and others), amount, balance after the change, and a reference id. This gives a full audit trail for every player.
 

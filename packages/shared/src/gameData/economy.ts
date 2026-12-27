@@ -1,7 +1,7 @@
 
 export const unitSellPrice = (vendorPrice: number, tier: number): number => vendorPrice ** tier;
 
-export const LISTING_TAX = 0.10;
+export const LISTING_TAX = 0.02;
 export const listingFee = (unitPrice: number, quantity: number): number => Math.ceil(unitPrice * quantity * LISTING_TAX);
 
 export const LOTTERY_WINNER_SHARE = 0.2;

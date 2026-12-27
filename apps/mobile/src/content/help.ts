@@ -90,7 +90,7 @@ export const HELP = {
         body: [
             { term: 'Sell', text: 'List items from your inventory at a price per item. They leave your inventory until sold or cancelled.' },
             { term: 'Buy', text: 'Offer gold for an item. The gold is held until the order fills or you cancel.' },
-            { term: 'Fee', text: "Creating an order costs 10% of its total value. The fee isn't refunded if you cancel." },
+            { term: 'Fee', text: "Creating an order costs 2% of its total value. The fee isn't refunded if you cancel." },
             { term: 'Private offer', text: "Enter a player's username to make the order visible only to them. Only they can fill it, and it never fills instantly against other orders. If they delete their account it becomes a public order." },
             'Orders expire after 7 days.',
         ],

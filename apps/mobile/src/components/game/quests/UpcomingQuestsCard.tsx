@@ -30,7 +30,7 @@ const upcomingFor = (track: QuestTrackId, activeQuestIds: QuestId[]) => {
 
 const requiredQuestNames = (questId: QuestId) => requiredQuestIds(questId).map((id) => QUESTS[id].name);
 
-function UpcomingQuest({ questId, divided }: { questId: QuestId; divided: boolean }) {
+function UpcomingQuest({ questId, isFirst, isLast }: { questId: QuestId; isFirst: boolean; isLast: boolean }) {
     const quest = QUESTS[questId];
     const required = requiredQuestNames(questId);
 
@@ -38,7 +38,7 @@ function UpcomingQuest({ questId, divided }: { questId: QuestId; divided: boolea
         <View
             accessible
             accessibilityLabel={`${quest.name}, locked${required.length ? `, unlocks after ${required.join(", ")}` : ""}`}
-            className={`flex-1 gap-3 ${divided ? "border-t border-border pt-2.5" : ""}`}
+            className={`grow gap-3 ${isFirst ? "" : "border-t border-border pt-3"} ${isLast ? "" : "pb-3"}`}
         >
             <View className="gap-0.5">
                 <View className="flex-row items-center gap-1.5">
@@ -72,8 +72,8 @@ export function UpcomingQuestsCard({ activeQuestIds }: { activeQuestIds: QuestId
                         <EmptyState title="No more quests" hint="You've reached the end of every quest line." />
                     </View>
                 ) : (
-                    <ScrollView className="flex-1" contentContainerClassName="grow gap-0" nestedScrollEnabled showsVerticalScrollIndicator={false}>
-                        {questIds.map((questId, index) => <UpcomingQuest key={questId} questId={questId} divided={index > 0} />)}
+                    <ScrollView className="flex-1" contentContainerClassName="grow" nestedScrollEnabled showsVerticalScrollIndicator={false}>
+                        {questIds.map((questId, index) => <UpcomingQuest key={questId} questId={questId} isFirst={index === 0} isLast={index === questIds.length - 1} />)}
                     </ScrollView>
                 )}
             </Card>

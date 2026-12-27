@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CATEGORIES, type CategoryId } from "../../src/gameData/categories.js";
 import { EQUIPMENT } from "../../src/gameData/equipment/index.js";
 import { GATHERING_GROUPS } from "../../src/gameData/gathering.js";
 import { MAX_LEVEL } from "../../src/gameData/progression.js";
@@ -42,8 +43,11 @@ describe("quest chains", () => {
         ids.slice(1).forEach((id, i) => expect(prerequisites(id)).toEqual([ids[i]]));
     });
 
-    it.each(QUEST_TRACK_IDS.slice(1))("start the %s track after the first quest", (track) => {
-        expect(prerequisites(TRACK_QUEST_IDS[track][0])).toEqual([firstQuest]);
+    it.each([
+        ["outfitter", firstQuest],
+        ["jeweler", "first_ring"],
+    ] as const)("start the %s track after %s", (track, prerequisite) => {
+        expect(prerequisites(TRACK_QUEST_IDS[track][0])).toEqual([prerequisite]);
     });
 
     it("can reach every quest from the first one", () => {
@@ -114,6 +118,14 @@ describe("quest steps", () => {
 });
 
 describe("quest rewards", () => {
+    it("give every skill the same amount of xp to within 0.1%", () => {
+        const xpFor = (categoryId: CategoryId) =>
+            quests.flatMap((q) => q.rewards).reduce((sum, r) => sum + (r.type === "xp" && r.categoryId === categoryId ? r.amount : 0), 0);
+        const reference = xpFor("tailoring");
+        const uneven = (Object.keys(CATEGORIES) as CategoryId[]).filter((id) => Math.abs(xpFor(id) / reference - 1) > 0.001);
+        expect(uneven).toEqual([]);
+    });
+
     it("give at least one reward", () => {
         expect(quests.filter((q) => q.rewards.length === 0).map((q) => q.id)).toEqual([]);
     });

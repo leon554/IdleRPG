@@ -14,7 +14,8 @@ export const objectiveRoute = (objective: QuestEvent): Href | null => {
         return categoryRoute(recipeFor(objective)!.category);
     }
     if(objective.type == "equip"){
-        const category = EQUIPMENT[objective.equipmentId].categories[0];
+        const { type, categories } = EQUIPMENT[objective.equipmentId];
+        const category = type === "jewelry" ? "jewelcrafting" : categories[0];
         return category ? categoryRoute(category, "equipment") : null;
     }
     if(objective.type == "xp" || objective.type == "level"){

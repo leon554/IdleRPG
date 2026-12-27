@@ -1,4 +1,4 @@
-import { CATEGORIES, unitSellPrice, type CategoryStats, type GatheringGroup, type ItemStack, type CategoryId } from "@idlerpg/shared"
+import { CATEGORIES, GATHERING_GROUPS, unitSellPrice, type CategoryStats, type GatheringGroup, type ItemStack, type CategoryId } from "@idlerpg/shared"
 import { itemRefOf } from "./items"
 
 export namespace GameDataUtil{
@@ -9,7 +9,13 @@ export namespace GameDataUtil{
     export const byTierThenName = <T,>(tier: (item: T) => number, name: (item: T) => string) =>
         (a: T, b: T) => tier(a) - tier(b) || name(a).localeCompare(name(b))
 
-    const byGatheringGroupTier = byTierThenName<GatheringGroup>((g) => g.mainResource.tier, (g) => g.name)
+    export const byTierThenDefinition = <T,>(tier: (item: T) => number, id: (item: T) => string, definitions: object) => {
+        const order = new Map(Object.keys(definitions).map((key, index) => [key, index]))
+        const position = (item: T) => order.get(id(item)) ?? order.size
+        return (a: T, b: T) => tier(a) - tier(b) || position(a) - position(b)
+    }
+
+    const byGatheringGroupTier = byTierThenDefinition<GatheringGroup>((g) => g.mainResource.tier, (g) => g.id, GATHERING_GROUPS)
 
     export function getGGPerCategoryMap(gatheringGroups: GatheringGroup[]){
         const map: Map<string, GatheringGroup[]> = new Map()

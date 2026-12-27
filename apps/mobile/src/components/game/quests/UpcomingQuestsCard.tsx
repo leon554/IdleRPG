@@ -9,19 +9,26 @@ import { QuestRewards } from "./QuestRewards";
 
 const UPCOMING_PER_TRACK = 1;
 
+const requiredQuestIds = (questId: QuestId) =>
+    (QUESTS[questId].requirments ?? [])
+        .map((r) => r.requirment)
+        .flatMap((r) => (r.type === "quest" ? [r.questId] : []));
+
+const isUnclaimed = (questId: QuestId, activeQuestIds: QuestId[]): boolean =>
+    activeQuestIds.includes(questId) || requiredQuestIds(questId).some((id) => isUnclaimed(id, activeQuestIds));
+
+const trackIsLocked = (firstQuestId: QuestId, activeQuestIds: QuestId[]) =>
+    requiredQuestIds(firstQuestId).some((id) => isUnclaimed(id, activeQuestIds));
+
 const upcomingFor = (track: QuestTrackId, activeQuestIds: QuestId[]) => {
     const ids = TRACK_QUEST_IDS[track];
     const activeIndex = ids.findIndex((id) => activeQuestIds.includes(id));
     if (activeIndex !== -1) return ids.slice(activeIndex + 1, activeIndex + 1 + UPCOMING_PER_TRACK);
 
-    const trackNotStarted = activeQuestIds.includes(TRACK_QUEST_IDS.toolmaker[0]);
-    return trackNotStarted ? ids.slice(0, UPCOMING_PER_TRACK) : [];
+    return trackIsLocked(ids[0], activeQuestIds) ? ids.slice(0, UPCOMING_PER_TRACK) : [];
 };
 
-const requiredQuestNames = (questId: QuestId) =>
-    (QUESTS[questId].requirments ?? [])
-        .map((r) => r.requirment)
-        .flatMap((r) => (r.type === "quest" ? [QUESTS[r.questId].name] : []));
+const requiredQuestNames = (questId: QuestId) => requiredQuestIds(questId).map((id) => QUESTS[id].name);
 
 function UpcomingQuest({ questId, divided }: { questId: QuestId; divided: boolean }) {
     const quest = QUESTS[questId];

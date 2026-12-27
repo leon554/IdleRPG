@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { tierRequirements } from "../../src/gameData/balance.js";
+import { CATEGORIES } from "../../src/gameData/categories.js";
 import { EQUIPMENT } from "../../src/gameData/equipment/index.js";
 import { equipmentFitsSlot, SLOTS } from "../../src/gameData/equipment/slots.js";
 import { GATHERING_GROUPS } from "../../src/gameData/gathering.js";
-import { MAX_LEVEL } from "../../src/gameData/progression.js";
+import { calculateCraftXp, MAX_LEVEL } from "../../src/gameData/progression.js";
 import { RARITY_LIST } from "../../src/gameData/rarities.js";
 import { RECIPES } from "../../src/gameData/recipes.js";
 import { RESOURCES } from "../../src/gameData/resources.js";
@@ -94,6 +95,33 @@ describe("gathering groups", () => {
             Object.entries(g.secondary).flatMap(([resource, chance]) => (chance! > 0 && chance! <= 1 ? [] : [`${id}: ${resource} ${chance}`])),
         );
         expect(bad).toEqual([]);
+    });
+});
+
+describe("jewelcrafting", () => {
+    const inputTotal = (inputs: Partial<Record<string, number>>) => Object.values(inputs).reduce<number>((sum, amount) => sum + (amount ?? 0), 0);
+
+    it.each(TIERS)("cuts tier $tier gems for the same cost and xp as weaving cloth", ({ materials, levelRequirement }) => {
+        const cut = RECIPES[materials.cut_gem];
+        const cloth = RECIPES[materials.cloth];
+        expect(cut.inputs).toEqual({ [materials.gem]: 2 });
+        expect(cut.levelRequirement).toBe(levelRequirement);
+        expect(calculateCraftXp(CATEGORIES.jewelcrafting.xpRate, cut.tier, inputTotal(cut.inputs), 1))
+            .toBe(calculateCraftXp(CATEGORIES.tailoring.xpRate, cloth.tier, inputTotal(cloth.inputs), 1));
+    });
+
+    it.each(TIERS)("sets a tier $tier cut gem in every ring", ({ materials }) => {
+        expect(RECIPES[`${materials.gem}_ring`].inputs).toEqual({ [materials.bar]: 1, [materials.cut_gem]: 1 });
+    });
+
+    it.each(TIERS)("has matching tier $tier ore and gem veins that drop each other", ({ materials, gatheringLevelRequirement }) => {
+        const veins = Object.values(GATHERING_GROUPS);
+        const gemVein = veins.find((g) => g.mainResource === materials.gem);
+        const oreVein = veins.find((g) => g.mainResource === materials.ore);
+        expect(gemVein?.levelRequirement).toBe(gatheringLevelRequirement);
+        expect(oreVein?.levelRequirement).toBe(gatheringLevelRequirement);
+        expect(gemVein?.secondary).toEqual({ [materials.ore]: 0.05 });
+        expect(oreVein?.secondary[materials.gem]).toBe(0.05);
     });
 });
 

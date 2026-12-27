@@ -3,7 +3,8 @@ import type { GatheringGroupDef } from "./types.js";
 
 const SIDE_DROP_CHANCE = 0.1;
 const COAL_DROP_CHANCE = 0.1;
-const GEM_DROP_CHANCE = 0.1;
+const GEM_DROP_CHANCE = 0.05;
+const ORE_DROP_CHANCE = 0.05;
 
 const group = (
     name: string,
@@ -15,6 +16,9 @@ const group = (
 const vein = (name: string, mainResource: ResourceId, levelRequirement: number, gem: ResourceId) =>
     group(name, mainResource, levelRequirement, { [gem]: GEM_DROP_CHANCE, coal: COAL_DROP_CHANCE });
 
+const gemVein = (name: string, mainResource: ResourceId, levelRequirement: number, ore: ResourceId) =>
+    group(name, mainResource, levelRequirement, { [ore]: ORE_DROP_CHANCE });
+
 const site = (name: string, mainResource: ResourceId, levelRequirement: number, sideDrop: ResourceId) =>
     group(name, mainResource, levelRequirement, { [sideDrop]: SIDE_DROP_CHANCE });
 
@@ -24,6 +28,12 @@ export const GATHERING_GROUPS = {
     obsidian_vein: vein("Obsidian Vein", "obsidian", 25, "amethyst"),
     rhodonite_vein: vein("Rhodonite Vein", "rhodonite", 45, "kunzite"),
     magmite_vein: vein("Magmite Vein", "magmite", 70, "ruby"),
+
+    quartz_vein: gemVein("Quartz Vein", "quartz", 1, "iron"),
+    tanzanite_vein: gemVein("Tanzanite Vein", "tanzanite", 10, "cobalt"),
+    amethyst_vein: gemVein("Amethyst Vein", "amethyst", 25, "obsidian"),
+    kunzite_vein: gemVein("Kunzite Vein", "kunzite", 45, "rhodonite"),
+    ruby_vein: gemVein("Ruby Vein", "ruby", 70, "magmite"),
 
     pine_tree: site("Pine Tree", "pine_log", 1, "pine_log"),
     maple_tree: site("Maple Tree", "maple_log", 10, "pine_log"),

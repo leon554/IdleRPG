@@ -13,6 +13,7 @@ const TIER_MATERIALS = {
     bar: ["iron_bar", "cobalt_bar", "obsidian_bar", "rhodonite_bar", "magmite_bar"],
     coal: ["coal", "coal", "coal", "coal", "coal"],
     gem: ["quartz", "tanzanite", "amethyst", "kunzite", "ruby"],
+    cut_gem: ["cut_quartz", "cut_tanzanite", "cut_amethyst", "cut_kunzite", "cut_ruby"],
     log: ["pine_log", "maple_log", "oak_log", "redwood_log", "ash_log"],
     planks: ["pine_planks", "maple_planks", "oak_planks", "redwood_planks", "ash_planks"],
     fibre: ["jute", "hemp", "flax", "silk", "spider_silk"],

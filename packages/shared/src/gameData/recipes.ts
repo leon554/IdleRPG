@@ -53,14 +53,15 @@ const ringRecipe = (id: EquipmentId, tier: Tier) =>
     recipe(ringName(tier), "jewelcrafting", { equipment: id }, 1, tier.levelRequirement, tier.tier, materialInputs(tier, RING_RECIPE));
 
 export const RECIPES = {
+    ...charcoal(),
     ...processing("bar", "smithing", { ore: 2, coal: 1 }),
     ...processing("cloth", "tailoring", { fibre: 2 }),
     ...armourEntries(CLOTH_ARMOUR, armourRecipe),
     ...processing("leather", "leatherworking", { hide: 2 }),
     ...armourEntries(LEATHER_ARMOUR, armourRecipe),
-    ...charcoal(),
     ...processing("planks", "woodworking", { log: 2 }, (tier) => tier.gatheringLevelRequirement),
     ...toolEntries(toolRecipe),
+    ...processing("cut_gem", "jewelcrafting", { gem: 2 }),
     ...ringEntries(ringRecipe),
 } satisfies Record<string, RecipeDef>;
 

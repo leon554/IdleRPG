@@ -9,7 +9,7 @@ import type { EquipmentTypeId } from "./slots.js";
 
 const ANY_CATEGORY: CategoryId[] = [];
 
-export const RING_RECIPE: MaterialAmounts = { bar: 1, gem: 1 };
+export const RING_RECIPE: MaterialAmounts = { bar: 1, cut_gem: 1 };
 const RING_EFFECT_PER_TIER: Record<RingId, {effectId: EffectId, strengths: number[]}> = {
     quartz_ring: {
         effectId: "yield_boost",

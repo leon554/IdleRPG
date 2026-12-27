@@ -1108,7 +1108,7 @@ const OUTFITTER_PROLOGUE = [
     quest({
         id: "first_ring",
         name: "First Ring",
-        description: "Set a gem in a band of iron. Rings carry special effects instead of stats.",
+        description: "Cut your quartz, then set it in a band of iron. Rings carry special effects instead of stats.",
         steps: [craft("quartz_ring", 1), equip("quartz_ring")],
         rewards: [gold(2_000), item("quartz", "common", 10)],
     }),
@@ -1913,6 +1913,299 @@ const OUTFITTER_FINALE = [
     }),
 ];
 
+const JEWELER_APPRENTICE = [
+    quest({
+        id: "jeweler_first_cut",
+        name: "Rough Cut",
+        description: "A raw gem hides its shine. Mine a Quartz Vein and cut the stones you find.",
+        steps: [gather("quartz", 10), craft("cut_quartz", 5)],
+        rewards: [gold(500), xp("jewelcrafting", 735)],
+    }),
+    quest({
+        id: "jeweler_5",
+        name: "Apprentice Jeweler: Lv 5",
+        steps: [level("jewelcrafting", 5), craft("cut_quartz", 6)],
+        rewards: [gold(500), item("iron_file", "common"), xp("jewelcrafting", 12_887)],
+    }),
+    quest({
+        id: "jeweler_ring_1",
+        name: "Quartz Ringmaker",
+        description: "Set your cut stones. Craft a few Quartz Rings and equip one.",
+        steps: [craft("quartz_ring", 3), equip("quartz_ring")],
+        rewards: [gold(500)],
+    }),
+    quest({
+        id: "jeweler_10",
+        name: "Apprentice Jeweler: Lv 10",
+        steps: [level("jewelcrafting", 10), craft("cut_quartz", 110)],
+        rewards: [gold(1_500), item("tanzanite_ring", "common"), xp("jewelcrafting", 24_751)],
+    }),
+];
+
+const JEWELER_JOURNEYMAN = [
+    quest({
+        id: "jeweler_gate_2",
+        name: "Deep Blue",
+        description: "Tier 2 is open. Mine Tanzanite, cut it and set your first Tanzanite Ring.",
+        steps: [gather("tanzanite", 200), craft("cut_tanzanite", 40), craft("tanzanite_ring", 1)],
+        rewards: [gold(6_250)],
+    }),
+    quest({
+        id: "jeweler_13",
+        name: "Journeyman Jeweler: Lv 13",
+        steps: [level("jewelcrafting", 13), craft("cut_tanzanite", 110)],
+        rewards: [gold(3_000), xp("jewelcrafting", 47_311)],
+    }),
+    quest({
+        id: "jeweler_16",
+        name: "Journeyman Jeweler: Lv 16",
+        steps: [level("jewelcrafting", 16), craft("cut_tanzanite", 200)],
+        rewards: [gold(6_000), item("cobalt_file", "common"), xp("jewelcrafting", 114_986)],
+    }),
+    quest({
+        id: "jeweler_fortune_2",
+        name: "Clear Stones",
+        description: "A good eye finds the best stones. Mine rare Tanzanite.",
+        steps: [gather("tanzanite", 5, "rare")],
+        rewards: [gold(6_250)],
+    }),
+    quest({
+        id: "jeweler_20",
+        name: "Journeyman Jeweler: Lv 20",
+        steps: [level("jewelcrafting", 20), craft("cut_tanzanite", 490)],
+        rewards: [gold(14_000), xp("jewelcrafting", 264_627)],
+    }),
+    quest({
+        id: "jeweler_ring_2",
+        name: "Tanzanite Ringmaker",
+        description: "Set your cut stones. Craft a few Tanzanite Rings and equip one.",
+        steps: [craft("tanzanite_ring", 3), equip("tanzanite_ring")],
+        rewards: [gold(6_250)],
+    }),
+    quest({
+        id: "jeweler_25",
+        name: "Journeyman Jeweler: Lv 25",
+        steps: [level("jewelcrafting", 25), craft("cut_tanzanite", 1_100)],
+        rewards: [gold(33_000), item("amethyst_ring", "common"), xp("jewelcrafting", 245_719)],
+    }),
+];
+
+const JEWELER_ARTISAN = [
+    quest({
+        id: "jeweler_gate_3",
+        name: "Violet Seams",
+        description: "Tier 3 is open. Work the Amethyst veins and put the stones to use.",
+        steps: [gather("amethyst", 300), craft("cut_amethyst", 60), craft("amethyst_ring", 1)],
+        rewards: [gold(43_750)],
+    }),
+    quest({
+        id: "jeweler_28",
+        name: "Artisan Jeweler: Lv 28",
+        steps: [level("jewelcrafting", 28), craft("cut_amethyst", 700)],
+        rewards: [gold(35_000), xp("jewelcrafting", 458_139)],
+    }),
+    quest({
+        id: "jeweler_32",
+        name: "Artisan Jeweler: Lv 32",
+        steps: [level("jewelcrafting", 32), craft("cut_amethyst", 1_300)],
+        rewards: [gold(65_000), xp("jewelcrafting", 640_580)],
+    }),
+    quest({
+        id: "jeweler_36",
+        name: "Artisan Jeweler: Lv 36",
+        steps: [level("jewelcrafting", 36), craft("cut_amethyst", 1_800)],
+        rewards: [gold(90_000), item("obsidian_file", "rare"), xp("jewelcrafting", 862_057)],
+    }),
+    quest({
+        id: "jeweler_fortune_3",
+        name: "Flawless Violet",
+        description: "Almost every stone has a flaw. Find an Epic Amethyst without one.",
+        steps: [gather("amethyst", 1, "epic")],
+        rewards: [gold(43_750)],
+    }),
+    quest({
+        id: "jeweler_40",
+        name: "Artisan Jeweler: Lv 40",
+        steps: [level("jewelcrafting", 40), craft("cut_amethyst", 2_500)],
+        rewards: [gold(120_000), xp("jewelcrafting", 816_939)],
+    }),
+    quest({
+        id: "jeweler_43",
+        name: "Artisan Jeweler: Lv 43",
+        steps: [level("jewelcrafting", 43), craft("cut_amethyst", 2_300)],
+        rewards: [gold(115_000), xp("jewelcrafting", 636_039)],
+    }),
+    quest({
+        id: "jeweler_ring_3",
+        name: "Amethyst Ringmaker",
+        description: "Set your cut stones. Craft a few Amethyst Rings and equip one.",
+        steps: [craft("amethyst_ring", 3), equip("amethyst_ring")],
+        rewards: [gold(43_750)],
+    }),
+    quest({
+        id: "jeweler_45",
+        name: "Artisan Jeweler: Lv 45",
+        steps: [level("jewelcrafting", 45), craft("cut_amethyst", 1_800)],
+        rewards: [gold(95_000), item("kunzite_ring", "common"), xp("jewelcrafting", 1_105_479)],
+    }),
+];
+
+const JEWELER_MASTER = [
+    quest({
+        id: "jeweler_gate_4",
+        name: "Pink Fire",
+        description: "Tier 4 is open. Kunzite is waiting further down.",
+        steps: [gather("kunzite", 400), craft("cut_kunzite", 80), craft("kunzite_ring", 1)],
+        rewards: [gold(200_000)],
+    }),
+    quest({
+        id: "jeweler_48",
+        name: "Master Jeweler: Lv 48",
+        steps: [level("jewelcrafting", 48), craft("cut_kunzite", 2_400)],
+        rewards: [gold(190_000), xp("jewelcrafting", 1_787_902)],
+    }),
+    quest({
+        id: "jeweler_52",
+        name: "Master Jeweler: Lv 52",
+        steps: [level("jewelcrafting", 52), craft("cut_kunzite", 3_800)],
+        rewards: [gold(300_000), xp("jewelcrafting", 2_192_191)],
+    }),
+    quest({
+        id: "jeweler_56",
+        name: "Master Jeweler: Lv 56",
+        steps: [level("jewelcrafting", 56), craft("cut_kunzite", 4_700)],
+        rewards: [gold(370_000), xp("jewelcrafting", 2_648_364)],
+    }),
+    quest({
+        id: "jeweler_60",
+        name: "Master Jeweler: Lv 60",
+        steps: [level("jewelcrafting", 60), craft("cut_kunzite", 5_700)],
+        rewards: [gold(450_000), item("rhodonite_file", "rare"), xp("jewelcrafting", 3_158_738)],
+    }),
+    quest({
+        id: "jeweler_fortune_4",
+        name: "Perfect Kunzite",
+        description: "Keep digging until the vein gives up an Epic Kunzite.",
+        steps: [gather("kunzite", 1, "epic")],
+        rewards: [gold(200_000)],
+    }),
+    quest({
+        id: "jeweler_64",
+        name: "Master Jeweler: Lv 64",
+        steps: [level("jewelcrafting", 64), craft("cut_kunzite", 6_700)],
+        rewards: [gold(535_000), xp("jewelcrafting", 2_737_864)],
+    }),
+    quest({
+        id: "jeweler_67",
+        name: "Master Jeweler: Lv 67",
+        steps: [level("jewelcrafting", 67), craft("cut_kunzite", 5_900)],
+        rewards: [gold(465_000), xp("jewelcrafting", 3_081_288)],
+    }),
+    quest({
+        id: "jeweler_ring_4",
+        name: "Kunzite Ringmaker",
+        description: "Set your cut stones. Craft a few Kunzite Rings and equip one.",
+        steps: [craft("kunzite_ring", 3), equip("kunzite_ring")],
+        rewards: [gold(200_000)],
+    }),
+    quest({
+        id: "jeweler_70",
+        name: "Master Jeweler: Lv 70",
+        steps: [level("jewelcrafting", 70), craft("cut_kunzite", 6_600)],
+        rewards: [gold(525_000), item("ruby_ring", "uncommon"), xp("jewelcrafting", 4_686_440)],
+    }),
+];
+
+const JEWELER_GRANDMASTER = [
+    quest({
+        id: "jeweler_gate_5",
+        name: "Heart of the Mountain",
+        description: "Tier 5 is open. Bring up Ruby, the finest gem there is.",
+        steps: [gather("ruby", 500), craft("cut_ruby", 100), craft("ruby_ring", 1)],
+        rewards: [gold(800_000)],
+    }),
+    quest({
+        id: "jeweler_74",
+        name: "Grandmaster Jeweler: Lv 74",
+        steps: [level("jewelcrafting", 74), craft("cut_ruby", 8_000)],
+        rewards: [gold(950_000), xp("jewelcrafting", 5_403_882)],
+    }),
+    quest({
+        id: "jeweler_78",
+        name: "Grandmaster Jeweler: Lv 78",
+        steps: [level("jewelcrafting", 78), craft("cut_ruby", 9_200)],
+        rewards: [gold(1_100_000), xp("jewelcrafting", 6_185_230)],
+    }),
+    quest({
+        id: "jeweler_82",
+        name: "Grandmaster Jeweler: Lv 82",
+        steps: [level("jewelcrafting", 82), craft("cut_ruby", 11_000)],
+        rewards: [gold(1_250_000), xp("jewelcrafting", 7_032_510)],
+    }),
+    quest({
+        id: "jeweler_86",
+        name: "Grandmaster Jeweler: Lv 86",
+        steps: [level("jewelcrafting", 86), craft("cut_ruby", 12_000)],
+        rewards: [gold(1_450_000), item("magmite_file", "rare"), xp("jewelcrafting", 7_947_703)],
+    }),
+    quest({
+        id: "jeweler_fortune_5",
+        name: "Blood Red",
+        description: "Only the deepest Ruby shines like this. Find an Epic one.",
+        steps: [gather("ruby", 1, "epic")],
+        rewards: [gold(800_000)],
+    }),
+    quest({
+        id: "jeweler_90",
+        name: "Grandmaster Jeweler: Lv 90",
+        steps: [level("jewelcrafting", 90), craft("cut_ruby", 14_000)],
+        rewards: [gold(1_600_000), xp("jewelcrafting", 8_932_758)],
+    }),
+    quest({
+        id: "jeweler_94",
+        name: "Grandmaster Jeweler: Lv 94",
+        steps: [level("jewelcrafting", 94), craft("cut_ruby", 15_000)],
+        rewards: [gold(1_800_000), xp("jewelcrafting", 12_660_696)],
+    }),
+    quest({
+        id: "jeweler_ring_5",
+        name: "Ruby Ringmaker",
+        description: "Set your cut stones. Craft a few Ruby Rings and equip one.",
+        steps: [craft("ruby_ring", 3), equip("ruby_ring")],
+        rewards: [gold(800_000)],
+    }),
+    quest({
+        id: "jeweler_99",
+        name: "Grandmaster Jeweler: Lv 99",
+        steps: [level("jewelcrafting", 99), craft("cut_ruby", 22_000)],
+        rewards: [gold(2_600_000), item("ruby_ring", "epic")],
+    }),
+];
+
+const JEWELER_FINALE = [
+    quest({
+        id: "epic_ring",
+        name: "Epic Ring",
+        description: "A ring fit for royalty. Equip an Epic Ruby Ring.",
+        steps: [equip("ruby_ring", "epic")],
+        rewards: [gold(1_250_000)],
+    }),
+    quest({
+        id: "legendary_ring",
+        name: "Ring of Legend",
+        description: "Songs are written about rings like this. Craft a Legendary Ruby Ring.",
+        steps: [craft("ruby_ring", 1, "legendary")],
+        rewards: [gold(2_500_000), item("cut_ruby", "legendary", 2), item("magmite_bar", "legendary", 2)],
+    }),
+    quest({
+        id: "mythical_ruby",
+        name: "The Mythical Ruby",
+        description: "Miners whisper about it, but few have seen one. Find a single Mythical Ruby.",
+        steps: [gather("ruby", 1, "mythical")],
+        rewards: [gold(2_500_000)],
+    }),
+];
+
 const TOOLMAKER = [
     ...TOOLMAKER_PROLOGUE,
     ...TOOLMAKER_APPRENTICE,
@@ -1933,6 +2226,15 @@ const OUTFITTER = [
     ...OUTFITTER_FINALE,
 ];
 
+const JEWELER = [
+    ...JEWELER_APPRENTICE,
+    ...JEWELER_JOURNEYMAN,
+    ...JEWELER_ARTISAN,
+    ...JEWELER_MASTER,
+    ...JEWELER_GRANDMASTER,
+    ...JEWELER_FINALE,
+];
+
 const chain = <Id extends QuestId>(entries: QuestEntry<Id>[], startsAfter?: QuestId): Quest[] =>
     entries.map((entry, i) => {
         const previous = i === 0 ? startsAfter : entries[i - 1].id;
@@ -1945,17 +2247,18 @@ const questIds = (quests: { id: QuestId }[]): QuestId[] => quests.map((q) => q.i
 export const TRACK_QUEST_IDS = {
     toolmaker: questIds(TOOLMAKER),
     outfitter: questIds(OUTFITTER),
+    jeweler: questIds(JEWELER),
 };
 
 export type QuestTrackId = keyof typeof TRACK_QUEST_IDS;
 
 export const QUEST_TRACK_IDS = Object.keys(TRACK_QUEST_IDS) as QuestTrackId[];
 
-export type QuestId = (typeof TOOLMAKER)[number]["id"] | (typeof OUTFITTER)[number]["id"];
+export type QuestId = (typeof TOOLMAKER)[number]["id"] | (typeof OUTFITTER)[number]["id"] | (typeof JEWELER)[number]["id"];
 
 export const questTrack = (questId: QuestId): QuestTrackId | null =>
     QUEST_TRACK_IDS.find((track) => TRACK_QUEST_IDS[track].includes(questId)) ?? null;
 
 export const QUEST_DEFS = Object.fromEntries(
-    [...chain(TOOLMAKER), ...chain(OUTFITTER, TOOLMAKER[0].id)].map((q) => [q.id, q]),
+    [...chain(TOOLMAKER), ...chain(OUTFITTER, TOOLMAKER[0].id), ...chain(JEWELER, "first_ring")].map((q) => [q.id, q]),
 ) as Record<QuestId, Quest>;

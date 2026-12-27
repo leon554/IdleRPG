@@ -1,4 +1,4 @@
-import { RESOURCES, type Recipe, type ResourceId } from "@idlerpg/shared";
+import { RECIPES, RESOURCES, type Recipe, type ResourceId } from "@idlerpg/shared";
 import type { ItemRef } from "@/util/items";
 import { GameDataUtil } from "@/util/game-data-util";
 
@@ -41,5 +41,6 @@ export const recipeGroupTier = (group: RecipeGroup) =>
         ? Math.min(...group.recipes.map(inputTier))
         : outputTier(group.recipes[0]);
 
-export const sortRecipeGroups = (groups: RecipeGroup[]) =>
-    groups.sort(GameDataUtil.byTierThenName(recipeGroupTier, (g) => recipeOutputName(g.recipes[0])));
+const byRecipeGroupTier = GameDataUtil.byTierThenDefinition<RecipeGroup>(recipeGroupTier, (g) => g.recipes[0].recipe.id, RECIPES);
+
+export const sortRecipeGroups = (groups: RecipeGroup[]) => groups.sort(byRecipeGroupTier);

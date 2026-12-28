@@ -5,7 +5,6 @@ export type OrderChoice = {
     key: string;
     item: ItemRef;
     name: string;
-    vendorPrice: number;       
     rarities: Rarity[];        
     owned?: number;          
 };
@@ -14,10 +13,10 @@ export type OrderChoice = {
 
 export const BUY_CHOICES: OrderChoice[] = [
     ...Object.entries(RESOURCES).map(([id, def]): OrderChoice => ({
-        key: `resource:${id}`, item: { type: "resource", id }, name: def.itemName, vendorPrice: def.vendorPrice, rarities: RARITY_LIST,
+        key: `resource:${id}`, item: { type: "resource", id }, name: def.itemName, rarities: RARITY_LIST,
     })),
     ...Object.entries(EQUIPMENT).map(([id, def]): OrderChoice => ({
-        key: `equipment:${id}`, item: { type: "equipment", id }, name: def.name, vendorPrice: def.vendorPrice,
+        key: `equipment:${id}`, item: { type: "equipment", id }, name: def.name,
         rarities: RARITY_LIST.filter((r) => r.id in def.stats),
     })),
 ].sort((a, b) => a.name.localeCompare(b.name));
@@ -31,7 +30,6 @@ export function sellChoices(inventory: Inventory | null): OrderChoice[] {
             key: `${item.type}:${item.id}:${stack.rarity.id}`,
             item,
             name: stack.type === "resource" ? stack.resource.itemName : stack.equipment.name,
-            vendorPrice: stack.type === "resource" ? stack.resource.vendorPrice : stack.equipment.vendorPrice,
             rarities: [stack.rarity],
             owned: stack.quantity,
         };

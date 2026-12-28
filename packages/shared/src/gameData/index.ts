@@ -1,7 +1,7 @@
 export { ACTIONS } from "./actions.js";
 export { BALANCE } from "./balance.js";
 export { CATEGORIES, type CategoryId } from "./categories.js";
-export { AVATAR_CHANGE_PRICE, getSlotPrice as slotPrice, INVENTORY_SPACE_STEP, LISTING_TAX, listingFee, LOTTERY_WINNER_SHARE, lotteryPrizePool, lotteryWinnerCount, PRICE_RANGE_CONFIG, PRICE_RANGES, SLOT_PRICE, unitSellPrice, type PriceRange } from "./economy.js";
+export { AVATAR_CHANGE_PRICE, getSlotPrice as slotPrice, INVENTORY_SPACE_STEP, LISTING_TAX, listingFee, LOTTERY_WINNER_SHARE, lotteryPrizePool, lotteryWinnerCount, PRICE_RANGE_CONFIG, PRICE_RANGES, SLOT_PRICE, type PriceRange } from "./economy.js";
 export {
     consolidateDuplicateEffects,
     EFFECT_IDS,
@@ -55,6 +55,7 @@ export { RARITIES, RARITY_LIST, type RarityId } from "./rarities.js";
 export * from "./rarityOdds.js";
 export { RECIPES } from "./recipes.js";
 export { RESOURCES, type ResourceId } from "./resources.js";
+export { vendorSellPrice } from "./vendorPricing.js";
 export type {
     ActionDef,
     CategoryDef,

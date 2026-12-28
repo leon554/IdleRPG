@@ -3,7 +3,7 @@ import { withTransaction } from "../../db/transaction.js";
 import { badRequest, conflict, notFound } from "../../http/errors.js";
 import type { Connection } from "../../types/db.js";
 import * as inventoryRepo from "./inventory.repository.js";
-import { slotPrice, unitSellPrice, type Inventory, type VendorSellRequest, type VendorSellResult } from "@idlerpg/shared";
+import { slotPrice, vendorSellPrice, type Inventory, type VendorSellRequest, type VendorSellResult } from "@idlerpg/shared";
 import type { GoldEntry, OwnedResource } from "./inventory.types.js";
 import { INVENTORY } from "../../constants.js";
 
@@ -128,14 +128,14 @@ export async function sellStack(userId: string, { itemType, itemId, rarityId, qu
         const inventoryId = await inventoryRepo.findUserInventoryId(userId, tx);
         if (!inventoryId) throw badRequest("not_enough_items"); 
 
-        const priceInfo = await inventoryRepo.findSellPriceInfo(itemType, itemId, rarityId, tx);
-        if (!priceInfo) throw badRequest("not_enough_items"); 
+        const unitPrice = vendorSellPrice({ type: itemType, id: itemId }, rarityId);
+        if (unitPrice === null) throw badRequest("not_enough_items"); 
 
         const remainingQuantity = await inventoryRepo.takeFromStack(inventoryId, itemType, itemId, rarityId, quantity, tx);
         if (remainingQuantity === null) throw badRequest("not_enough_items");
         if (remainingQuantity === 0) await inventoryRepo.deleteEmptyStack(inventoryId, itemType, itemId, rarityId, tx);
 
-        const goldEarned = unitSellPrice(priceInfo.vendorPrice, priceInfo.tier) * quantity;
+        const goldEarned = unitPrice * quantity;
         const gold = await inventoryRepo.addGold(inventoryId, goldEarned, tx);
         if (goldEarned > 0) await inventoryRepo.insertGoldLedgerRows([{ userId, type: "vendor-sell", amount: goldEarned, balanceAfter: gold }], tx);
 

@@ -1,7 +1,7 @@
 import { memo, useCallback, useMemo, useState } from "react";
 import { Text, View, type ListRenderItem } from "react-native";
 import { ModalFlatList } from "@/components/primitives/ModalScroll";
-import { listingFee, unitSellPrice, type MarketOrder, type OrderType, type Rarity } from "@idlerpg/shared";
+import { listingFee, vendorSellPrice, type MarketOrder, type OrderType, type Rarity } from "@idlerpg/shared";
 import { Modal, ModalFooter } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
@@ -134,7 +134,7 @@ function OrderDetailsStep({ side, choice, onBack, onPlaced }: { side: OrderType;
     const suggestedPrice = (r: Rarity) => {
         const summary = summaries.find((s) => s.item.type === choice.item.type && s.item.id === choice.item.id && s.rarity.id === r.id);
         const opposite = side === "buy" ? summary?.sell : summary?.buy;
-        return opposite?.bestPrice ?? unitSellPrice(choice.vendorPrice, r.tier);
+        return opposite?.bestPrice ?? vendorSellPrice(choice.item, r.id) ?? 1;
     };
 
     const [quantityText, setQuantityText] = useState("1");

@@ -134,16 +134,6 @@ export async function findEquipmentStacks(inventoryId: string, conn: Connection 
 }
 
 
-export async function findSellPriceInfo(itemType: "resource" | "equipment", itemId: string, rarityId: string, conn: Connection = db) {
-    const item = itemType === "resource"
-        ? firstOrNull(await conn.select({ vendorPrice: resources.vendorPrice }).from(resources).where(eq(resources.id, itemId)))
-        : firstOrNull(await conn.select({ vendorPrice: equipment.vendorPrice }).from(equipment).where(eq(equipment.id, itemId)));
-    const tier = firstOrNull(await conn.select({ tier: rarity.tier }).from(rarity).where(eq(rarity.id, rarityId)));
-
-    return item && tier ? { vendorPrice: item.vendorPrice, tier: tier.tier } : null;
-}
-
-
 export async function takeFromStack(
     inventoryId: string, itemType: "resource" | "equipment", itemId: string, rarityId: string, quantity: number,
     conn: Connection = db,

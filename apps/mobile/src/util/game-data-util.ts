@@ -1,4 +1,4 @@
-import { CATEGORIES, GATHERING_GROUPS, unitSellPrice, type CategoryStats, type GatheringGroup, type ItemStack, type CategoryId } from "@idlerpg/shared"
+import { CATEGORIES, GATHERING_GROUPS, vendorSellPrice, type CategoryStats, type GatheringGroup, type ItemStack, type CategoryId } from "@idlerpg/shared"
 import { itemRefOf } from "./items"
 
 export namespace GameDataUtil{
@@ -63,8 +63,7 @@ export namespace GameDataUtil{
     };
 
     export function getVendorSellPrice(stack: ItemStack){
-        const vendorPrice = stack.type == "equipment" ? stack.equipment.vendorPrice : stack.resource.vendorPrice
-        return unitSellPrice(vendorPrice, stack.rarity.tier)
+        return vendorSellPrice(itemRefOf(stack), stack.rarity.id) ?? 0
     }
 
     export function statDiff(next: CategoryStats, current: CategoryStats): CategoryStats {

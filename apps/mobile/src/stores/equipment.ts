@@ -5,7 +5,7 @@ import type { EquipmentStack, EquipBestRequest, EquippedSlot, EquipRequest, Inve
 import { refresh } from "./refresh";
 import { inventoryStore } from "./inventory";
 
-type BulkChange = UnequipGroup | "equip-best";
+export type BulkChange = UnequipGroup | "equip-best";
 
 type PendingChange = {
     pendingSlotId: string | null;

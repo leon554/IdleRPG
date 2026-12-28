@@ -11,7 +11,7 @@ import { taskStore } from "@/stores/task";
 import { StatList } from "./StatList";
 import { SlotPickerModal } from "./SlotPickerModal";
 import { SlotRow } from "./SlotRow";
-import { QuickActionsCard } from "./QuickActionsCard";
+import { QuickActionsButton } from "./QuickActionsButton";
 import { GEAR_LOCKED_MESSAGE } from "./messages";
 import { EffectStatLine } from '../effects/EffectStatLine'
 import { useCategoryEffects } from '../effects/useCategoryEffects'
@@ -67,7 +67,7 @@ export function EquipmentTab({ categoryId }: { categoryId: string }) {
                             </View>
                         ))}
                     </View>
-                    <QuickActionsCard categoryId={categoryId} slots={slots} locked={locked} />
+                    <QuickActionsButton categoryId={categoryId} slots={slots} locked={locked} />
                 </>
             )}
 

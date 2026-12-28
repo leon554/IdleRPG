@@ -5,12 +5,12 @@ import type { SegmentedControlOption } from "@/components/primitives/SegmentedCo
 
 export type InventoryItemGroup = ItemStack[];
 
-export type InventorySortId = "tier" | "name" | "quantity";
+export type InventorySortId = "tier" | "quantity" | "rarity";
 
 export const INVENTORY_SORT_OPTIONS: SegmentedControlOption<InventorySortId>[] = [
     { value: "tier", label: "Tier", icon: "layers-outline" },
-    { value: "name", label: "Name", icon: "sort-alphabetical-ascending" },
     { value: "quantity", label: "Quantity", icon: "sort-numeric-descending" },
+    { value: "rarity", label: "Rarity", icon: "star-outline" },
 ];
 
 const groupName = (group: InventoryItemGroup) => itemNameOf(group[0]);
@@ -22,12 +22,19 @@ const groupTier = (group: InventoryItemGroup) => {
 
 const groupQuantity = (group: InventoryItemGroup) => group.reduce((total, stack) => total + stack.quantity, 0);
 
+const groupRarest = (group: InventoryItemGroup) =>
+    group.reduce((best, stack) => (stack.rarity.tier > best.rarity.tier ? stack : best));
+
 const byName = (a: InventoryItemGroup, b: InventoryItemGroup) => groupName(a).localeCompare(groupName(b));
 
 const COMPARATORS: Record<InventorySortId, (a: InventoryItemGroup, b: InventoryItemGroup) => number> = {
     tier: GameDataUtil.byTierThenName(groupTier, groupName),
-    name: byName,
     quantity: (a, b) => groupQuantity(b) - groupQuantity(a) || byName(a, b),
+    rarity: (a, b) => {
+        const rarestA = groupRarest(a);
+        const rarestB = groupRarest(b);
+        return rarestB.rarity.tier - rarestA.rarity.tier || rarestB.quantity - rarestA.quantity || byName(a, b);
+    },
 };
 
 export const sortInventory = (groups: InventoryItemGroup[], sort: InventorySortId) =>

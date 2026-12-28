@@ -1,6 +1,6 @@
 import type { Schema } from "../../validation/validate.js";
-import { int, nullable, obj, oneOf, optional, str, STRING_PATTERNS } from "../../validation/typeValidation.js";
-import { PRICE_RANGES } from "@idlerpg/shared";
+import { commaSeparated, int, nullable, obj, oneOf, optional, str, STRING_PATTERNS } from "../../validation/typeValidation.js";
+import { CATEGORIES, ITEM_KINDS, PRICE_RANGES, type CategoryId, type ItemKindId } from "@idlerpg/shared";
 
 export const createListingSchema = {
     orderType: oneOf("buy", "sell"),
@@ -28,8 +28,13 @@ export const priceHistorySchema = {
     range: oneOf(...PRICE_RANGES),
 } satisfies Schema;
 
+const ITEM_KIND_IDS = Object.keys(ITEM_KINDS) as ItemKindId[];
+const SKILL_IDS = Object.keys(CATEGORIES) as CategoryId[];
+
 export const playerTradesSchema = {
     search: optional(str({ maxLength: 64 })),
+    kinds: optional(commaSeparated(oneOf(...ITEM_KIND_IDS), 1, ITEM_KIND_IDS.length)),
+    skills: optional(commaSeparated(oneOf(...SKILL_IDS), 1, SKILL_IDS.length)),
     cursor: optional(str({ pattern: STRING_PATTERNS.UUID_REGEX })),
 } satisfies Schema;
 

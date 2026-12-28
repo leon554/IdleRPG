@@ -15,6 +15,7 @@ import { Button } from '@/components/primitives/Button'
 import { FilterButton } from './filters/FilterButton'
 import { MarketFilterModal } from './filters/MarketFilterModal'
 import { countFilters, filterSummaries, NO_FILTERS, type MarketFilters } from './filters/marketFilters'
+import { NoMatches } from './filters/NoMatches'
 
 const summaryKey = ({ item, rarity }: MarketSummary) => `${item.type}:${item.id}:${rarity.id}`
 
@@ -27,19 +28,6 @@ function PriceCell({ label, side }: { label: string; side: MarketSideSummary | n
                 : <Text className='text-sm text-textMuted'>—</Text>}
         </View>
     )
-}
-
-function NoMatches({ searching, filtering, onClearFilters }: { searching: boolean; filtering: boolean; onClearFilters: () => void }) {
-    if (filtering) {
-        return (
-            <View className='items-center pb-6'>
-                <EmptyState title={searching ? "No items match your search and filters" : "No items match your filters"} />
-                <Button title='Clear filters' variant='secondary' size='sm' className='self-center' onPress={onClearFilters} />
-            </View>
-        )
-    }
-    if (searching) return <EmptyState title="No items match your search" />
-    return <EmptyState title="No orders yet" hint="Tap + to create an order." />
 }
 
 type MarketListingViewProps = {
@@ -88,14 +76,19 @@ export default function MarketListingView({ search, onSearchChange }: MarketList
                         </Card>
                     )}
                     ListEmptyComponent={
-                        <NoMatches searching={search.trim() !== ""} filtering={activeFilterCount > 0} onClearFilters={() => setFilters(NO_FILTERS)} />
+                        <NoMatches
+                            searching={search.trim() !== ""}
+                            filtering={activeFilterCount > 0}
+                            onClearFilters={() => setFilters(NO_FILTERS)}
+                            fallback={<EmptyState title="No orders yet" hint="Tap + to create an order." />}
+                        />
                     }
                 />
             </View>
             <MarketFilterModal
                 visible={filtersOpen}
                 filters={filters}
-                resultCount={rows.length}
+                submitLabel={`Show ${rows.length} ${rows.length === 1 ? "item" : "items"}`}
                 onChange={setFilters}
                 onClose={() => setFiltersOpen(false)}
             />

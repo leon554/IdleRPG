@@ -1,4 +1,4 @@
-import type { PlayerTrade } from "@idlerpg/shared";
+import type { ItemFilters, PlayerTrade } from "@idlerpg/shared";
 import { describe, expect, it } from "vitest";
 import { db } from "../../../src/db/index.js";
 import { trades } from "../../../src/db/schema.js";
@@ -21,11 +21,11 @@ const tradeRow = (sellerId: string, buyerId: string, overrides: Partial<TradeRow
     ...overrides,
 });
 
-const allPagesOf = async (userId: string, search?: string) => {
+const allPagesOf = async (userId: string, filters: Partial<ItemFilters> = {}) => {
     const pages: PlayerTrade[][] = [];
     let cursor: string | undefined;
     do {
-        const page = await getPlayerTrades(userId, { search, cursor });
+        const page = await getPlayerTrades(userId, { ...filters, cursor });
         pages.push(page.trades);
         cursor = page.nextCursor ?? undefined;
     } while (cursor);
@@ -68,6 +68,40 @@ describe("player trade history", () => {
         expect(await namesFor("IRON")).toEqual(["Iron", "Iron Pickaxe"]);
         expect(await namesFor("ruby")).toEqual(["Ruby"]);
         expect(await namesFor("%")).toEqual([]);
+    });
+
+    it("filters by item kind and skill, on their own and with a search", async () => {
+        const [seller, buyer] = await createUsers(2);
+        await db.insert(trades).values([
+            tradeRow(seller.id, buyer.id),
+            tradeRow(seller.id, buyer.id, { resourceId: "iron_bar" }),
+            tradeRow(seller.id, buyer.id, { resourceId: null, equipmentId: "iron_pickaxe" }),
+            tradeRow(seller.id, buyer.id, { resourceId: null, equipmentId: "ruby_ring" }),
+        ]);
+
+        const idsFor = async (filters: Partial<ItemFilters>) => (await getPlayerTrades(seller.id, filters)).trades.map((t) => t.item.id).sort();
+
+        expect(await idsFor({ kinds: ["tool", "jewelry"] })).toEqual(["iron_pickaxe", "ruby_ring"]);
+        expect(await idsFor({ skills: ["smithing"] })).toEqual(["iron_bar", "ruby_ring"]);
+        expect(await idsFor({ search: "iron", kinds: ["material"], skills: ["mining"] })).toEqual(["iron"]);
+        expect(await idsFor({ search: "ruby", kinds: ["tool"] })).toEqual([]);
+    });
+
+    it("finds and pages through filtered trades older than the first unfiltered page", async () => {
+        const [seller, buyer] = await createUsers(2);
+        const recent = new Date("2026-01-02T00:00:00Z");
+        const older = new Date("2026-01-01T00:00:00Z");
+        await db.insert(trades).values([
+            ...Array.from({ length: PAGE_SIZE + 5 }, () => tradeRow(seller.id, buyer.id, { tradedAt: recent })),
+            ...Array.from({ length: PAGE_SIZE + 5 }, () => tradeRow(seller.id, buyer.id, { resourceId: null, equipmentId: "iron_pickaxe", tradedAt: older })),
+        ]);
+
+        const pages = await allPagesOf(seller.id, { kinds: ["tool"] });
+        const seen = pages.flat();
+
+        expect(pages.map((page) => page.length)).toEqual([PAGE_SIZE, 5]);
+        expect(new Set(seen.map((t) => t.id)).size).toBe(PAGE_SIZE + 5);
+        expect(seen.every((t) => t.item.id === "iron_pickaxe")).toBe(true);
     });
 
     it("pages newest first without skipping or repeating trades made at the same moment", async () => {

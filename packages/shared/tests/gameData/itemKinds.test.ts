@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, EQUIPMENT, itemFitsSkill, itemKind, RESOURCES, type CategoryId, type EquipmentId, type ResourceId } from "../../src/index.js";
+import { CATEGORIES, EQUIPMENT, itemFitsSkill, itemKind, matchesItemFilters, RESOURCES, type CategoryId, type EquipmentId, type ItemFilters, type ResourceId } from "../../src/index.js";
 
 const resource = (id: ResourceId) => ({ type: "resource", id }) as const;
 const equipment = (id: EquipmentId) => ({ type: "equipment", id }) as const;
@@ -50,5 +50,37 @@ describe("itemFitsSkill", () => {
 
     it("never matches an unknown item", () => {
         expect(skillsOf({ type: "equipment", id: "missing" })).toEqual([]);
+    });
+});
+
+describe("matchesItemFilters", () => {
+    const ITEMS = [
+        { ...resource("iron"), name: "Iron" },
+        { ...equipment("iron_pickaxe"), name: "Iron Pickaxe" },
+        { ...equipment("iron_hammer"), name: "Iron Hammer" },
+        { ...equipment("ruby_ring"), name: "Ruby Ring" },
+    ];
+    const matching = (filters: Partial<ItemFilters>) =>
+        ITEMS.filter((item) => matchesItemFilters(item, { search: "", kinds: [], skills: [], ...filters })).map(({ id }) => id);
+
+    it("matches everything when nothing is set", () => {
+        expect(matching({})).toEqual(["iron", "iron_pickaxe", "iron_hammer", "ruby_ring"]);
+    });
+
+    it("matches names in any case, ignoring surrounding spaces", () => {
+        expect(matching({ search: " IRON " })).toEqual(["iron", "iron_pickaxe", "iron_hammer"]);
+    });
+
+    it("matches any of the chosen kinds", () => {
+        expect(matching({ kinds: ["material", "jewelry"] })).toEqual(["iron", "ruby_ring"]);
+    });
+
+    it("matches any of the chosen skills", () => {
+        expect(matching({ skills: ["mining"] })).toEqual(["iron", "iron_pickaxe", "ruby_ring"]);
+        expect(matching({ skills: ["mining", "smithing"] })).toEqual(["iron", "iron_pickaxe", "iron_hammer", "ruby_ring"]);
+    });
+
+    it("requires search, kind and skill to all match", () => {
+        expect(matching({ search: "iron", kinds: ["tool"], skills: ["mining"] })).toEqual(["iron_pickaxe"]);
     });
 });

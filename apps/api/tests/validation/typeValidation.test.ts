@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
     arrayOf,
+    commaSeparated,
     email,
     int,
     isoDate,
@@ -220,6 +221,24 @@ describe("arrayOf", () => {
     it("rejects non-arrays", () => {
         expect(validator("1,2")).toBeUndefined();
         expect(validator({ 0: 1, length: 1 })).toBeUndefined();
+    });
+});
+
+describe("commaSeparated", () => {
+    const validator = commaSeparated(oneOf("a", "b"), 1, 2);
+
+    it("splits a string into validated items", () => {
+        expect(validator("a")).toEqual(["a"]);
+        expect(validator("a,b")).toEqual(["a", "b"]);
+    });
+
+    it.each(["", "a,", "c", "a,c", "a,b,a"])("rejects %j", (value) => {
+        expect(validator(value)).toBeUndefined();
+    });
+
+    it("rejects non-strings", () => {
+        expect(validator(["a"])).toBeUndefined();
+        expect(validator(undefined)).toBeUndefined();
     });
 });
 

@@ -68,6 +68,11 @@ export const arrayOf = <T,>(item: Validator<T>, min: number, max: number): Valid
     return out;
 };
 
+export const commaSeparated = <T,>(item: Validator<T>, min: number, max: number): Validator<T[]> => {
+    const list = arrayOf(item, min, max);
+    return (v) => (typeof v === "string" ? list(v.split(",")) : undefined);
+};
+
 export const object = <S extends Schema>(schema: S): Validator<Infer<S>> => (v) =>
     validate(schema, v) ?? undefined;
 

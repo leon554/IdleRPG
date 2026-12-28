@@ -7,9 +7,9 @@ import * as inventoryService from "../inventory/inventory.service.js"
 import * as notificationService from "../notification/notification.service.js"
 import { badRequest, notFound } from "../../http/errors.js";
 import { MARKET } from "../../constants.js";
-import type{ ActiveListing, MarketNotificationItem, MarketSideSummary, MarketSummary, PlayerTrade, PlayerTradePage, PriceHistory, PriceRange } from "@idlerpg/shared";
+import type{ ActiveListing, ItemFilters, MarketNotificationItem, MarketSideSummary, MarketSummary, PlayerTrade, PlayerTradePage, PriceHistory, PriceRange } from "@idlerpg/shared";
 import type { ListingItem } from "./market.types.js";
-import { EQUIPMENT, listingFee as calculateListingFee, PRICE_RANGE_CONFIG, RARITIES, RESOURCES, routeSwap, SWAP_MAX_ORDERS } from "@idlerpg/shared";
+import { EQUIPMENT, listingFee as calculateListingFee, matchesItemFilters, PRICE_RANGE_CONFIG, RARITIES, RESOURCES, routeSwap, SWAP_MAX_ORDERS } from "@idlerpg/shared";
 import { Util } from "../../util/generalUtil/util.js";
 
 type ItemQuery = { resourceId?: string | null; equipmentId?: string | null; rarityId: string };
@@ -323,15 +323,13 @@ export async function getRecentTrades(query: ItemQuery) {
     return await marketRepo.getRecentTrades(item, query.rarityId, MARKET.RECENT_TRADE_LIMIT)
 }
 
-function findItemsByName(search: string): ListingItem[] {
-    const term = search.toLowerCase();
-    const matches = (name: string) => name.toLowerCase().includes(term);
+const ALL_ITEMS = [
+    ...Object.entries(RESOURCES).map(([id, { itemName }]) => ({ type: "resource" as const, id, name: itemName })),
+    ...Object.entries(EQUIPMENT).map(([id, { name }]) => ({ type: "equipment" as const, id, name })),
+];
 
-    return [
-        ...Object.entries(RESOURCES).filter(([, def]) => matches(def.itemName)).map(([id]): ListingItem => ({ kind: "resource", id })),
-        ...Object.entries(EQUIPMENT).filter(([, def]) => matches(def.name)).map(([id]): ListingItem => ({ kind: "equipment", id })),
-    ];
-}
+const findItems = (filters: ItemFilters): ListingItem[] =>
+    ALL_ITEMS.filter((item) => matchesItemFilters(item, filters)).map(({ type, id }) => ({ kind: type, id }));
 
 type PlayerTradeRow = Awaited<ReturnType<typeof marketRepo.findPlayerTrades>>[number];
 
@@ -346,8 +344,11 @@ function toPlayerTrade(userId: string, { sellerId, sellerName, buyerName, resour
     };
 }
 
-export async function getPlayerTrades(userId: string, { search, cursor }: { search?: string; cursor?: string }): Promise<PlayerTradePage> {
-    const items = search ? findItemsByName(search) : undefined;
+type PlayerTradesQuery = Partial<ItemFilters> & { cursor?: string };
+
+export async function getPlayerTrades(userId: string, { search = "", kinds = [], skills = [], cursor }: PlayerTradesQuery): Promise<PlayerTradePage> {
+    const hasFilters = search !== "" || kinds.length > 0 || skills.length > 0;
+    const items = hasFilters ? findItems({ search, kinds, skills }) : undefined;
     if (items?.length === 0) return { trades: [], nextCursor: null };
 
     const pageSize = MARKET.PLAYER_TRADES_PAGE_SIZE;

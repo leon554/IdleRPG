@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PlayerTrade } from "@idlerpg/shared";
+import type { ItemFilters, PlayerTrade } from "@idlerpg/shared";
 import { fetchPlayerTrades, marketStore } from "@/stores/market";
 import { useStore } from "@/lib/store";
 import { errorMessage } from "@/lib/api-service-layer/errors";
 import { toast } from "@/components/primitives/Toast";
 
 type Settled = {
-    search: string;
+    query: ItemFilters;
     trades: PlayerTrade[];
     nextCursor: string | null;
     error: string | null;
 };
 
-export function useTradeHistory(search: string) {
+export function useTradeHistory(query: ItemFilters) {
     const summaries = useStore(marketStore, (state) => state.summaries);
     const [settled, setSettled] = useState<Settled | null>(null);
     const [loadingMore, setLoadingMore] = useState(false);
@@ -23,26 +23,26 @@ export function useTradeHistory(search: string) {
         const isLatestRequest = () => request === latestRequest.current;
 
         try {
-            const page = await fetchPlayerTrades({ search });
-            if (isLatestRequest()) setSettled({ search, ...page, error: null });
+            const page = await fetchPlayerTrades(query);
+            if (isLatestRequest()) setSettled({ query, ...page, error: null });
         } catch (error) {
             if (isLatestRequest()) {
                 setSettled((previous) => ({
-                    search,
-                    trades: previous?.search === search ? previous.trades : [],
-                    nextCursor: previous?.search === search ? previous.nextCursor : null,
+                    query,
+                    trades: previous?.query === query ? previous.trades : [],
+                    nextCursor: previous?.query === query ? previous.nextCursor : null,
                     error: errorMessage(error),
                 }));
             }
             throw error;
         }
-    }, [search]);
+    }, [query]);
 
     useEffect(() => {
         loadFirstPage().catch(() => {});
     }, [loadFirstPage, summaries]);
 
-    const loading = settled?.search !== search;
+    const loading = settled?.query !== query;
     const nextCursor = loading ? null : settled.nextCursor;
 
     const loadMore = async () => {
@@ -50,9 +50,9 @@ export function useTradeHistory(search: string) {
 
         setLoadingMore(true);
         try {
-            const page = await fetchPlayerTrades({ search, cursor: nextCursor });
+            const page = await fetchPlayerTrades(query, nextCursor);
             setSettled((previous) =>
-                previous?.nextCursor === nextCursor
+                previous?.query === query && previous.nextCursor === nextCursor
                     ? { ...previous, trades: [...previous.trades, ...page.trades], nextCursor: page.nextCursor }
                     : previous,
             );

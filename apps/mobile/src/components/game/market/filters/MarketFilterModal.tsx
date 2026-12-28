@@ -14,12 +14,12 @@ const SKILL_OPTIONS = toOptions<CategoryId>(CATEGORIES);
 type MarketFilterModalProps = {
     visible: boolean;
     filters: MarketFilters;
-    resultCount: number;
+    submitLabel: string;
     onChange: (filters: MarketFilters) => void;
     onClose: () => void;
 };
 
-export function MarketFilterModal({ visible, filters, resultCount, onChange, onClose }: MarketFilterModalProps) {
+export function MarketFilterModal({ visible, filters, submitLabel, onChange, onClose }: MarketFilterModalProps) {
     return (
         <Modal visible={visible} onClose={onClose} title="Filter items" className="gap-4">
             <FilterChipGroup title="Type" options={KIND_OPTIONS} selected={filters.kinds} onChange={(kinds) => onChange({ ...filters, kinds })} />
@@ -27,7 +27,7 @@ export function MarketFilterModal({ visible, filters, resultCount, onChange, onC
             <ModalFooter>
                 <View className="flex-row gap-2">
                     <Button title="Clear" variant="secondary" disabled={countFilters(filters) === 0} onPress={() => onChange(NO_FILTERS)} />
-                    <Button title={`Show ${resultCount} ${resultCount === 1 ? "item" : "items"}`} className="flex-1" onPress={onClose} />
+                    <Button title={submitLabel} className="flex-1" onPress={onClose} />
                 </View>
             </ModalFooter>
         </Modal>

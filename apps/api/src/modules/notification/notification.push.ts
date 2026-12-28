@@ -1,6 +1,7 @@
 import { Expo, type ExpoPushMessage } from "expo-server-sdk";
 import {
     EQUIPMENT,
+    formatEffect,
     QUESTS,
     isQuestId,
     RARITIES,
@@ -90,6 +91,11 @@ const PUSH_CONTENT: { [T in NotificationType]: (p: NotificationPayloads[T]) => P
                 ? "No win this time. Better luck in the next draw"
                 : "See the results in the market",
         url: "/market",
+    }),
+    global_effect_started: (p) => ({
+        title: "Global effect started",
+        body: `${formatEffect(p.effect)} is now active`,
+        url: "/home",
     }),
     announcement: (p) => ({ title: p.title, body: p.body, url: "/home" }),
 };

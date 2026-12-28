@@ -114,7 +114,9 @@ function ActiveSummary({ active, upcomingCount }: { active: TimedEffect[]; upcom
     );
 }
 
-function EffectRow({ effect, timing, upcoming = false }: { effect: TimedEffect; timing: string; upcoming?: boolean }) {
+type EffectRowProps = { effect: GlobalEffect; timing: string; timingPrefix?: string; upcoming?: boolean };
+
+export function EffectRow({ effect, timing, timingPrefix = "", upcoming = false }: EffectRowProps) {
     const { id, strength } = effect.effect;
     const skill = effect.categoryId ? GameDataUtil.categoryName(effect.categoryId) : "All skills";
 
@@ -128,7 +130,7 @@ function EffectRow({ effect, timing, upcoming = false }: { effect: TimedEffect; 
             <Text className="flex-1 text-sm text-textMuted" numberOfLines={1}>
                 <Text className="font-semibold text-textSecondary">{formatEffectValue(strength)}</Text> {EFFECTS[id].label} · {skill}
             </Text>
-            <Text className="text-xs text-textMuted">{timing}</Text>
+            <Text className="text-xs text-textMuted">{timingPrefix}{timing}</Text>
         </View>
     );
 }

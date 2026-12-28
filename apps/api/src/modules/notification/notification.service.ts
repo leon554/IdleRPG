@@ -1,4 +1,4 @@
-import type { Notification, NotificationPayloads, NotificationType } from "@idlerpg/shared";
+import type { GlobalEffect, Notification, NotificationPayloads, NotificationType } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { badRequest } from "../../http/errors.js";
 import type { Connection } from "../../types/db.js";
@@ -47,6 +47,20 @@ export async function notifyMany<T extends NotificationType>(
         expiresAt,
         conn,
     );
+}
+
+export async function announceGlobalEffect(effect: GlobalEffect, conn: Connection = db): Promise<void> {
+    await notificationRepo.insertGlobalNotification(
+        "global_effect_started",
+        effect,
+        new Date(effect.startsAt),
+        new Date(effect.expiresAt),
+        conn,
+    );
+}
+
+export async function withdrawGlobalEffect(effectId: string, conn: Connection = db): Promise<void> {
+    await notificationRepo.deleteGlobalEffectNotification(effectId, conn);
 }
 
 export async function registerPushToken(userId: string, token: string): Promise<void> {

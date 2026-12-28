@@ -4,6 +4,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { toast } from "@/components/primitives/Toast";
 import { errorMessage } from "@/lib/api-service-layer/errors";
 import { refreshAll, resetAllStores } from "@/stores/refresh";
+import { useGlobalEffectStarts } from "@/hooks/useGlobalEffectStarts";
 import { loadStaticData } from "@/stores/staticData";
 import { onPushWhileOpen, syncPushToken } from "@/lib/push";
 import { loadNotifications } from "@/stores/notifications";
@@ -11,6 +12,8 @@ import { loadNotifications } from "@/stores/notifications";
 export function GameBootstrap() {
     const auth = useAuth();
     const playable = !auth.isLoading && auth.authState === "Signed-In-Email-Verified";
+
+    useGlobalEffectStarts(playable);
 
     useEffect(() => {
         if (auth.isLoading) return;

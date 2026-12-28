@@ -8,11 +8,16 @@ import { CraftFinishedModal } from "./CraftFinishedModal";
 import { AnnouncementModal } from "./AnnouncementModal";
 import { AwayClaimModal } from "./AwayClaimModal";
 import { QuestUnlockedModal } from "./QuestUnlockedModal";
+import { GlobalEffectStartedModal } from "./GlobalEffectStartedModal";
 import { MarketUpdateModal, isMarketNotification, type MarketNotification } from "./MarketUpdateModal";
 
 type QuestUnlockedNotification = Extract<Notification, { type: "quest_unlocked" }>;
 
+type GlobalEffectNotification = Extract<Notification, { type: "global_effect_started" }>;
+
 const isQuestUnlocked = (n: Notification): n is QuestUnlockedNotification => n.type === "quest_unlocked";
+
+const isGlobalEffect = (n: Notification): n is GlobalEffectNotification => n.type === "global_effect_started";
 
 const dismissAll = (notifications: Notification[]) => {
     Promise.all(notifications.map((n) => dismissNotification(n.id))).catch((error) => toast.error(errorMessage(error)));
@@ -39,10 +44,15 @@ export function NotificationHost() {
         return <QuestUnlockedModal key={next.id} questIds={questIds} onClose={() => dismissAll(unlocked)} />;
     }
 
+    if (isGlobalEffect(next)) {
+        const started = notifications.filter(isGlobalEffect);
+        return <GlobalEffectStartedModal key={next.id} effects={started.map((n) => n.payload)} onClose={() => dismissAll(started)} />;
+    }
+
     return <NotificationModal key={next.id} notification={next} onDismiss={() => dismissAll([next])} />;
 }
 
-function NotificationModal({ notification, onDismiss }: { notification: Exclude<SupportedNotification, QuestUnlockedNotification | MarketNotification>; onDismiss: () => void }) {
+function NotificationModal({ notification, onDismiss }: { notification: Exclude<SupportedNotification, QuestUnlockedNotification | GlobalEffectNotification | MarketNotification>; onDismiss: () => void }) {
     switch (notification.type) {
         case "task_expired":
             return <TaskExpiredModal payout={notification.payload} onClose={onDismiss} />;

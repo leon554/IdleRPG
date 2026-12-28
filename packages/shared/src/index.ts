@@ -282,6 +282,7 @@ export type NotificationPayloads = {
     craft_finished: ClaimData & { recipeName: string; completedCount: number; craftCount: number };
     announcement: { title: string; body: string };
     quest_unlocked: { questIds: QuestId[] };
+    global_effect_started: GlobalEffect;
     lottery_drawn: {
         lotteryNumber: number;
         ticketsBought: number;

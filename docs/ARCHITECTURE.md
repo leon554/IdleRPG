@@ -200,6 +200,8 @@ The scheduler uses `setTimeout` after each run finishes, so a slow run never ove
 
 Game events (task expired, crafting finished, order filled or expired, lottery drawn, quest unlocked, announcements) are written to a `notification` table in the same transaction as the event. The app shows them as modals when it next opens.
 
+Creating a global effect writes one notification shared by all players, in the same transaction. It stays hidden until the effect starts, expires when the effect ends, and is removed if the effect is deleted. Each player dismisses it separately, and it is shown in the app only, never pushed.
+
 A separate job sends push notifications through the Expo Push service in chunks, records that each was sent, and deletes device tokens that Expo reports as `DeviceNotRegistered`. Because the notification is written in the same transaction and pushed afterwards, a push is never sent for an event that rolled back.
 
 ## Observability

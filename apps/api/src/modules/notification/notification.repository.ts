@@ -12,6 +12,7 @@ const notificationColumns = {
 };
 
 const isActive = gt(notification.expiresAt, sql`now()`);
+const isVisibleGlobal = and(isNull(notification.recipientId), lte(notification.createdAt, sql`now()`), isActive);
 
 export async function insertNotifications<T extends NotificationType>(
     type: T,
@@ -23,6 +24,26 @@ export async function insertNotifications<T extends NotificationType>(
     await conn
         .insert(notification)
         .values(recipients.map(({ recipientId, payload }) => ({ recipientId, type, payload, expiresAt })));
+}
+
+export async function insertGlobalNotification<T extends NotificationType>(
+    type: T,
+    payload: NotificationPayloads[T],
+    visibleFrom: Date,
+    expiresAt: Date,
+    conn: Connection = db,
+) {
+    await conn.insert(notification).values({ recipientId: null, type, payload, createdAt: visibleFrom, expiresAt });
+}
+
+export async function deleteGlobalEffectNotification(effectId: string, conn: Connection = db) {
+    await conn
+        .delete(notification)
+        .where(and(
+            isNull(notification.recipientId),
+            eq(notification.type, "global_effect_started"),
+            eq(sql`${notification.payload}->>'id'`, effectId),
+        ));
 }
 
 export async function findPersonalNotifications(userId: string, conn: Connection = db) {
@@ -42,7 +63,7 @@ export async function findUndismissedGlobalNotifications(userId: string, conn: C
     return conn
         .select(notificationColumns)
         .from(notification)
-        .where(and(isNull(notification.recipientId), isActive, notExists(dismissedByUser)))
+        .where(and(isVisibleGlobal, notExists(dismissedByUser)))
         .orderBy(asc(notification.createdAt));
 }
 
@@ -61,7 +82,7 @@ export async function insertGlobalDismissal(notificationId: string, userId: stri
             conn
                 .select({ userId: sql<string>`${userId}::uuid`.as("userId"), notificationId: notification.id, dismissedAt: sql<Date>`now()`.as("dismissedAt") })
                 .from(notification)
-                .where(and(eq(notification.id, notificationId), isNull(notification.recipientId), isActive)),
+                .where(and(eq(notification.id, notificationId), isVisibleGlobal)),
         )
         .onConflictDoNothing();
 }

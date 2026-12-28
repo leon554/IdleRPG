@@ -32,6 +32,7 @@ const SUPPORTED_TYPES = {
     craft_finished: true,
     announcement: true,
     quest_unlocked: true,
+    global_effect_started: true,
 } satisfies Record<SupportedNotification["type"], true>;
 
 const isSupported = (n: Notification): n is SupportedNotification => Object.hasOwn(SUPPORTED_TYPES, n.type);

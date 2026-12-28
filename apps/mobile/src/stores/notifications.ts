@@ -29,6 +29,7 @@ const SUPPORTED_TYPES = {
     market_order_expired: true,
     market_private_offer: true,
     task_expired: true,
+    craft_finished: true,
     announcement: true,
     quest_unlocked: true,
 } satisfies Record<SupportedNotification["type"], true>;

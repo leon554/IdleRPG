@@ -165,7 +165,7 @@ Nothing ticks on the server while a player is away. A task stores its start, `la
 2. `cycles = floor(elapsed / cycleLength)`, where cycle length comes from the base time and gear
 3. Rewards are rolled for `cycles` cycles in one go, and `lastClaimedAt` moves forward by exactly `cycles × cycleLength`, so leftover time carries over to the next claim.
 
-For crafting, the number of crafts is also limited by the inputs the player still has. A job expires tasks older than 48 hours in batches, claims what they earned, and leaves a notification. A server with thousands of idle players does the same amount of work as one with none, until those players come back.
+For crafting, the number of crafts is also limited by the inputs the player still has. A job expires tasks older than 48 hours in batches, claims what they earned, and leaves a notification. Another job claims craft runs a minute after their last craft is due and leaves a notification, so an open app gets to claim its own first. A server with thousands of idle players does the same amount of work as one with none, until those players come back.
 
 ## Background jobs
 
@@ -174,6 +174,7 @@ Jobs are plain objects (`{ name, intervalMs, run }`) declared by each module and
 | Job | Interval | What it does |
 | --- | --- | --- |
 | `expire-overdue-tasks` | 1 min | Claims and ends tasks past 48 hours |
+| `finish-completed-crafts` | 1 min | Claims and ends craft runs that are done |
 | `settle-expired-listings` | 1 min | Returns items or escrowed gold from expired orders |
 | `send-pending-pushes` | 5 s | Sends push notifications for new notifications |
 | `delete-expired-notifications` | 1 h | Cleans up old notifications |
@@ -197,7 +198,7 @@ The scheduler uses `setTimeout` after each run finishes, so a slow run never ove
 
 ## Notifications
 
-Game events (task expired, order filled or expired, lottery drawn, quest unlocked, announcements) are written to a `notification` table in the same transaction as the event. The app shows them as modals when it next opens.
+Game events (task expired, crafting finished, order filled or expired, lottery drawn, quest unlocked, announcements) are written to a `notification` table in the same transaction as the event. The app shows them as modals when it next opens.
 
 A separate job sends push notifications through the Expo Push service in chunks, records that each was sent, and deletes device tokens that Expo reports as `DeviceNotRegistered`. Because the notification is written in the same transaction and pushed afterwards, a push is never sent for an event that rolled back.
 

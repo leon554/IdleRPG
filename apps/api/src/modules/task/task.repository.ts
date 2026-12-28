@@ -1,7 +1,7 @@
 import { type Connection } from "../../types/db.js";
 import { actions, categories, equipment, equipmentStats, rarity, resources, resourceGatheringGroup, recipes, requiredResources, task, taskAction, taskRecipeInput, gatheringGroupSecondaryResources } from "../../db/schema.js";
 import { equipmentColumns } from "../../db/columns.js";
-import { inArray, eq, asc, lte, sql } from "drizzle-orm";
+import { and, inArray, isNotNull, eq, asc, lte, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { firstOrNull } from "../../db/helpers.js";
 import type { RecipeInput, TaskActionEntry, TaskTarget } from "@idlerpg/shared";
@@ -195,6 +195,18 @@ export async function findOverdueTaskUserIds(lastClaimedBefore: Date, limit: num
         .from(task)
         .where(lte(task.lastClaimedAt, lastClaimedBefore))
         .orderBy(asc(task.lastClaimedAt))
+        .limit(limit);
+    return rows.map((row) => row.userId);
+}
+
+const craftEndsAt = sql<Date>`${task.lastClaimedAt} + (${task.craftCount} - ${task.completedCount})::float8 * ${task.cycleMs} * interval '1 millisecond'`;
+
+export async function findFinishedCraftUserIds(finishedBefore: Date, limit: number, conn: Connection = db): Promise<string[]> {
+    const rows = await conn
+        .select({ userId: task.userId })
+        .from(task)
+        .where(and(isNotNull(task.craftCount), sql`${craftEndsAt} <= ${finishedBefore.toISOString()}::timestamptz`))
+        .orderBy(craftEndsAt)
         .limit(limit);
     return rows.map((row) => row.userId);
 }

@@ -12,4 +12,12 @@ export const taskJobs: Job[] = [
             if (expired > 0) getLogger().info({ expired }, "expired overdue tasks");
         },
     },
+    {
+        name: "finish-completed-crafts",
+        intervalMs: TASK.FINISH_CRAFTS_INTERVAL_MS,
+        run: async () => {
+            const finished = await taskService.finishCompletedCrafts();
+            if (finished > 0) getLogger().info({ finished }, "finished completed crafts");
+        },
+    },
 ];

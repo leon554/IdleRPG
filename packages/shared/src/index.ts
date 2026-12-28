@@ -279,6 +279,7 @@ export type NotificationPayloads = {
         goldReturned: number;
     };
     task_expired: ClaimData;
+    craft_finished: ClaimData & { recipeName: string; completedCount: number; craftCount: number };
     announcement: { title: string; body: string };
     quest_unlocked: { questIds: QuestId[] };
     lottery_drawn: {

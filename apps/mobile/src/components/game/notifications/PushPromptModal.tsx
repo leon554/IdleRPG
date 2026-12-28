@@ -80,8 +80,8 @@ export function PushPromptModal() {
                     index={0}
                     time="now"
                     icon={<ItemIcon item={gathering.item} rarity={RARITIES.common} size={ICON_SIZE} />}
-                    title="Gathering complete"
-                    body={<Text className="text-textSecondary text-xs" numberOfLines={1}>Your {gathering.name} is ready to collect</Text>}
+                    title="Gathering stopped"
+                    body={<Text className="text-textSecondary text-xs" numberOfLines={1}>Your {gathering.name} is in your inventory</Text>}
                 />
                 <NotificationPreview
                     index={1}
@@ -99,7 +99,7 @@ export function PushPromptModal() {
                 />
             </View>
             <Text className="text-textSecondary text-sm">
-                Get a ping when your gathering finishes, your market orders sell, or someone sends you an offer. No spam, only things that need you.
+                Get a ping when your crafting finishes, your task stops after 48 hours away, your market orders sell, or someone sends you an offer. No spam, only things that need you.
             </Text>
             <ModalFooter>
                 <Button title="Turn on notifications" fullWidth onPress={accept} />

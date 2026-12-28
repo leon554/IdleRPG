@@ -4,6 +4,7 @@ import { toast } from "@/components/primitives/Toast";
 import { errorMessage } from "@/lib/api-service-layer/errors";
 import { dismissAwayClaim, dismissNotification, notificationStore, type SupportedNotification } from "@/stores/notifications";
 import { TaskExpiredModal } from "./TaskExpiredModal";
+import { CraftFinishedModal } from "./CraftFinishedModal";
 import { AnnouncementModal } from "./AnnouncementModal";
 import { AwayClaimModal } from "./AwayClaimModal";
 import { QuestUnlockedModal } from "./QuestUnlockedModal";
@@ -45,6 +46,8 @@ function NotificationModal({ notification, onDismiss }: { notification: Exclude<
     switch (notification.type) {
         case "task_expired":
             return <TaskExpiredModal payout={notification.payload} onClose={onDismiss} />;
+        case "craft_finished":
+            return <CraftFinishedModal result={notification.payload} onClose={onDismiss} />;
         case "announcement":
             return <AnnouncementModal title={notification.payload.title} body={notification.payload.body} onClose={onDismiss} />;
     }

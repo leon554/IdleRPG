@@ -11,7 +11,7 @@ import {
 } from "@idlerpg/shared";
 import { env } from "../../env.js";
 import { getLogger } from "../../logging/requestContext.js";
-import { NOTIFICATION } from "../../constants.js";
+import { HOUR_MS, NOTIFICATION, TASK } from "../../constants.js";
 import * as notificationRepo from "./notification.repository.js";
 
 export type PushContent = { title: string; body: string; url: string };
@@ -64,8 +64,17 @@ const PUSH_CONTENT: { [T in NotificationType]: (p: NotificationPayloads[T]) => P
         };
     },
     task_expired: (p) => ({
-        title: "Task finished",
-        body: `${fmt(p.successfulCycles)} successful cycles and ${fmt(p.xp)} XP are waiting for you`,
+        title: "Task stopped",
+        body: `Your task stopped after ${TASK.MAX_AWAY_TIME_MS / HOUR_MS} hours away. Everything it earned was collected, including ${fmt(p.xp)} XP`,
+        url: "/home",
+    }),
+    craft_finished: (p) => ({
+        title: "Crafting finished",
+        body: p.completedCount < p.craftCount
+            ? `Made ${fmt(p.completedCount)} of ${fmt(p.craftCount)} ${p.recipeName} crafts before the materials ran out`
+            : p.craftCount === 1
+                ? `Your ${p.recipeName} craft is done and in your inventory`
+                : `All ${fmt(p.craftCount)} ${p.recipeName} crafts are done and in your inventory`,
         url: "/home",
     }),
     quest_unlocked: (p) => ({

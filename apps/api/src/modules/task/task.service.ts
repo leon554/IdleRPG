@@ -355,6 +355,45 @@ async function expireTask(userId: string, lastClaimedBefore: Date): Promise<bool
     });
 }
 
+export async function finishCompletedCrafts(): Promise<number> {
+    const finishedBefore = new Date(Date.now() - TASK.FINISH_CRAFTS_GRACE_MS);
+    const userIds = await taskRepo.findFinishedCraftUserIds(finishedBefore, TASK.FINISH_CRAFTS_BATCH_SIZE);
+
+    let finished = 0;
+    for (const userId of userIds) {
+        try {
+            if (await finishCraft(userId, finishedBefore)) finished++;
+        } catch (err) {
+            getLogger().error({ userId, err }, "craft finish failed");
+        }
+    }
+    return finished;
+}
+
+async function finishCraft(userId: string, finishedBefore: Date): Promise<boolean> {
+    return withTransaction(async (tx) => {
+        const task = await taskRepo.findTaskByUserForUpdate(userId, tx);
+        if (!task?.recipeId || task.craftCount === null || task.lastClaimedAt > finishedBefore) return false;
+
+        const { cycles } = await claimTiming(userId, task, tx);
+        if (cycles < task.craftCount - task.completedCount) return false;
+
+        const recipe = await taskRepo.findRecipe(task.recipeId, tx);
+        if (!recipe) throw notFound("recipe_not_found");
+
+        const payout = await claimLockedTask(userId, task, tx);
+        if (!payout.taskEnded) return false;
+
+        await notificationService.notify(userId, "craft_finished", {
+            ...payout,
+            recipeName: recipe.name,
+            completedCount: task.completedCount + payout.successfulCycles,
+            craftCount: task.craftCount,
+        }, tx);
+        return true;
+    });
+}
+
 async function loadRotation(actionIds: string[], conn: Connection): Promise<Action[]> {
     const found = await taskRepo.findActionsByIds(actionIds, conn);
     const byId = new Map(found.map((a) => [a.id, a]));

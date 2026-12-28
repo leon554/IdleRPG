@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import { getAuthUser } from "../../middleware/requireAuth.js";
 import { withBody } from "../../validation/validate.js";
-import { equipSchema, unequipSchema } from "./equipment.schemas.js";
+import { equipSchema, unequipGroupSchema, unequipSchema } from "./equipment.schemas.js";
 import * as equipmentService from "./equipment.service.js";
 
 export const getEquipment: RequestHandler = async (_req, res) => {
@@ -14,4 +14,8 @@ export const equip = withBody(equipSchema, async (body, _req, res) => {
 
 export const unequip = withBody(unequipSchema, async (body, _req, res) => {
     res.status(200).json(await equipmentService.unequip(getAuthUser(res).id, body));
+});
+
+export const unequipGroup = withBody(unequipGroupSchema, async (body, _req, res) => {
+    res.status(200).json(await equipmentService.unequipGroup(getAuthUser(res).id, body));
 });

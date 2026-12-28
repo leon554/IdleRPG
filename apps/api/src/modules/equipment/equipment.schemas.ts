@@ -1,5 +1,6 @@
+import { CATEGORIES, UNEQUIP_GROUPS, type CategoryId } from "@idlerpg/shared";
 import type { Schema } from "../../validation/validate.js";
-import { str } from "../../validation/typeValidation.js";
+import { oneOf, str } from "../../validation/typeValidation.js";
 
 export const equipSchema = {
     slotId: str(),
@@ -9,4 +10,9 @@ export const equipSchema = {
 
 export const unequipSchema = {
     slotId: str(),
+} satisfies Schema;
+
+export const unequipGroupSchema = {
+    categoryId: oneOf(...(Object.keys(CATEGORIES) as CategoryId[])),
+    group: oneOf(...UNEQUIP_GROUPS),
 } satisfies Schema;

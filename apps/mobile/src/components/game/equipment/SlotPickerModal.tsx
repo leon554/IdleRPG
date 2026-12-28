@@ -9,17 +9,17 @@ import { SwipeableTabs, useTabPosition } from "@/components/primitives/Swipeable
 import { toast } from "@/components/primitives/Toast";
 import { useStore } from "@/lib/store";
 import { errorMessage } from "@/lib/api-service-layer/errors";
-import { GameDataUtil } from "@/util/game-data-util";
 import { equipItem, equipmentStore, stackTarget, unequipItem, UNEQUIP_TARGET } from "@/stores/equipment";
 import { colors } from "@/theme";
 import { inventoryStore } from "@/stores/inventory";
 import { progressStore } from "@/stores/progress";
 import { GearSummary } from "./GearSummary";
 import { ItemIcon } from "../item/ItemIcon";
+import { EquipmentList } from "./EquipmentList";
 import { EquipmentRow } from "./EquipmentRow";
 import { SlotCatalogue } from "./SlotCatalogue";
+import { equipBlockedReason, equippedGear, slotLabel } from "./slotGear";
 
-const NO_STATS: CategoryStats = { progress: 0, quality: 0, yield: 0, gatheringPoints: 0 };
 const statScore = (s: CategoryStats | null) => (s ? s.progress + s.quality + s.yield + s.gatheringPoints : -1);
 
 type Candidate = { stack: EquipmentStack; blockedReason: string | null };
@@ -41,21 +41,11 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
     const [tab, setTab] = useState<Tab>("owned");
     const position = useTabPosition(TABS, tab);
 
-    const equippedGear = {
-        stats: equipped?.stats ?? NO_STATS,
-        effect: equipped ? equipmentEffect(equipped.equipment.id, equipped.rarity.id) : null,
-    };
+    const currentGear = equippedGear(equipped);
 
     const candidates = useMemo<Candidate[]>(() => (stacks ?? [])
         .filter((s) => equipmentFitsSlot(s.equipment, slot))
-        .map((stack) => ({
-            stack,
-            blockedReason: !stack.stats
-                ? "Can't be equipped at this rarity"
-                : level < stack.equipment.levelRequirement
-                    ? `Requires ${GameDataUtil.categoryName(slot.categoryId)} Lv ${stack.equipment.levelRequirement}`
-                    : null,
-        }))
+        .map((stack) => ({ stack, blockedReason: equipBlockedReason(stack, slot, level) }))
         .sort((a, b) => Number(a.blockedReason !== null) - Number(b.blockedReason !== null) || statScore(b.stack.stats) - statScore(a.stack.stats)),
     [stacks, slot, level]);
 
@@ -70,7 +60,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
     };
 
     return (
-        <Modal visible onClose={onClose} title={slot.name} scrollable={false} dragFromContent={false} fixedHeight closeButton className="gap-2">
+        <Modal visible onClose={onClose} title={slotLabel(slot)} scrollable={false} dragFromContent={false} fixedHeight closeButton className="gap-2">
 
             {equipped ? (
                 <Card
@@ -83,7 +73,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                             <ItemIcon item={{ type: "equipment", id: equipped.equipment.id }} rarity={equipped.rarity} size={36} />
                             <View className="gap-1">
                                 <Text className="text-textPrimary">{equipped.equipment.name}</Text>
-                                <GearSummary stats={equipped.stats} effect={equippedGear.effect} />
+                                <GearSummary stats={equipped.stats} effect={currentGear.effect} />
                             </View>
                         </View>
                         {pendingTarget === UNEQUIP_TARGET
@@ -113,7 +103,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                                     <Text className="text-textMuted">You don&apos;t have any items that fit this slot.</Text>
                                 </Card>
                             ) : (
-                                <View className="gap-2">
+                                <EquipmentList>
                                     {candidates.map(({ stack, blockedReason }) => (
                                         <EquipmentRow
                                             key={`${stack.equipment.id}:${stack.rarity.id}`}
@@ -127,7 +117,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                                                 : <GearSummary
                                                     stats={stack.stats!}
                                                     effect={equipmentEffect(stack.equipment.id, stack.rarity.id)}
-                                                    compareTo={equippedGear}
+                                                    compareTo={currentGear}
                                                 />}
                                             trailing={!blockedReason && (pendingTarget === stackTarget(stack)
                                                 ? <ActivityIndicator size="small" color={colors.primary} />
@@ -136,7 +126,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
                                                 : () => run(() => equipItem(slot.id, stack), `Equipped ${stack.equipment.name}`)}
                                         />
                                     ))}
-                                </View>
+                                </EquipmentList>
                             )
                         )}
                     </ModalScrollView>

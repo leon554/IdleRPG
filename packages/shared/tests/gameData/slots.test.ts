@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EQUIPMENT, equipmentForSlot } from "../../src/gameData/equipment/index.js";
-import { equipmentFitsCategory, equipmentFitsSlot, SLOTS } from "../../src/gameData/equipment/slots.js";
+import { equipmentFitsCategory, equipmentFitsSlot, SLOTS, slotIdsInGroup } from "../../src/gameData/equipment/slots.js";
 
 describe("equipmentFitsCategory", () => {
     it("fits every category when it lists none", () => {
@@ -46,5 +46,26 @@ describe("equipmentForSlot", () => {
             const tiers = equipmentForSlot(slot).map((id) => EQUIPMENT[id].tier);
             expect(tiers).toEqual([...tiers].sort((a, b) => a - b));
         }
+    });
+});
+
+describe("slotIdsInGroup", () => {
+    const miningSlotIds = Object.entries(SLOTS).filter(([, slot]) => slot.category === "mining").map(([id]) => id);
+
+    it("returns both hands for tools", () => {
+        expect(slotIdsInGroup("mining", "tools")).toEqual(["mining_main_hand", "mining_off_hand"]);
+    });
+
+    it("returns the armour slots for clothes", () => {
+        expect(slotIdsInGroup("mining", "clothes")).toEqual(["mining_head", "mining_torso", "mining_legs", "mining_hands", "mining_feet"]);
+    });
+
+    it("returns every slot of the category for all", () => {
+        expect(slotIdsInGroup("mining", "all")).toEqual(miningSlotIds);
+    });
+
+    it("leaves only the ring out of clothes and tools", () => {
+        const grouped = [...slotIdsInGroup("mining", "clothes"), ...slotIdsInGroup("mining", "tools")];
+        expect(miningSlotIds.filter((id) => !grouped.includes(id))).toEqual(["mining_jewelry_1"]);
     });
 });

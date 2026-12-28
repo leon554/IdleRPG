@@ -17,7 +17,7 @@ type EquipmentRowProps = {
 
 export function EquipmentRow({ equipmentId, name, rarity, meta, detail, trailing, dimmed = false, onPress, children }: EquipmentRowProps) {
     return (
-        <Card variant="raised" className="p-3" onPress={onPress}>
+        <Card variant="none" className="p-3 active:bg-surfaceRaisedRaised" onPress={onPress}>
             <View className={`flex-row items-center justify-between gap-2 ${dimmed ? "opacity-50" : ""}`}>
                 <View className="flex-row items-center gap-2 flex-1">
                     <ItemIcon item={{ type: "equipment", id: equipmentId }} rarity={rarity} size={36} />

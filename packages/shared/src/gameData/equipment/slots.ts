@@ -56,17 +56,26 @@ export const SECOND_HAND_TYPES = {
 } satisfies Record<CategoryId, EquipmentTypeId>;
 
 export const SLOT_LAYOUT = [
-    { key: "main_hand", name: "Main Hand", type: "main_hand" },
-    { key: "off_hand", name: "Second Hand", type: "off_hand" },
-    { key: "head", name: "Head", type: "head" },
-    { key: "torso", name: "Torso", type: "torso" },
-    { key: "legs", name: "Legs", type: "legs" },
-    { key: "hands", name: "Hands", type: "hands" },
-    { key: "feet", name: "Feet", type: "feet" },
-    { key: "jewelry_1", name: "Jewelry", type: "jewelry" },
+    { key: "main_hand", name: "Main Hand", type: "main_hand", group: "tools" },
+    { key: "off_hand", name: "Second Hand", type: "off_hand", group: "tools" },
+    { key: "head", name: "Head", type: "head", group: "clothes" },
+    { key: "torso", name: "Torso", type: "torso", group: "clothes" },
+    { key: "legs", name: "Legs", type: "legs", group: "clothes" },
+    { key: "hands", name: "Hands", type: "hands", group: "clothes" },
+    { key: "feet", name: "Feet", type: "feet", group: "clothes" },
+    { key: "jewelry_1", name: "Jewelry", type: "jewelry", group: "jewelry" },
 ] as const;
 
 export type SlotId = `${CategoryId}_${(typeof SLOT_LAYOUT)[number]["key"]}`;
+
+export const UNEQUIP_GROUPS = ["all", "clothes", "tools"] as const;
+
+export type UnequipGroup = (typeof UNEQUIP_GROUPS)[number];
+
+export const slotIdsInGroup = (categoryId: string, group: UnequipGroup): string[] =>
+    SLOT_LAYOUT
+        .filter((slot) => group === "all" || slot.group === group)
+        .map((slot) => `${categoryId}_${slot.key}`);
 
 const slotEquipmentType = (category: CategoryId, slotType: (typeof SLOT_LAYOUT)[number]["type"]): EquipmentTypeId => {
     if (slotType === "main_hand") return MAIN_HAND_TYPES[category];

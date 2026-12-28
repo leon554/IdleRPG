@@ -22,9 +22,12 @@ export {
     MAIN_HAND_TYPES,
     SECOND_HAND_TYPES,
     SLOT_LAYOUT,
+    slotIdsInGroup,
     SLOTS,
+    UNEQUIP_GROUPS,
     type EquipmentTypeId,
     type SlotId,
+    type UnequipGroup,
 } from "./equipment/slots.js";
 export { GATHERING_GROUPS } from "./gathering.js";
 export { ITEM_KINDS, itemFitsSkill, itemKind, matchesItemFilters, type ItemFilters, type ItemKindId, type ItemRef } from "./itemKinds.js";

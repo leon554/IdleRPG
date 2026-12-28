@@ -15,6 +15,7 @@ type ButtonProps = Omit<PressableProps, "children"> & {
     leftIcon?: React.ReactNode;
     rightIcon?: React.ReactNode;
     className?: string;
+    textClassName?: string;
 };
 
 const containerStyles: Record<Variant, string> = {
@@ -41,13 +42,13 @@ const spinnerColor: Record<Variant, string> = {
     danger: colors.background,
 };
 
-const sizeStyles: Record<Size, { container: string; text: string }> = {
-    sm: { container: "px-3 py-1.5 rounded-md", text: "text-sm" },
-    md: { container: "px-4 py-3 rounded-md", text: "text-base" },
-    lg: { container: "px-6 py-4 rounded-md", text: "text-lg" },
+const sizeStyles: Record<Size, { container: string; text: string; spinner: string }> = {
+    sm: { container: "px-3 py-1.5 rounded-md", text: "text-sm", spinner: "scale-[0.8]" },
+    md: { container: "px-4 py-3 rounded-md", text: "text-base", spinner: "" },
+    lg: { container: "px-6 py-4 rounded-md", text: "text-lg", spinner: "" },
 };
 
-export function Button({ title, variant = "primary", size = "md", loading = false,fullWidth = false, leftIcon, rightIcon, disabled,className = "", onPress, ...rest}: ButtonProps) {
+export function Button({ title, variant = "primary", size = "md", loading = false,fullWidth = false, leftIcon, rightIcon, disabled,className = "", textClassName, onPress, ...rest}: ButtonProps) {
     const isDisabled = disabled || loading;
 
     const handlePress: PressableProps["onPress"] = (event) => {
@@ -72,11 +73,13 @@ export function Button({ title, variant = "primary", size = "md", loading = fals
             onPress={handlePress}
         >
             {loading ? (
-                <ActivityIndicator size="small" color={spinnerColor[variant]} />
+                <View className={`h-0 justify-center ${sizeStyles[size].spinner}`}>
+                    <ActivityIndicator size="small" color={spinnerColor[variant]} />
+                </View>
             ) : (
                 leftIcon && <View>{leftIcon}</View>
             )}
-            <Text className={`font-semibold ${textStyles[variant]} ${sizeStyles[size].text}`}>
+            <Text className={twMerge("font-semibold", textStyles[variant], sizeStyles[size].text, textClassName)}>
                 {title}
             </Text>
             {rightIcon && <View>{rightIcon}</View>}

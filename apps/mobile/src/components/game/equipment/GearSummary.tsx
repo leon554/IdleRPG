@@ -1,10 +1,9 @@
 import { Text, View } from "react-native";
-import { effectDiff, type CategoryStats, type EffectStrength } from "@idlerpg/shared";
+import { effectDiff, type CategoryStats } from "@idlerpg/shared";
 import { GameDataUtil } from "@/util/game-data-util";
 import { EffectList } from "../effects/EffectList";
+import type { Gear } from "./slotGear";
 import { STAT_KEYS, StatList } from "./StatList";
-
-type Gear = { stats: CategoryStats; effect: EffectStrength | null };
 
 const hasNonZero = (stats: CategoryStats) => STAT_KEYS.some((key) => stats[key] !== 0);
 

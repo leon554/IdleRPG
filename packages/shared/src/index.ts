@@ -1,4 +1,4 @@
-import type { APIGetQuestReturn, EffectStrength, ItemRef, PriceRange, QuestId, ResourceDef } from "./gameData/index.js";
+import type { APIGetQuestReturn, EffectStrength, ItemRef, PriceRange, QuestId, ResourceDef, UnequipGroup } from "./gameData/index.js";
 
 export * from "./gameData/index.js"
 export * from "./errors.js"
@@ -415,6 +415,7 @@ export type EquippedSlot = { slot: Slot; equipped: EquippedItem | null };
 
 export type EquipRequest = { slotId: string; equipmentId: string; rarityId: string };
 export type UnequipRequest = { slotId: string };
+export type UnequipGroupRequest = { categoryId: string; group: UnequipGroup };
 
 export type QuestProgress = { questId: string; progress: Record<string, number>; claimedAt: string | null };
 export type ClaimQuestRequest = { questId: string };

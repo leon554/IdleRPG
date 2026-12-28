@@ -7,6 +7,7 @@ import { inventoryStore } from "@/stores/inventory";
 import { progressStore } from "@/stores/progress";
 import { GameDataUtil } from "@/util/game-data-util";
 import { RarityStatRows } from "../inventory/EquipmentRarityStats";
+import { EquipmentList } from "./EquipmentList";
 import { EquipmentRow } from "./EquipmentRow";
 import { GearSummary } from "./GearSummary";
 
@@ -46,7 +47,7 @@ export function SlotCatalogue({ slot }: { slot: Slot }) {
     }
 
     return (
-        <View className="gap-2">
+        <EquipmentList>
             {items.map((id) => (
                 <CatalogueRow
                     key={id}
@@ -57,7 +58,7 @@ export function SlotCatalogue({ slot }: { slot: Slot }) {
                     onPress={() => toggle(id)}
                 />
             ))}
-        </View>
+        </EquipmentList>
     );
 }
 

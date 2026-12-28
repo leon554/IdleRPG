@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { firstOrNull } from "../../db/helpers.js";
 import { equipmentColumns } from "../../db/columns.js";
@@ -58,10 +58,9 @@ export async function upsertEquipped(userId: string, slotId: string, equipmentId
         .onConflictDoUpdate({ target: [equippedItem.userId, equippedItem.slotId], set: { equipmentId, rarityId } });
 }
 
-export async function deleteEquipped(userId: string, slotId: string, conn: Connection = db) {
-    const rows = await conn
+export async function deleteEquipped(userId: string, slotIds: string[], conn: Connection = db) {
+    return conn
         .delete(equippedItem)
-        .where(and(eq(equippedItem.userId, userId), eq(equippedItem.slotId, slotId)))
+        .where(and(eq(equippedItem.userId, userId), inArray(equippedItem.slotId, slotIds)))
         .returning({ equipmentId: equippedItem.equipmentId, rarityId: equippedItem.rarityId });
-    return firstOrNull(rows);
 }

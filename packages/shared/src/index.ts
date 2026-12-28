@@ -414,6 +414,7 @@ export type EquippedItem = { equipment: Equipment; rarity: Rarity; stats: Catego
 export type EquippedSlot = { slot: Slot; equipped: EquippedItem | null };
 
 export type EquipRequest = { slotId: string; equipmentId: string; rarityId: string };
+export type EquipBestRequest = { categoryId: string };
 export type UnequipRequest = { slotId: string };
 export type UnequipGroupRequest = { categoryId: string; group: UnequipGroup };
 

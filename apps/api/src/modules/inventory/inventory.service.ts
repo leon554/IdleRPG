@@ -44,6 +44,11 @@ export async function addEquipment(
     await inventoryRepo.addToEquipmentStacks(inventoryId, stacks, conn);
 }
 
+export async function getEquipmentStacks(userId: string, conn: Connection = db) {
+    const inventoryId = await inventoryRepo.findUserInventoryId(userId, conn);
+    return inventoryId ? inventoryRepo.findEquipmentStacks(inventoryId, conn) : [];
+}
+
 export async function takeEquipment(userId: string, equipmentId: string, rarityId: string, amount: number, conn: Connection = db) {
     const inventoryId = await inventoryRepo.findUserInventoryId(userId, conn);
     if (!inventoryId) throw badRequest("not_enough_items", { equipmentId, rarityId });

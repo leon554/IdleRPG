@@ -1,5 +1,5 @@
-import type { EquipmentId, EquippedSlot, EquipRequest, RarityId, UnequipGroupRequest, UnequipRequest } from "@idlerpg/shared";
-import { equipmentFitsSlot, slotIdsInGroup } from "@idlerpg/shared";
+import type { EquipmentId, EquipBestRequest, EquippedSlot, EquipRequest, RarityId, UnequipGroupRequest, UnequipRequest } from "@idlerpg/shared";
+import { bestGearChanges, equipmentFitsSlot, slotIdsInGroup } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { withTransaction } from "../../db/transaction.js";
 import { lockUser } from "../../db/helpers.js";
@@ -36,13 +36,23 @@ export async function equip(userId: string, { slotId, equipmentId, rarityId }: E
             throw forbidden("requirements_not_met", { levelRequirement: found.equipment.levelRequirement, level });
         }
 
-        await inventoryService.takeEquipment(userId, equipmentId, rarityId, 1, tx);
+        await wearGear(userId, [{ slotId, equipmentId, rarityId }], tx);
+        return getEquipment(userId, tx);
+    });
+}
 
-        const previous = await equipmentRepo.findEquippedForUpdate(userId, slotId, tx);
-        if (previous) await returnToInventory(userId, previous, tx);
+export async function equipBest(userId: string, { categoryId }: EquipBestRequest): Promise<EquippedSlot[]> {
+    return withTransaction(async (tx) => {
+        await lockUser(userId, tx);
+        await assertCategoryUnlocked(userId, categoryId, tx);
 
-        await equipmentRepo.upsertEquipped(userId, slotId, equipmentId, rarityId, tx);
-        await questService.recordEvents(userId, [{ type: "equip", equipmentId: equipmentId as EquipmentId, rarityId: rarityId as RarityId, amount: 1 }], tx);
+        const slots = (await getEquipment(userId, tx)).filter(({ slot }) => slot.categoryId === categoryId);
+        const owned = await inventoryService.getEquipmentStacks(userId, tx);
+        const { level } = await progressService.getCategoryProgress(userId, categoryId, tx);
+
+        const changes = bestGearChanges(slots, owned, level)
+            .map(({ slot, gear }) => ({ slotId: slot.id, equipmentId: gear.equipment.id, rarityId: gear.rarity.id }));
+        await wearGear(userId, changes, tx);
         return getEquipment(userId, tx);
     });
 }
@@ -69,6 +79,22 @@ export async function unequipGroup(userId: string, { categoryId, group }: Unequi
         for (const item of removed) await returnToInventory(userId, item, tx);
         return getEquipment(userId, tx);
     });
+}
+
+async function wearGear(userId: string, changes: EquipRequest[], tx: Connection) {
+    for (const { equipmentId, rarityId } of changes) {
+        await inventoryService.takeEquipment(userId, equipmentId, rarityId, 1, tx);
+    }
+
+    for (const { slotId, equipmentId, rarityId } of changes) {
+        const previous = await equipmentRepo.findEquippedForUpdate(userId, slotId, tx);
+        if (previous) await returnToInventory(userId, previous, tx);
+        await equipmentRepo.upsertEquipped(userId, slotId, equipmentId, rarityId, tx);
+    }
+
+    const events = changes.map(({ equipmentId, rarityId }) =>
+        ({ type: "equip" as const, equipmentId: equipmentId as EquipmentId, rarityId: rarityId as RarityId, amount: 1 }));
+    await questService.recordEvents(userId, events, tx);
 }
 
 async function returnToInventory(userId: string, item: { equipmentId: string; rarityId: string }, tx: Connection) {

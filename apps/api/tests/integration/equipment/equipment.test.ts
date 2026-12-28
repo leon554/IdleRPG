@@ -1,10 +1,12 @@
-import { equipmentForSlot, SLOTS, type CategoryId, type SlotId } from "@idlerpg/shared";
+import { equipmentForSlot, SLOTS, xpForLevel, type CategoryId, type SlotId } from "@idlerpg/shared";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "../../../src/db/index.js";
 import { inventory } from "../../../src/db/schema.js";
-import { equip, getEquipment, unequip, unequipGroup } from "../../../src/modules/equipment/equipment.service.js";
+import { equip, equipBest, getEquipment, unequip, unequipGroup } from "../../../src/modules/equipment/equipment.service.js";
 import { addEquipment, getInventory } from "../../../src/modules/inventory/inventory.service.js";
+import { addXp } from "../../../src/modules/progress/progress.service.js";
+import { getUserStats } from "../../../src/modules/quest/quest.repository.js";
 import { createTask } from "../../../src/modules/task/task.service.js";
 import { createUser } from "../support/factories.js";
 
@@ -124,5 +126,89 @@ describe("equipment", () => {
 
         const { equipment } = await getInventory(swapper.id);
         expect(equipment.map((stack) => [stack.rarity.id, stack.quantity])).toEqual([[RARITY, 1]]);
+    });
+});
+
+describe("equipBest", () => {
+    const stack = (equipmentId: string, rarityId: string, amount = 1) => ({ equipmentId, rarityId, amount });
+
+    const equipBestForMining = (userId: string) => equipBest(userId, { categoryId: "mining" });
+
+    const reachCobaltLevel = (userId: string) => addXp(userId, "mining", xpForLevel(10));
+
+    const wornGear = async (userId: string) =>
+        Object.fromEntries((await getEquipment(userId)).flatMap(({ slot, equipped }) =>
+            equipped ? [[slot.id, `${equipped.rarity.id} ${equipped.equipment.id}`]] : []));
+
+    it("fills every empty slot in the category and leaves other categories empty", async () => {
+        const player = await createUser({ equipment: MINING_GEAR.map(({ equipmentId }) => stack(equipmentId, RARITY, 2)) });
+
+        await equipBestForMining(player.id);
+
+        expect(await equippedSlotIds(player.id)).toEqual([...TOOLS, ...CLOTHES, RING]);
+        expect(await heldEquipment(player.id)).toEqual(gearIn([...TOOLS, ...CLOTHES, RING]));
+    });
+
+    it("upgrades weaker gear and keeps stronger gear", async () => {
+        const player = await createPlayerWearing([
+            { slotId: "mining_main_hand", equipmentId: "iron_pickaxe", rarityId: "common" },
+            { slotId: "mining_off_hand", equipmentId: "iron_lantern", rarityId: "rare" },
+        ]);
+        await addEquipment(player.id, [stack("iron_pickaxe", "rare"), stack("iron_lantern", "common")]);
+
+        await equipBestForMining(player.id);
+
+        expect(await wornGear(player.id)).toEqual({ mining_main_hand: "rare iron_pickaxe", mining_off_hand: "rare iron_lantern" });
+        expect(await heldEquipment(player.id)).toEqual({ iron_pickaxe: 1, iron_lantern: 1 });
+    });
+
+    it("ignores gear above the player's level", async () => {
+        const player = await createUser({ equipment: [stack("cobalt_pickaxe", "mythical"), stack("iron_pickaxe", "common")] });
+
+        await equipBestForMining(player.id);
+
+        expect(await wornGear(player.id)).toEqual({ mining_main_hand: "common iron_pickaxe" });
+    });
+
+    it("swaps gear in a full inventory when the result fits", async () => {
+        const player = await createPlayerWearing([{ slotId: "mining_main_hand", equipmentId: "iron_pickaxe", rarityId: "common" }]);
+        await reachCobaltLevel(player.id);
+        await addEquipment(player.id, [stack("cobalt_pickaxe", "common")]);
+        await setMaxSpace(player.id, 1);
+
+        await equipBestForMining(player.id);
+
+        expect(await wornGear(player.id)).toEqual({ mining_main_hand: "common cobalt_pickaxe" });
+        expect(await heldEquipment(player.id)).toEqual({ iron_pickaxe: 1 });
+    });
+
+    it("changes nothing when the old gear does not fit", async () => {
+        const player = await createPlayerWearing([{ slotId: "mining_main_hand", equipmentId: "iron_pickaxe", rarityId: "common" }]);
+        await reachCobaltLevel(player.id);
+        await addEquipment(player.id, [stack("cobalt_pickaxe", "common", 2), stack("iron_lantern", "common", 2)]);
+        await setMaxSpace(player.id, 2);
+
+        await expect(equipBestForMining(player.id)).rejects.toMatchObject({ code: "inventory_full" });
+
+        expect(await wornGear(player.id)).toEqual({ mining_main_hand: "common iron_pickaxe" });
+        expect(await heldEquipment(player.id)).toEqual({ cobalt_pickaxe: 2, iron_lantern: 2 });
+    });
+
+    it("is blocked while a task runs in the category", async () => {
+        const player = await createUser({ equipment: [stack("iron_pickaxe", "common")] });
+        await createTask(player.id, { type: "gather", gatheringGroupId: "quartz_vein" }, ROTATION);
+
+        await expect(equipBestForMining(player.id)).rejects.toMatchObject({ code: "slot_locked_by_task" });
+
+        expect(await wornGear(player.id)).toEqual({});
+    });
+
+    it("counts quest progress only for gear that changed", async () => {
+        const player = await createUser({ equipment: [stack("iron_pickaxe", "common", 2)] });
+
+        await equipBestForMining(player.id);
+        await equipBestForMining(player.id);
+
+        expect((await getUserStats(player.id))?.progress).toEqual({ "e:iron_pickaxe:common": 1 });
     });
 });

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { ModalScrollView } from "@/components/primitives/ModalScroll";
-import { equipmentEffect, equipmentFitsSlot, type CategoryStats, type EquipmentStack, type EquippedSlot } from "@idlerpg/shared";
+import { equipmentEffect, equipmentFitsSlot, gearScore, type EquipmentStack, type EquippedSlot } from "@idlerpg/shared";
 import { Modal } from "@/components/primitives/Modal";
 import { Card } from "@/components/primitives/Card";
 import { SegmentedControl, type SegmentedControlOption } from "@/components/primitives/SegmentedControl";
@@ -19,8 +19,6 @@ import { EquipmentList } from "./EquipmentList";
 import { EquipmentRow } from "./EquipmentRow";
 import { SlotCatalogue } from "./SlotCatalogue";
 import { equipBlockedReason, equippedGear, slotLabel } from "./slotGear";
-
-const statScore = (s: CategoryStats | null) => (s ? s.progress + s.quality + s.yield + s.gatheringPoints : -1);
 
 type Candidate = { stack: EquipmentStack; blockedReason: string | null };
 
@@ -46,7 +44,7 @@ export function SlotPickerModal({ equippedSlot, onClose }: { equippedSlot: Equip
     const candidates = useMemo<Candidate[]>(() => (stacks ?? [])
         .filter((s) => equipmentFitsSlot(s.equipment, slot))
         .map((stack) => ({ stack, blockedReason: equipBlockedReason(stack, slot, level) }))
-        .sort((a, b) => Number(a.blockedReason !== null) - Number(b.blockedReason !== null) || statScore(b.stack.stats) - statScore(a.stack.stats)),
+        .sort((a, b) => Number(a.blockedReason !== null) - Number(b.blockedReason !== null) || gearScore(b.stack) - gearScore(a.stack)),
     [stacks, slot, level]);
 
     const run = async (action: () => Promise<void>, message: string) => {

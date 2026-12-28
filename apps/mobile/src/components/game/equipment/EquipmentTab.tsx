@@ -11,7 +11,7 @@ import { taskStore } from "@/stores/task";
 import { StatList } from "./StatList";
 import { SlotPickerModal } from "./SlotPickerModal";
 import { SlotRow } from "./SlotRow";
-import { UnequipCard } from "./UnequipCard";
+import { QuickActionsCard } from "./QuickActionsCard";
 import { GEAR_LOCKED_MESSAGE } from "./messages";
 import { EffectStatLine } from '../effects/EffectStatLine'
 import { useCategoryEffects } from '../effects/useCategoryEffects'
@@ -19,7 +19,7 @@ import { useCategoryEffects } from '../effects/useCategoryEffects'
 export function EquipmentTab({ categoryId }: { categoryId: string }) {
     const allSlots = useStore(equipmentStore, (s) => s.slots);
     const status = useStore(equipmentStore, (s) => s.status);
-    const unequippingGroup = useStore(equipmentStore, (s) => s.pendingGroup !== null);
+    const bulkChanging = useStore(equipmentStore, (s) => s.pendingBulk !== null);
     const stats = useStore(statsStore, (s) => s.stats[categoryId]);
     const locked = useStore(taskStore, (s) => s.activeTask?.categoryId === categoryId);
     const effects = useCategoryEffects(categoryId);
@@ -29,7 +29,7 @@ export function EquipmentTab({ categoryId }: { categoryId: string }) {
     const pickerSlot = slots.find((s) => s.slot.id === pickerSlotId) ?? null;
 
     const openPicker = (slotId: string) => {
-        if (unequippingGroup) return;
+        if (bulkChanging) return;
         if (locked) toast.warning(GEAR_LOCKED_MESSAGE);
         else setPickerSlotId(slotId);
     };
@@ -61,13 +61,13 @@ export function EquipmentTab({ categoryId }: { categoryId: string }) {
                             <View key={slot.slot.id} className="w-1/2 p-1">
                                 <SlotRow
                                     slot={slot}
-                                    disabled={locked || unequippingGroup}
+                                    disabled={locked || bulkChanging}
                                     onPress={() => openPicker(slot.slot.id)}
                                 />
                             </View>
                         ))}
                     </View>
-                    <UnequipCard categoryId={categoryId} slots={slots} locked={locked} />
+                    <QuickActionsCard categoryId={categoryId} slots={slots} locked={locked} />
                 </>
             )}
 

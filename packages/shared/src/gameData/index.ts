@@ -14,6 +14,7 @@ export {
     type EffectId,
     type EffectStrength,
 } from "./effects.js";
+export { bestGearChanges, bestGearForSlot, gearScore } from "./equipment/bestGear.js";
 export { EQUIPMENT, equipmentEffect, equipmentForSlot, type EquipmentId } from "./equipment/index.js";
 export {
     EQUIPMENT_TYPES,

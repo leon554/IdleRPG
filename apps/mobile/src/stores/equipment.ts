@@ -1,14 +1,16 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
 import { isApiError } from "@/lib/api-service-layer/errors";
-import type { EquipmentStack, EquippedSlot, EquipRequest, Inventory, UnequipGroup, UnequipGroupRequest, UnequipRequest } from "@idlerpg/shared";
+import type { EquipmentStack, EquipBestRequest, EquippedSlot, EquipRequest, Inventory, UnequipGroup, UnequipGroupRequest, UnequipRequest } from "@idlerpg/shared";
 import { refresh } from "./refresh";
 import { inventoryStore } from "./inventory";
+
+type BulkChange = UnequipGroup | "equip-best";
 
 type PendingChange = {
     pendingSlotId: string | null;
     pendingTarget: string | null;
-    pendingGroup: UnequipGroup | null;
+    pendingBulk: BulkChange | null;
 };
 
 type EquipmentState = PendingChange & {
@@ -16,7 +18,7 @@ type EquipmentState = PendingChange & {
     status: "idle" | "loading" | "ready" | "error";
 };
 
-const NOTHING_PENDING: PendingChange = { pendingSlotId: null, pendingTarget: null, pendingGroup: null };
+const NOTHING_PENDING: PendingChange = { pendingSlotId: null, pendingTarget: null, pendingBulk: null };
 
 export const UNEQUIP_TARGET = "unequip";
 export const stackTarget = (stack: EquipmentStack) => `${stack.equipment.id}:${stack.rarity.id}`;
@@ -34,7 +36,7 @@ export const loadEquipment = async () => {
     }
 };
 
-const changeEquipment = async (pending: Partial<PendingChange>, path: string, body: EquipRequest | UnequipRequest | UnequipGroupRequest) => {
+const changeEquipment = async (pending: Partial<PendingChange>, path: string, body: EquipRequest | EquipBestRequest | UnequipRequest | UnequipGroupRequest) => {
     equipmentStore.setState({ ...NOTHING_PENDING, ...pending });
     try {
         const slots = await request<EquippedSlot[]>(path, { method: "POST", body: JSON.stringify(body) });
@@ -59,10 +61,13 @@ export const equipItem = (slotId: string, stack: EquipmentStack) =>
         { slotId, equipmentId: stack.equipment.id, rarityId: stack.rarity.id },
     );
 
+export const equipBest = (categoryId: string) =>
+    changeEquipment({ pendingBulk: "equip-best" }, "/gamedata/equipment/equip-best", { categoryId });
+
 export const unequipItem = (slotId: string) =>
     changeEquipment({ pendingSlotId: slotId, pendingTarget: UNEQUIP_TARGET }, "/gamedata/equipment/unequip", { slotId });
 
 export const unequipGroup = (categoryId: string, group: UnequipGroup) =>
-    changeEquipment({ pendingGroup: group }, "/gamedata/equipment/unequip-group", { categoryId, group });
+    changeEquipment({ pendingBulk: group }, "/gamedata/equipment/unequip-group", { categoryId, group });
 
-export const selectEquipmentChanging = (s: EquipmentState) => s.pendingSlotId !== null || s.pendingGroup !== null;
+export const selectEquipmentChanging = (s: EquipmentState) => s.pendingSlotId !== null || s.pendingBulk !== null;

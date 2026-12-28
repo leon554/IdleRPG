@@ -41,6 +41,7 @@ export const HELP = {
         title: 'Equipment',
         body: [
             'Gear only boosts the skill it belongs to. Tap a slot to equip, swap or remove gear.',
+            'Equip best puts on the strongest gear you own for that skill. It only swaps a ring you\'re wearing for a stronger one with the same effect.',
             'Use the Unequip buttons below the slots to remove all your gear, only clothes or only tools for that skill. Rings only come off with All.',
             { term: 'P', text: 'Progress added per action.' },
             { term: 'Q', text: 'Quality added per action.' },

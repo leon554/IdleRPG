@@ -39,7 +39,7 @@ const charcoal = () =>
     Object.fromEntries(TIERS.map((tier) => {
         const log = tier.materials.log;
         const name = RESOURCES[log].itemName.replace("Log", "Coal");
-        const def = recipe(name, "smithing", { resource: "coal" }, tier.tier, tier.gatheringLevelRequirement, tier.tier, { [log]: 1 });
+        const def = recipe(name, "woodworking", { resource: "coal" }, tier.tier, tier.gatheringLevelRequirement, tier.tier, { [log]: 1 });
         return [log.replace("_log", "_coal"), def];
     })) as Record<CharcoalId<MaterialId<"log">>, RecipeDef>;
 

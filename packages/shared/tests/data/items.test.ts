@@ -114,14 +114,14 @@ describe("jewelcrafting", () => {
         expect(RECIPES[`${materials.gem}_ring`].inputs).toEqual({ [materials.bar]: 1, [materials.cut_gem]: 1 });
     });
 
-    it.each(TIERS)("has matching tier $tier ore and gem veins that drop each other", ({ materials, gatheringLevelRequirement }) => {
+    it.each(TIERS)("has matching tier $tier ore and gem veins that never drop each other", ({ materials, gatheringLevelRequirement }) => {
         const veins = Object.values(GATHERING_GROUPS);
         const gemVein = veins.find((g) => g.mainResource === materials.gem);
         const oreVein = veins.find((g) => g.mainResource === materials.ore);
         expect(gemVein?.levelRequirement).toBe(gatheringLevelRequirement);
         expect(oreVein?.levelRequirement).toBe(gatheringLevelRequirement);
-        expect(gemVein?.secondary).toEqual({ [materials.ore]: 0.05 });
-        expect(oreVein?.secondary[materials.gem]).toBe(0.05);
+        expect(gemVein?.secondary).toEqual({});
+        expect(oreVein?.secondary).toEqual({ coal: 0.1 });
     });
 });
 

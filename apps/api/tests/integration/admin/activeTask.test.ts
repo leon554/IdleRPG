@@ -39,7 +39,7 @@ describe("admin player detail active task", () => {
         expect(await activeTaskOf(player.id)).toEqual({
             type: "crafting",
             name: "Oak Coal",
-            categoryName: "Smithing",
+            categoryName: "Woodworking",
             completedCount: 12,
             craftCount: 50,
             startedAt: STARTED_AT.toISOString(),

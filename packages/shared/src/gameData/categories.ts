@@ -7,7 +7,7 @@ export const BASE_CATEGORY_STATS = {
     baseGatheringPoints: 150,
 };
 
-const GATHERING_XP_RATE = 62;
+const GATHERING_XP_RATE = 74;
 
 const gathering = (name: string): CategoryDef => ({ name, type: "gathering", xpRate: GATHERING_XP_RATE, ...BASE_CATEGORY_STATS });
 const crafting = (name: string, xpRate: number): CategoryDef => ({ name, type: "crafting", xpRate, ...BASE_CATEGORY_STATS });
@@ -17,12 +17,12 @@ export const CATEGORIES = {
     logging: gathering("Logging"),
     foraging: gathering("Foraging"),
     hunting: gathering("Hunting"),
-    smithing: crafting("Smithing", 24),
-    woodworking: crafting("Woodworking", 36),
-    tooling: crafting("Tooling", 18),
-    tailoring: crafting("Tailoring", 36),
-    leatherworking: crafting("Leatherworking", 36),
-    jewelcrafting: crafting("Jewelcrafting", 36),
+    smithing: crafting("Smithing", 30),
+    woodworking: crafting("Woodworking", 45),
+    tooling: crafting("Tooling", 22),
+    tailoring: crafting("Tailoring", 45),
+    leatherworking: crafting("Leatherworking", 45),
+    jewelcrafting: crafting("Jewelcrafting", 45),
 };
 
 export type CategoryId = keyof typeof CATEGORIES;

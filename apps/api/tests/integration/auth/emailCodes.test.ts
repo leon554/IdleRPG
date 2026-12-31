@@ -24,7 +24,7 @@ let signUps = 0;
 
 const newPlayer = () => {
     signUps++;
-    const name = `mailer${signUps}_${Math.random().toString(36).slice(2, 8)}`;
+    const name = `mailer${signUps}`;
     return { userName: name, email: `${name}@example.test`, password: "correct horse battery", profileString: "2bcd4a" };
 };
 

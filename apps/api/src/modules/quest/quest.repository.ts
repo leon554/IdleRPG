@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { QuestCounters, QuestDef } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { quests, userStats } from "../../db/schema.js";
@@ -17,6 +17,15 @@ export async function getQuestIds(userId: string, conn: Connection = db) {
 
   return rows.map((r) => r.id);
 }
+export async function getClaimedQuestIds(userId: string, conn: Connection = db): Promise<string[]> {
+    const rows = await conn
+        .select({ id: quests.questId })
+        .from(quests)
+        .where(and(eq(quests.userId, userId), isNotNull(quests.claimedAt)));
+
+    return rows.map((r) => r.id);
+}
+
 export async function getQuest(userId: string, questId: string, conn: Connection = db){
     return firstOrNull(await conn.select().from(quests).where(and(eq(quests.questId, questId), eq(quests.userId, userId))))
 }

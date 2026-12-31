@@ -36,7 +36,9 @@ export { routeSwap, SWAP_FEE, SWAP_MAX_ORDERS, swapAmountRange, swapFee, type Sw
 export { calculateCraftXp, calculateXp, levelForXp, MAX_LEVEL, XP_CURVE, xpForLevel} from "./progression.js";
 export {
     QUESTS,
+    completedQuestCount,
     isQuestId,
+    QUEST_COUNT,
     QuestUtils,
     type Quest as QuestDef,
     type QuestEvent,

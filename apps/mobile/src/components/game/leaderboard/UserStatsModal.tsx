@@ -5,6 +5,7 @@ import { Modal } from "@/components/primitives/Modal";
 import { PixelCircle } from "@/components/primitives/PixelCircle";
 import { LoadState } from "@/components/primitives/LoadState";
 import { PlayerTotals, SkillSection } from "@/components/game/SkillSection";
+import { QuestCompletion } from "@/components/game/QuestCompletion";
 import { useStore } from "@/lib/store";
 import { loadSelectedUserProgress, progressStore } from "@/stores/progress";
 import { useMountHaptic } from "@/lib/haptics";
@@ -21,6 +22,7 @@ type Props = {
 
 export function UserStatsModal({ entry, isMe, onClose }: Props) {
     const progress = useStore(progressStore, (p) => p.selectedUserProgress);
+    const questsCompleted = useStore(progressStore, (p) => p.selectedUserQuestsCompleted);
     const status = useStore(progressStore, (p) => p.selectedUserStatus);
     const userId = entry?.userId;
 
@@ -57,6 +59,7 @@ export function UserStatsModal({ entry, isMe, onClose }: Props) {
         >
             {status === "ready" ? (
                 <>
+                    <QuestCompletion completed={questsCompleted} />
                     <SkillSection title="Gathering" ids={GATHERING_CATEGORY_IDS} progress={progress} showProgress />
                     <SkillSection title="Crafting" ids={CRAFTING_CATEGORY_IDS} progress={progress} showProgress />
                 </>

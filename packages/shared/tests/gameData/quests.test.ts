@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { xpForLevel } from "../../src/gameData/progression.js";
-import { QUESTS, QuestUtils, type Quest, type QuestCounters, type QuestEvent } from "../../src/gameData/quests.js";
+import { completedQuestCount, QUEST_COUNT, QUESTS, QuestUtils, type Quest, type QuestCounters, type QuestEvent } from "../../src/gameData/quests.js";
 import { RARITY_LIST } from "../../src/gameData/rarities.js";
 
 const gatherIron = (amount: number, rarityId?: "common" | "rare"): QuestEvent =>
@@ -144,5 +144,25 @@ describe("objectivesMet", () => {
 
     it("is not met when only some objectives are done", () => {
         expect(QuestUtils.objectivesMet(objectives, { "g:iron:common": 5 }, {})).toBe(false);
+    });
+});
+
+describe("completedQuestCount", () => {
+    const claimed = (questIds: string[]): QuestCounters => Object.fromEntries(questIds.map((id) => [`q:${id}`, 1]));
+
+    it("counts zero when no quest is claimed", () => {
+        expect(completedQuestCount({})).toBe(0);
+    });
+
+    it("counts only claimed quests among other counters", () => {
+        expect(completedQuestCount({ ...claimed(["first_swing", "fire_and_timber"]), "g:iron:common": 5, "x:mining": 100 })).toBe(2);
+    });
+
+    it("reaches the total when every quest is claimed", () => {
+        expect(completedQuestCount(claimed(Object.keys(QUESTS)))).toBe(QUEST_COUNT);
+    });
+
+    it("ignores quests that no longer exist", () => {
+        expect(completedQuestCount(claimed(["first_swing", "removed_quest"]))).toBe(1);
     });
 });

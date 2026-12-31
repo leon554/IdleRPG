@@ -1,6 +1,6 @@
 import { createStore } from "@/lib/store";
 import { request } from "@/lib/api-service-layer/util";
-import type { CategoryProgress } from "@idlerpg/shared";
+import type { CategoryProgress, PlayerProgress } from "@idlerpg/shared";
 
 type ProgressMap = Partial<Record<string, CategoryProgress>>;
 type LoadStatus = "idle" | "loading" | "ready" | "error";
@@ -10,6 +10,7 @@ type ProgressState = {
     status: LoadStatus;
     selectedUserId: string | null;
     selectedUserProgress: ProgressMap;
+    selectedUserQuestsCompleted: number;
     selectedUserStatus: LoadStatus;
 };
 
@@ -18,6 +19,7 @@ export const progressStore = createStore<ProgressState>({
     status: "idle",
     selectedUserId: null,
     selectedUserProgress: {},
+    selectedUserQuestsCompleted: 0,
     selectedUserStatus: "idle",
 });
 
@@ -43,13 +45,13 @@ export const loadProgress = async () => {
 };
 
 export const loadSelectedUserProgress = async (userId: string) => {
-    progressStore.setState({ selectedUserId: userId, selectedUserProgress: {}, selectedUserStatus: "loading" });
+    progressStore.setState({ selectedUserId: userId, selectedUserProgress: {}, selectedUserQuestsCompleted: 0, selectedUserStatus: "loading" });
     const isStale = () => progressStore.getState().selectedUserId !== userId;
 
     try {
-        const rows = await request<CategoryProgress[]>(`/gamedata/progress/user`, { method: "POST", body: JSON.stringify({ userId }) });
+        const { progress, questsCompleted } = await request<PlayerProgress>(`/gamedata/progress/user`, { method: "POST", body: JSON.stringify({ userId }) });
         if (isStale()) return;
-        progressStore.setState({ selectedUserProgress: toProgressMap(rows), selectedUserStatus: "ready" });
+        progressStore.setState({ selectedUserProgress: toProgressMap(progress), selectedUserQuestsCompleted: questsCompleted, selectedUserStatus: "ready" });
     } catch (error) {
         if (isStale()) return;
         progressStore.setState({ selectedUserStatus: "error" });

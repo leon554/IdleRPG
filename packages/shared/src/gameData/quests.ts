@@ -167,4 +167,11 @@ export class QuestUtils {
 
 export const QUESTS: Record<QuestId, Quest> = QUEST_DEFS;
 
+const QUEST_IDS = Object.keys(QUESTS) as QuestId[];
+
+export const QUEST_COUNT = QUEST_IDS.length;
+
+export const completedQuestCount = (progress: QuestCounters): number =>
+    QUEST_IDS.filter((questId) => (progress[`q:${questId}`] ?? 0) > 0).length;
+
 export const isQuestId = (id: string): id is QuestId => Object.hasOwn(QUESTS, id);

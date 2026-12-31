@@ -91,6 +91,10 @@ export async function getQuests(userId: string, conn: Connection = db): Promise<
     }
 }
 
+export async function countCompletedQuests(userId: string, conn: Connection = db): Promise<number> {
+    return (await questRepo.getClaimedQuestIds(userId, conn)).filter(isQuestId).length;
+}
+
 export async function unlockQuests(userId: string, conn: Connection = db): Promise<DrizzleQuest[]> {
     const quests = await knownQuests(userId, conn)
     const userProgress = await getUserProgress(userId, quests, conn)

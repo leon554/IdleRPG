@@ -11,6 +11,7 @@ export const EFFECT_ICONS: Record<EffectId, ComponentProps<typeof MaterialCommun
     yield_boost: "plus-box-multiple",
     cycle_boost: "lightning-bolt",
     secondary_drop_boost: "dice-multiple",
+    heirloom_boost: "family-tree",
 };
 
 const TONES: Record<EffectTone, { text: string; icon: string }> = {

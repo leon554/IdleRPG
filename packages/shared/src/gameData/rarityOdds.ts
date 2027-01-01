@@ -1,3 +1,5 @@
+import { EffectApplier, type EffectStrength } from "./effects.js";
+
 export const RARITY_TUNING = {
     qualityBoostPerTier: 0.2,
     craftInputShare: 0.5,
@@ -17,10 +19,10 @@ export function gatheringRarityOdds<Id extends string>(rarities: RarityWeight<Id
     return qualityBoostedOdds(rarities, qualityRatio(progress));
 }
 
-export function craftingRarityOdds<Id extends string>(rarities: RarityWeight<Id>[], { inputs, allowedRarityIds, ...progress }: CraftingOddsArgs<Id>): RarityOdds<Id> {
+export function craftingRarityOdds<Id extends string>(rarities: RarityWeight<Id>[], { inputs, allowedRarityIds, ...progress }: CraftingOddsArgs<Id>, effects: EffectStrength[]): RarityOdds<Id> {
     const ratio = qualityRatio(progress);
     const allowed = allowedRarities(rarities, allowedRarityIds);
-    const shares = moveDownToAllowed(inputShares(rarities, inputs, ratio), rarities, allowed);
+    const shares = moveDownToAllowed(inputShares(rarities, inputs, ratio, effects), rarities, allowed);
     const remaining = 1 - sum(Object.values(shares));
     const pool = qualityBoostedOdds(allowed, ratio);
 
@@ -66,7 +68,7 @@ function allowedRarities<Id extends string>(rarities: RarityWeight<Id>[], allowe
     return allowed.length > 0 ? allowed : rarities;
 }
 
-function inputShares<Id extends string>(rarities: RarityWeight<Id>[], inputs: CraftInput<Id>[], ratio: number): RarityOdds<Id> {
+function inputShares<Id extends string>(rarities: RarityWeight<Id>[], inputs: CraftInput<Id>[], ratio: number, effects: EffectStrength[]): RarityOdds<Id> {
     const totalUnits = sum(inputs.map((input) => input.amount));
     if (totalUnits <= 0) return {};
 
@@ -74,7 +76,10 @@ function inputShares<Id extends string>(rarities: RarityWeight<Id>[], inputs: Cr
     const shares: RarityOdds<Id> = {};
     for (const { rarityId, amount } of inputs) {
         if ((tierById.get(rarityId) ?? 1) <= 1) continue;
-        shares[rarityId] = (shares[rarityId] ?? 0) + RARITY_TUNING.craftInputShare * ratio * (amount / totalUnits);
+        shares[rarityId] = (
+            shares[rarityId] ?? 0) + 
+            EffectApplier.applyHeirloomBoost(RARITY_TUNING.craftInputShare, effects)
+            * ratio * (amount / totalUnits);
     }
     return shares;
 }

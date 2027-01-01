@@ -26,6 +26,11 @@ export const EFFECTS = {
         label: "Secondary Drops",
         description: "Increases the chance of secondary drops.",
     },
+    heirloom_boost: {
+        name: "Heirloom",
+        label: "Heirloom",
+        description: "Increases the chance of passing down the same rarity as input crafting materials.",
+    },
 } satisfies Record<string, EffectData>
 
 export type EffectId = keyof typeof EFFECTS;
@@ -87,5 +92,10 @@ export const EffectApplier = {
         const boost = effects.find(e => e.id === "secondary_drop_boost")
         if(!boost) return value
         return value + boost.strength
+    },
+    applyHeirloomBoost(value: number, effects: EffectStrength[]) {
+        const boost = effects.find(e => e.id === "heirloom_boost")
+        if(!boost) return value
+        return Math.min(value + boost.strength, 1)
     },
 } as const

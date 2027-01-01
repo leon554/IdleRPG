@@ -19,6 +19,7 @@ import { ActionList } from '../rotation/ActionList'
 import { RotationList } from '../rotation/RotationList'
 import { SectionHeading } from '@/components/primitives/SectionHeading'
 import { ModalFooter } from '@/components/primitives/Modal'
+import { useCategoryEffects } from '../effects/useCategoryEffects'
 
 interface Props {
     selectedRecipe: Recipe
@@ -36,6 +37,7 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
     const starting = useStore(taskStore, (s) => s.starting)
     const inventoryFull = useStore(inventoryStore, selectInventoryFull)
     const activeTask = useStore(taskStore, (s) => s.activeTask)
+    const effects = useCategoryEffects(selectedRecipe.categoryId)
     const now = useNow()
 
     const totals = useMemo(() => usedActions.reduce(
@@ -58,7 +60,7 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
             amount: r.amount,
         })),
         allowedRarityIds: selectedRecipe.stats.length > 0 ? selectedRecipe.stats.map((s) => s.rarityId) : undefined,
-    }), [requiredResources, selectedResources, selectedRecipe.stats, totals.quality, recipe.qualityRequirement])
+    }, effects), [requiredResources, selectedResources, selectedRecipe.stats, totals.quality, recipe.qualityRequirement, effects])
 
     const { maxCrafts, usedByRunningTask } = useMemo(() => {
         let used = 0

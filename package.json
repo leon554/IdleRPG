@@ -19,7 +19,8 @@
     "admin:set-role": "docker compose exec api npm run admin:set-role -w apps/api --",
     "dev:admin": "npm run dev -w apps/admin",
     "prod:rehearsal": "docker compose -f docker-compose.prod.yml --profile two-instances up --build",
-    "prod:rehearsal:down": "docker compose -f docker-compose.prod.yml --profile two-instances down -v"
+    "prod:rehearsal:down": "docker compose -f docker-compose.prod.yml --profile two-instances down -v",
+    "test": "npm test -w packages/shared -w apps/api"
   },
   "devDependencies": {
     "typescript": "~6.0.3"

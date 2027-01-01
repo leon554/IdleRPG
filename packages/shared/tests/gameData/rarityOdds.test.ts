@@ -8,7 +8,7 @@ const qualities = [0, 10, 25, 50, 75, 90, 100];
 const total = (odds: RarityOdds) => Object.values<number | undefined>(odds).reduce<number>((sum, chance) => sum + (chance ?? 0), 0);
 const gather = (quality: number, requirement = REQUIREMENT) => gatheringRarityOdds(RARITY_LIST, { quality, requirement });
 const craft = (quality: number, inputs: { rarityId: RarityId; amount: number }[], allowedRarityIds?: RarityId[]) =>
-    craftingRarityOdds(RARITY_LIST, { quality, requirement: REQUIREMENT, inputs, allowedRarityIds });
+    craftingRarityOdds(RARITY_LIST, { quality, requirement: REQUIREMENT, inputs, allowedRarityIds }, []);
 const baseOdds = () => {
     const weight = RARITY_LIST.reduce((sum, r) => sum + r.odds, 0);
     return Object.fromEntries(RARITY_LIST.map((r) => [r.id, r.odds / weight]));
@@ -112,7 +112,7 @@ describe("craftingRarityOdds", () => {
             requirement: REQUIREMENT,
             inputs: [],
             allowedRarityIds: ["nope"],
-        });
+        }, []);
         expect(Object.keys(odds)).toHaveLength(RARITY_LIST.length);
     });
 

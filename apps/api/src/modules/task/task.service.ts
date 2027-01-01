@@ -257,7 +257,7 @@ async function claimCraftTask(userId: string, task: LockedTask, timing: ClaimTim
         requirement: recipe.qualityRequirement,
         inputs: required.map((r) => ({ rarityId: inputRarityByResource.get(r.resourceId)!, amount: r.amount })),
         allowedRarityIds: output.rarityIds ? [...output.rarityIds] : undefined,
-    });
+    }, effects);
 
     const craftedByRarity = new Map<string, { craftCount: number; amount: number }>();
     for (let i = 0; i < crafts; i++) {

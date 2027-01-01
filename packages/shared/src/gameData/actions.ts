@@ -4,7 +4,7 @@ const ALL_ROUND_MULTIPLIER = 1.5;
 const FOCUS_MULTIPLIER = 3;
 const OFF_FOCUS_MULTIPLIER = 0.75;
 const GATHERING_POINT_COST = 30;
-const DELAY_SECONDS = 0.5;
+const DELAY_SECONDS = 1;
 
 const action = (name: string, progress: number, quality: number, yieldMultiplier: number): ActionDef => ({
     name,

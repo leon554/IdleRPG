@@ -121,7 +121,7 @@ export default function RotationSelectionCard({ selectedRecipe, selectedResource
             ]} />
             <RarityOdds odds={rarityOdds} />
             <ActionList actions={actions} stats={stats} showYield={false} onSelect={useAction} />
-            <RotationList actions={usedActions} />
+            <RotationList actions={usedActions} categoryId={selectedRecipe.categoryId} />
             <View className='gap-1.5'>
                 <SectionHeading>Craft count (max {maxCrafts})</SectionHeading>
                 {usedByRunningTask && activeTask?.taskType === 'crafting' && (

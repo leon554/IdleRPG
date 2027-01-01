@@ -1,4 +1,4 @@
-import { calculateCraftXp, calculateXp, EffectApplier, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimData, type QuestEvent, type Rarity, type Resource, type TaskTarget } from "@idlerpg/shared";
+import { calculateCraftXp, calculateXp, cycleLengthMs, EffectApplier, craftingRarityOdds, gatheringRarityOdds, rollRarity, type Action, type ActiveTask, type CategoryStats, type ClaimedItem, type ClaimData, type QuestEvent, type Rarity, type Resource, type TaskTarget } from "@idlerpg/shared";
 import { db } from "../../db/index.js";
 import { withTransaction } from "../../db/transaction.js";
 import { getLogger } from "../../logging/requestContext.js";
@@ -487,11 +487,6 @@ function calculateRotation(actions: RotationAction[], stats: CategoryStats | und
         total.gpUsed += action.gatheringPointCost;
     }
     return total;
-}
-
-function cycleLengthMs(rotation: Pick<Action, "delaySeconds">[]): number {
-    const seconds = rotation.reduce<number>((sum, a) => sum + a.delaySeconds, TASK.BASE_CYCLE_SECONDS);
-    return Math.round(seconds * 1000);
 }
 
 function mainAmountPerCycle(rotationYield: number, yieldRequirement: number) {

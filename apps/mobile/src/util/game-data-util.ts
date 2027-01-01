@@ -53,6 +53,8 @@ export namespace GameDataUtil{
         return `${seconds}s`;
     };
 
+    export const formatCycleLength = (ms: number): string => `${Math.round(ms / 100) / 10}s`;
+
     export const formatCountdown = (ms: number): string => {
         const days = Math.floor(Math.max(0, ms) / 86_400_000);
         return days > 0 ? `${days}d ${Math.floor((ms % 86_400_000) / 3_600_000)}h` : formatDuration(ms, true);

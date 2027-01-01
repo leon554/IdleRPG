@@ -1,11 +1,28 @@
 import { View, Text, ScrollView } from 'react-native'
-import type { Action } from '@idlerpg/shared'
+import { cycleLengthMs, EffectApplier, type Action } from '@idlerpg/shared'
 import { SectionHeading } from '@/components/primitives/SectionHeading'
+import { GameDataUtil } from '@/util/game-data-util'
+import { useCategoryEffects } from '../effects/useCategoryEffects'
 
-export function RotationList({ actions }: { actions: Action[] }) {
+type RotationListProps = {
+    actions: Action[]
+    categoryId: string
+}
+
+export function RotationList({ actions, categoryId }: RotationListProps) {
+    const effects = useCategoryEffects(categoryId)
+    const cycleMs = EffectApplier.applyCycleSpeedBoost(cycleLengthMs(actions), effects)
+
     return (
         <View className='gap-1.5'>
-            <SectionHeading>Rotation</SectionHeading>
+            <View className='flex-row items-center justify-between'>
+                <SectionHeading>Rotation</SectionHeading>
+                {actions.length !== 0 && (
+                    <Text className="text-xs text-textMuted">
+                        Cycle length: <Text className="font-semibold text-textSecondary">{GameDataUtil.formatCycleLength(cycleMs)}</Text>
+                    </Text>
+                )}
+            </View>
             {actions.length !== 0 ? (
                 <ScrollView
                     horizontal

@@ -129,7 +129,7 @@ export default function GatherModal({openModal, setOpenModal, categoryId, select
             </View>
             <RarityOdds odds={rarityOdds} />
             <ActionList actions={actions} stats={stats} showYield onSelect={useAction} />
-            <RotationList actions={usedActions}/>
+            <RotationList actions={usedActions} categoryId={categoryId} />
             <ModalFooter>
                 <View className='flex-row gap-3 mt-2'>
                     <Button
